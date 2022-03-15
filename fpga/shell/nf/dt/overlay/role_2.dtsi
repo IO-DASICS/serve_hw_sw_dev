@@ -1,0 +1,15 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/amba_pl@0/pr_decoupler@81012000/role_2";
+		__overlay__ {
+			firmware-name = "role_2.bit.bin";
+			partial-fpga-config;
+
+			#address-cells = <2>;
+			#size-cells = <2>;
+		};
+	};
+};
