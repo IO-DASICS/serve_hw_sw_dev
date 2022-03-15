@@ -25,9 +25,9 @@ close_bd_design ${bd_design}
 set_property top mpsoc_wrapper [get_filesets sources_1]
 
 # add constraints files
-set main_constraints ${script_dir}/../shell/${board}/fpga/constraints/${board}/top.xdc
+set main_constraints ${script_dir}/../shell/${board}/fpga/constraints/top.xdc
 add_files -fileset constrs_1 -norecurse ${main_constraints}
 
-set ddr_constraints ${script_dir}/../shell/${board}/fpga/constraints/${board}/ddr4_mig_phy_loc.xdc
+set ddr_constraints ${script_dir}/../shell/${board}/fpga/constraints/ddr4_mig_phy_loc.xdc
 add_files -fileset constrs_1 -norecurse ${ddr_constraints}
 

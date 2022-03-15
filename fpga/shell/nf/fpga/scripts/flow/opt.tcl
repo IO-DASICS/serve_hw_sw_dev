@@ -2,7 +2,7 @@
 open_checkpoint ${dcp_dir}/synth.dcp
 
 # Read pblock partition constraints
-set floorplan_constraints ${script_dir}/../design/${prj}/fpga/constraints/${board}/floorplan_${role_num}_role.xdc
+set floorplan_constraints ${script_dir}/../shell/${board}/fpga/constraints/floorplan_${role_num}_role.xdc
 read_xdc ${floorplan_constraints}
 
 # Create partial reconfigurable regions
