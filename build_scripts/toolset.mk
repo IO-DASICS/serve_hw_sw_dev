@@ -2,7 +2,7 @@
 VIVADO_VERSION_HW ?= 2020.2
 VIVADO_TOOL_BASE_HW ?= /opt/Xilinx_$(VIVADO_VERSION_HW)
 
-VIVADO_VERSION_SW ?= 2019.1
+VIVADO_VERSION_SW ?= 2020.2
 VIVADO_TOOL_BASE_SW ?= /opt/Xilinx_$(VIVADO_VERSION_SW)
 
 # TODO: Device Tree Compiler (DTC)
@@ -10,10 +10,10 @@ DTC_LOC := /opt/dtc
 
 # Vivado and SDK tool executable binary location
 VIVADO_TOOL_PATH := $(VIVADO_TOOL_BASE_HW)/Vivado/$(VIVADO_VERSION_HW)/bin
-SDK_TOOL_PATH := $(VIVADO_TOOL_BASE_SW)/SDK/$(VIVADO_VERSION_SW)/bin
+SDK_TOOL_PATH := $(VIVADO_TOOL_BASE_SW)/Vitis/$(VIVADO_VERSION_SW)/bin
 
 # Cross-compiler location
-COMPILER_BASE := $(VIVADO_TOOL_BASE_SW)/SDK/$(VIVADO_VERSION_SW)/gnu
+COMPILER_BASE := $(VIVADO_TOOL_BASE_SW)/Vitis/$(VIVADO_VERSION_SW)/gnu
 #=================================================
 # aarch-linux-gnu- (zynqmp_LINUX) : used for compilation of uboot, Linux kernel, ATF and other drivers on ZynqMP
 # aarch-none-gnu- (zynqmp_ELF) : used for compilation of FSBL on ZynqMP
@@ -51,6 +51,6 @@ mips_ELF_GCC_PREFIX := mips-
 
 # Leveraged Vivado tools
 VIVADO_BIN := $(VIVADO_TOOL_PATH)/vivado
-HSI_BIN := $(SDK_TOOL_PATH)/hsi
+XSCT_BIN := $(SDK_TOOL_PATH)/xsct
 BOOT_GEN_BIN := $(SDK_TOOL_PATH)/bootgen
 
