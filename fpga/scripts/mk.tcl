@@ -27,7 +27,8 @@ if {${prj} == "shell"} {
 
 if {${prj} == "shell"} {
 	set target shell
-	set component [lindex $val 0]
+	set type [lindex $val 0]
+	set component [lindex $val 1]
 }
 
 if { [file exists ${design_dir}/flow_setup.tcl] == 1 } {

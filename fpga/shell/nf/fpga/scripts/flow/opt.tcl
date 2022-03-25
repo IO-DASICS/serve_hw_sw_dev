@@ -9,7 +9,7 @@ read_xdc ${floorplan_constraints}
 set i 0
 while {$i < ${role_num}} {
   set_property HD.RECONFIGURABLE true [get_cells mpsoc_i/accel_role_$i/inst]
-  set role_name role
+  set role_name position_role
   read_checkpoint -cell [get_cells mpsoc_i/accel_role_$i/inst] ${dcp_dir}/${role_name}.dcp
   incr i 1
 }

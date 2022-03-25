@@ -1,9 +1,9 @@
 # parsing target and component
 if {${target} != ""} {
-	if {${component} == ""} {
+	if {${type} == ""} {
 		set target_path ${target}
 	} else {
-		set target_path ${target}_${component}
+		set target_path ${target}_${type}
 	}
 }
 
