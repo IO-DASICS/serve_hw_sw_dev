@@ -1,0 +1,11 @@
+#
+# Auto-generated files
+#
+
+*-uboot/
+*-atf/
+*-linux/
+*-tee/
+*-openbmc/
+*-qemu/
+*-opensbi/
