@@ -7,17 +7,14 @@ endif
 
 # TODO: Change to your own compilation flags
 fsbl-flag := COMPILER_PATH=$(ELF_GCC_PATH) \
-	    HSI=$(HSI_BIN) HDF_FILE=$(SYS_HDF) \
+	    XSCT=$(XSCT_BIN) HDF_FILE=$(SYS_HDF) \
 	    FPGA_ARCH=$(FPGA_ARCH) FPGA_PROC=$(FPGA_PROC) FPGA_BD=$(FPGA_BD)
 
-servefw-flag := CROSS_COMPILE=$(ELF_GCC_PREFIX) WITH_BIT=$(WITH_BIT) \
-	    FPGA_ARCH=$(FPGA_ARCH) FPGA_PROC=$(FPGA_PROC)
-
 pmufw-flag := COMPILER_PATH=$(MB_GCC_PATH) \
-	    HSI=$(HSI_BIN) HDF_FILE=$(SYS_HDF)
+	    XSCT=$(XSCT_BIN) HDF_FILE=$(SYS_HDF)
 
 dt-flag := DTC_LOC=$(DTC_LOC) \
-	HSI=$(HSI_BIN) HDF_FILE=$(SYS_HDF) \
+	XSCT=$(XSCT_BIN) HDF_FILE=$(SYS_HDF) \
 	FPGA_BD=$(FPGA_BD) O=$(INSTALL_LOC)/$(ARCH) \
 	PRJ_DT_LOC=$(PRJ_DT_LOC) \
 	USER_DT_LOC=$(USER_DT_LOC) USER_DT=$(USER_DT) $(user-dt-flag)
@@ -46,16 +43,9 @@ $(obj-bootstrap-y): FORCE
 		$($(patsubst %,%-flag,$@)) \
 		$($(patsubst %,%-prj-flag,$@)) $@
 
-servefw: fsbl FORCE
-	$(MAKE) -C ./bootstrap COMPILER_PATH=$(ELF_GCC_PATH) \
-		USER_FLAGS="$($(patsubst %,%-flag,$@))" $@
-
 $(obj-bootstrap-clean-y):
 	$(MAKE) -C ./bootstrap \
 		$($(patsubst %_clean,%-flag,$@)) $@
-
-servefw_clean servefw_distclean: fsbl_distclean 
-	$(MAKE) -C ./bootstrap $@
 
 $(obj-bootstrap-dist-y):
 	$(MAKE) -C ./bootstrap \
