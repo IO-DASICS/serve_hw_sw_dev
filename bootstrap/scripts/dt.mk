@@ -7,8 +7,8 @@ endif
 
 DT_GEN_TCL := $(BOOT_STRAP_LOC)/scripts/dt.tcl
 
-DT_HSI_FLAGS := $(HSI_FLAGS) -source $(DT_GEN_TCL) \
-	-tclargs $(HDF_FILE) $(DT_LOC) $(DT_GEN)
+DT_XSCT_FLAGS := $(DT_GEN_TCL) \
+	$(HDF_FILE) $(DT_LOC) $(DT_GEN)
 
 # Design-specific dtsi files
 PL_DT := $(PRJ_DT_LOC)/pl.dtsi
@@ -89,7 +89,7 @@ endif
 	@mv $@ $(O)/dtbo/
 
 .dt_gen:
-	$(HSI) $(DT_HSI_FLAGS)
+	$(XSCT) $(DT_XSCT_FLAGS)
 	@sed -i '13i #include \"board.dtsi\"' $(DTS)
 ifneq ($(wildcard $(PS_DT)),)
 	@sed -i '14i #include \"design.dtsi\"' $(DTS)

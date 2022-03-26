@@ -11,15 +11,10 @@ endif
 
 BOOT_STRAP_LOC := $(shell pwd)
 
-HSI_FLAGS := -nojournal -nolog -mode batch
-
 .PHONY: FORCE
 
 # BL2: ZynqMP/Zynq First-Stage Boot Loader (FSBL)
 include scripts/fsbl.mk
-
-# Zynq/ZynqMP Baremetal: mainly for SERVE 
-include scripts/servefw.mk
 
 # PMU Firmware (PMUFW)
 include scripts/pmufw.mk

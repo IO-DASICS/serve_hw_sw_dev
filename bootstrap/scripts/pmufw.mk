@@ -1,8 +1,8 @@
 PMUFW_LOC := $(BOOT_STRAP_LOC)/pmufw
 PMUFW_GEN_TCL := $(BOOT_STRAP_LOC)/scripts/pmufw.tcl
 
-PMUFW_HSI_FLAGS := $(HSI_FLAGS) -source $(PMUFW_GEN_TCL) \
-	-tclargs $(HDF_FILE) $(PMUFW_LOC)
+PMUFW_XSCT_FLAGS := $(PMUFW_GEN_TCL) \
+	$(HDF_FILE) $(PMUFW_LOC)
 
 PMUFW_ELF_GEN := $(PMUFW_LOC)/executable.elf
 PMUFW_ELF := $(PMUFW_LOC)/pmufw.elf
@@ -26,7 +26,7 @@ $(PMUFW_ELF): .pmufw_gen FORCE
 	@cp $(PMUFW_ELF_GEN) $(PMUFW_ELF)
 
 .pmufw_gen:
-	@$(HSI) $(PMUFW_HSI_FLAGS)
+	@$(XSCT) $(PMUFW_XSCT_FLAGS)
 	@touch $@
 
 pmufw_clean:
