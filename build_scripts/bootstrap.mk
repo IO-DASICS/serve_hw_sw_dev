@@ -1,4 +1,8 @@
+ifeq ($(FPGA_PRJ),shell)
+PRJ_DT_LOC := $(abspath ./fpga/shell/$(FPGA_BD)/dt)
+else
 PRJ_DT_LOC := $(abspath ./fpga/design/$(FPGA_PRJ)/dt)
+endif
 
 ifneq ($(ARCH),)
 USER_DT_LOC := $(user-dt-loc)

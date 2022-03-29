@@ -29,7 +29,7 @@
 			reg-names = "rp0", "rp1";
 			#address-cells = <3>;
 			#size-cells = <2>;
-			ranges = <0x02000000 0x0 0xA0000000 0x0 0xA0000000 0x0 0x200000>;
+			ranges = <0x02000000 0x0 0xB8000000 0x0 0xB8000000 0x0 0x200000>;
 			#interrupt-cells = <1>;
 			interrupts = <0 89 4>,  /*Root port 0 INTx*/
 				   <0 90 4>,  /*Root port 0 MSI0*/
@@ -91,7 +91,7 @@
 
 			role_0: role_0 {
 				compatible = "fpga-region";
-				fpga-mgr = <&pcap>;
+				fpga-mgr = <&zynqmp_pcap>;
 			};
 		};
 
@@ -109,7 +109,7 @@
 
 			role_1: role_1 {
 				compatible = "fpga-region";
-				fpga-mgr = <&pcap>;
+				fpga-mgr = <&zynqmp_pcap>;
 			};
 		};
 
@@ -127,7 +127,7 @@
 
 			role_2: role_2 {
 				compatible = "fpga-region";
-				fpga-mgr = <&pcap>;
+				fpga-mgr = <&zynqmp_pcap>;
 			};
 		};
 
@@ -145,7 +145,7 @@
 
 			role_3: role_3 {
 				compatible = "fpga-region";
-				fpga-mgr = <&pcap>;
+				fpga-mgr = <&zynqmp_pcap>;
 			};
 		};
 
@@ -163,7 +163,7 @@
 
 			role_4: role_4 {
 				compatible = "fpga-region";
-				fpga-mgr = <&pcap>;
+				fpga-mgr = <&zynqmp_pcap>;
 			};
 		};
 
