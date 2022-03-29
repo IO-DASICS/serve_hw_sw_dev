@@ -988,8 +988,8 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_1/S_AXI_LITE] \
 		      [get_bd_intf_pins axi_bridge_control_plane/M02_AXI]
 
-  connect_bd_net [get_bd_pins axi_bridge_control_plane/M01_AXI_araddr] [get_bd_pins xlconcat_rp_1_mmio_ar/In0]
-  connect_bd_net [get_bd_pins axi_bridge_control_plane/M01_AXI_awaddr] [get_bd_pins xlconcat_rp_1_mmio_aw/In0]
+  connect_bd_net [get_bd_pins axi_bridge_control_plane/M02_AXI_araddr] [get_bd_pins xlconcat_rp_1_mmio_ar/In0]
+  connect_bd_net [get_bd_pins axi_bridge_control_plane/M02_AXI_awaddr] [get_bd_pins xlconcat_rp_1_mmio_aw/In0]
 
   connect_bd_net [get_bd_pins xlconcat_rp_1_mmio_ar/dout] [get_bd_pins xdma_rp_1/s_axil_araddr]
   connect_bd_net [get_bd_pins xlconcat_rp_1_mmio_aw/dout] [get_bd_pins xdma_rp_1/s_axil_awaddr]
