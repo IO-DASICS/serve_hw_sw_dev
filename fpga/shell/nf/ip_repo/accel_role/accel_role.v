@@ -15,8 +15,8 @@ module accel_role (
   input        role_resetn,
 
   /* memory interface clock */
-  input        role_to_mem_clk,
-  input        role_to_mem_resetn,
+  //input        role_to_mem_clk,
+  //input        role_to_mem_resetn,
 
   /* potential interrupt signals */
   input  [8:0] shell_to_role_intr,
@@ -110,7 +110,7 @@ module accel_role (
   input [0:0]  axi_shell_to_role_arlock,
   input [2:0]  axi_shell_to_role_arprot,
   input [3:0]  axi_shell_to_role_arqos,
-  input [0:0]  axi_shell_to_role_arid,
+  input [5:0]  axi_shell_to_role_arid,
   output       axi_shell_to_role_arready,
   input [2:0]  axi_shell_to_role_arsize,
   input        axi_shell_to_role_arvalid,
@@ -121,24 +121,25 @@ module accel_role (
   input [0:0]  axi_shell_to_role_awlock,
   input [2:0]  axi_shell_to_role_awprot,
   input [3:0]  axi_shell_to_role_awqos,
-  input [0:0]  axi_shell_to_role_awid,
+  input [5:0]  axi_shell_to_role_awid,
   output       axi_shell_to_role_awready,
   input [2:0]  axi_shell_to_role_awsize,
   input        axi_shell_to_role_awvalid,
   input        axi_shell_to_role_bready,
   output [1:0] axi_shell_to_role_bresp,
   output       axi_shell_to_role_bvalid,
-  output [0:0] axi_shell_to_role_bid,
+  output [5:0] axi_shell_to_role_bid,
   output [63:0] axi_shell_to_role_rdata,
   output       axi_shell_to_role_rlast,
   input        axi_shell_to_role_rready,
   output [1:0] axi_shell_to_role_rresp,
   output       axi_shell_to_role_rvalid,
-  output [0:0] axi_shell_to_role_rid,
+  output [5:0] axi_shell_to_role_rid,
   input [63:0] axi_shell_to_role_wdata,
   input        axi_shell_to_role_wlast,
   output       axi_shell_to_role_wready,
   input [7:0]  axi_shell_to_role_wstrb,
+  output [5:0] axi_shell_to_role_rid,
   input        axi_shell_to_role_wvalid
 );
 
