@@ -120,34 +120,34 @@ proc create_root_design { parentCell } {
   set zynq_mpsoc [ create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e:3.3 zynq_mpsoc ]
   apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} $zynq_mpsoc
   set_property -dict [ list CONFIG.PSU__USE__M_AXI_GP0 {1} \
-				CONFIG.PSU__USE__M_AXI_GP1 {1} \
-				CONFIG.PSU__USE__M_AXI_GP2 {1} \
-				CONFIG.PSU__USE__S_AXI_GP2 {1} \
-				CONFIG.PSU__USE__S_AXI_GP3 {1} \
-				CONFIG.PSU__USE__S_AXI_GP4 {1} \
-				CONFIG.PSU__USE__S_AXI_GP5 {1} \
-				CONFIG.PSU__USE__S_AXI_GP6 {1} \
-				CONFIG.PSU__MAXIGP0__DATA_WIDTH {128} \
-				CONFIG.PSU__MAXIGP1__DATA_WIDTH {128} \
-				CONFIG.PSU__MAXIGP2__DATA_WIDTH {32} \
-				CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
-				CONFIG.PSU__SAXIGP3__DATA_WIDTH {128} \
-				CONFIG.PSU__SAXIGP4__DATA_WIDTH {128} \
-				CONFIG.PSU__SAXIGP5__DATA_WIDTH {128} \
-				CONFIG.PSU__SAXIGP6__DATA_WIDTH {64} \
-				CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ {125} \
-				CONFIG.PSU__FPGA_PL1_ENABLE {1} \
-				CONFIG.PSU__CRL_APB__PL1_REF_CTRL__FREQMHZ {250} \
-				CONFIG.PSU__FPGA_PL2_ENABLE {1} \
-				CONFIG.PSU__CRL_APB__PL2_REF_CTRL__FREQMHZ {100} \
-				CONFIG.PSU__USE__IRQ0 {1} \
-				CONFIG.PSU__IRQ_P2F_UART0__INT {1} \
-				CONFIG.PSU__IRQ_P2F_SDIO0__INT {1} \
-				CONFIG.PSU__IRQ_P2F_ENT0__INT {1} \
-				CONFIG.PSU__HIGH_ADDRESS__ENABLE {1} \
-				CONFIG.PSU__DDR_SW_REFRESH_ENABLED {0} \
-				CONFIG.PSU__EXPAND__UPPER_LPS_SLAVES {1} \
-				CONFIG.PSU__EXPAND__LOWER_LPS_SLAVES {1} ] $zynq_mpsoc
+                       CONFIG.PSU__USE__M_AXI_GP1 {1} \
+		       CONFIG.PSU__USE__M_AXI_GP2 {1} \
+		       CONFIG.PSU__USE__S_AXI_GP2 {1} \
+		       CONFIG.PSU__USE__S_AXI_GP3 {1} \
+		       CONFIG.PSU__USE__S_AXI_GP4 {1} \
+		       CONFIG.PSU__USE__S_AXI_GP5 {1} \
+		       CONFIG.PSU__USE__S_AXI_GP6 {1} \
+		       CONFIG.PSU__MAXIGP0__DATA_WIDTH {128} \
+		       CONFIG.PSU__MAXIGP1__DATA_WIDTH {128} \
+		       CONFIG.PSU__MAXIGP2__DATA_WIDTH {32} \
+		       CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
+		       CONFIG.PSU__SAXIGP3__DATA_WIDTH {128} \
+		       CONFIG.PSU__SAXIGP4__DATA_WIDTH {128} \
+		       CONFIG.PSU__SAXIGP5__DATA_WIDTH {128} \
+		       CONFIG.PSU__SAXIGP6__DATA_WIDTH {64} \
+		       CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ {125} \
+		       CONFIG.PSU__FPGA_PL1_ENABLE {1} \
+		       CONFIG.PSU__CRL_APB__PL1_REF_CTRL__FREQMHZ {250} \
+		       CONFIG.PSU__FPGA_PL2_ENABLE {1} \
+		       CONFIG.PSU__CRL_APB__PL2_REF_CTRL__FREQMHZ {100} \
+		       CONFIG.PSU__USE__IRQ0 {1} \
+		       CONFIG.PSU__IRQ_P2F_UART0__INT {1} \
+		       CONFIG.PSU__IRQ_P2F_SDIO0__INT {1} \
+		       CONFIG.PSU__IRQ_P2F_ENT0__INT {1} \
+		       CONFIG.PSU__HIGH_ADDRESS__ENABLE {1} \
+		       CONFIG.PSU__DDR_SW_REFRESH_ENABLED {0} \
+		       CONFIG.PSU__EXPAND__UPPER_LPS_SLAVES {1} \
+		       CONFIG.PSU__EXPAND__LOWER_LPS_SLAVES {1} ] $zynq_mpsoc
 
   # Create instance: AXI PCIe Root Complex
   # axi_ctl_resetn deasserted after 2 cycles of Phy Ready in root port mode
@@ -255,15 +255,19 @@ proc create_root_design { parentCell } {
   # M00: ROLE #0 SHELL_TO_ROLE
   # M01: ROLE #0 decoupler bridge
   # M02: ROLE #0 AXI firewall of ROLE_TO_MEM
+  # M03: ROLE #0 AXI firewall ctrl_bvalid signal
   set axi_ic_shell_to_role_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_shell_to_role_0 ]
-  set_property -dict [ list CONFIG.NUM_MI {3} \
+  set_property -dict [ list CONFIG.NUM_MI {4} \
                             CONFIG.NUM_SI {1} ] $axi_ic_shell_to_role_0
 
   # Create instance: AXI IC for AXI SHELL_TO_ROLE of other ROLEs (#1 - #4)
-  # including 1 port to MMIO space, 1 port to PR decoupler 
-  # and 1 port to AXI MI-mode firewall of each ROLE
+  # including 
+  # 1 port to MMIO space, 
+  # 1 port to PR decoupler 
+  # 1 port to AXI MI-mode firewall of each ROLE 
+  # 1 port to AXI MI-mode firewall ctrl_bvalid signal
   set axi_ic_shell_to_role [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_shell_to_role ]
-  set_property -dict [ list CONFIG.NUM_MI {12} \
+  set_property -dict [ list CONFIG.NUM_MI {16} \
                             CONFIG.NUM_SI {1} ] $axi_ic_shell_to_role
 
   # Create instance: AXI IC for SHELL MMIO (axi_ic_shell_mmio)
@@ -389,9 +393,20 @@ proc create_root_design { parentCell } {
 	   set decoupler_ctrl [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_firewall:1.1 $decoupler_name]
 	   set_property -dict [list CONFIG.PROTOCOL {AXI4} \
 		          CONFIG.FIREWALL_MODE {SI_SIDE} \
-			  CONFIG.DATA_WIDTH {64} \
-			  CONFIG.ADDR_WIDTH {40} ] $decoupler_ctrl
+              CONFIG.DATA_WIDTH {64} \
+              CONFIG.ADDR_WIDTH {40} ] $decoupler_ctrl
 			  
+	   set decoupler_name axi_ic_role_to_mem_$i
+	   set decoupler_ctrl [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 $decoupler_name ]
+	   set_property -dict [ list CONFIG.NUM_MI {1} \
+                       CONFIG.NUM_SI {1} ] $decoupler_ctrl
+
+	   set decoupler_name axi_fw_bvalid_status_$i
+	   set decoupler_ctrl [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 $decoupler_name ]
+	   set_property -dict [ list CONFIG.C_ALL_INPUTS {1} \
+	                        CONFIG.C_ALL_OUTPUTS {0} \
+                          CONFIG.C_GPIO_WIDTH {1} \
+                          CONFIG.C_IS_DUAL {0} ] $decoupler_ctrl			  
 	   incr i 1
   }
 
@@ -443,7 +458,7 @@ proc create_root_design { parentCell } {
   # Create instance: PL resetn inverter
   set pl_reset_gen [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 pl_reset_gen ]
   set_property -dict [ list CONFIG.C_OPERATION {not} \
-				CONFIG.C_SIZE {1} ] $pl_reset_gen
+                       CONFIG.C_SIZE {1} ] $pl_reset_gen
 
 #=============================================
 # GT ports
@@ -556,9 +571,12 @@ proc create_root_design { parentCell } {
   connect_bd_net -net ddr4_ui_clk \
           [get_bd_pins axi_bridge_data_plane/S00_ACLK] \
 	  [get_bd_pins axi_ic_role_to_mem/*ACLK] \
-	  [get_bd_pins dfx_axi_role_to_mem_*/clk] \
+	  [get_bd_pins axi_ic_role_to_mem_*/ACLK] \
+	  [get_bd_pins axi_ic_role_to_mem_*/M00_ACLK] \
 	  [get_bd_pins axi_fw_role_to_mem_*/aclk] \
+	  [get_bd_pins axi_fw_bvalid_status_*/s_axi_aclk] \
 	  [get_bd_pins axi_ic_shell_to_role_0/M02_ACLK] \
+	  [get_bd_pins axi_ic_shell_to_role_0/M03_ACLK] \
 	  [get_bd_pins axi_bridge_data_plane/M01_ACLK]
 
   # MMIO AXI IC clock (pl_clk0: 125MHz)
@@ -584,6 +602,9 @@ proc create_root_design { parentCell } {
         [get_bd_pins axi_bridge_control_plane/S00_ACLK] \
 	[get_bd_pins axi_ic_role_to_shell/*ACLK] \
 	[get_bd_pins dfx_axi_role_to_shell_*/clk] \
+	[get_bd_pins dfx_axi_role_to_mem_*/clk] \
+	[get_bd_pins dfx_axi_shell_to_role_*/clk] \
+	[get_bd_pins axi_ic_role_to_mem_*/S00_ACLK] \
         [get_bd_pins axi_bridge_control_plane/M04_ACLK] \
 	[get_bd_pins axi_bridge_role_mmio/*ACLK] \
 	[get_bd_pins axi_ic_shell_mmio/*ACLK] \
@@ -595,7 +616,6 @@ proc create_root_design { parentCell } {
 	[get_bd_pins axi_ic_shell_to_role_0/M01_ACLK] \
 	[get_bd_pins axi_ic_shell_to_role/ACLK] \
 	[get_bd_pins axi_ic_shell_to_role/S00_ACLK] \
-	[get_bd_pins dfx_axi_shell_to_role_*/clk] \
 	[get_bd_pins pr_decoupler_*/aclk]
 
   ## Interface clock of each ROLE
@@ -606,10 +626,6 @@ proc create_root_design { parentCell } {
     if {$i < ${mpsoc_bd_val::pr_num}} {
 	connect_bd_net -net pl_clk2_out \
 		[get_bd_pins accel_role_$i/role_clk]
-	
-	# TODO: Reset signal of memory clock domain in each ROLE 
-	connect_bd_net -net ddr4_ui_clk \
-		[get_bd_pins accel_role_$i/role_to_mem_clk]
     }
     
     if {$i > 0} {
@@ -621,7 +637,6 @@ proc create_root_design { parentCell } {
       connect_bd_net -net pl_clk2_out \
           [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_ACLK]
     }
-
     incr pr_decoupler_base 1
 
     ## ROLE PR decoupler
@@ -632,7 +647,6 @@ proc create_root_design { parentCell } {
       connect_bd_net -net pl_clk2_out \
           [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_ACLK]
     }
-
     incr pr_decoupler_base 1
 
     ## ROLE AXI firewall
@@ -643,7 +657,16 @@ proc create_root_design { parentCell } {
       connect_bd_net -net ddr4_ui_clk \
           [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_ACLK]
     }
+    incr pr_decoupler_base 1
 
+    ## ROLE AXI firewall ctrl_bvaild signal
+    if {$pr_decoupler_base < 10} {
+      connect_bd_net -net ddr4_ui_clk \
+          [get_bd_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_ACLK]
+    } else {
+      connect_bd_net -net ddr4_ui_clk \
+          [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_ACLK]
+    }
     incr pr_decoupler_base 1
     }
     
@@ -677,20 +700,20 @@ proc create_root_design { parentCell } {
   # Reset for AXI interface of PCIe RP #0
   connect_bd_net -net pcie_rp_0_axi_aresetn [get_bd_pins xdma_rp_0/axi_aresetn] \
           [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
-	  [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] \
+          [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] \
 
   connect_bd_net -net pcie_rp_0_axi_ctl_aresetn [get_bd_pins xdma_rp_0/axi_ctl_aresetn] \
           [get_bd_pins axi_bridge_control_plane/M01_ARESETN] \
-	  [get_bd_pins pcie_rp_0_sync_reset/ext_reset_in]
+          [get_bd_pins pcie_rp_0_sync_reset/ext_reset_in]
 
   # Reset for AXI interface of PCIe RP #1
   connect_bd_net -net pcie_rp_1_axi_aresetn [get_bd_pins xdma_rp_1/axi_aresetn] \
           [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] \
-	  [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN] 
+          [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN] 
 
   connect_bd_net -net pcie_rp_1_axi_ctl_aresetn [get_bd_pins xdma_rp_1/axi_ctl_aresetn] \
           [get_bd_pins axi_bridge_control_plane/M02_ARESETN] \
-	  [get_bd_pins pcie_rp_1_sync_reset/ext_reset_in]
+          [get_bd_pins pcie_rp_1_sync_reset/ext_reset_in]
 
   # Reset for ARM-end AXI interface of PCIe RP-related functions
   ## Create instance: pcie_rc_dcm_locked_gen 
@@ -710,23 +733,23 @@ proc create_root_design { parentCell } {
 
   connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
         [get_bd_pins axi_ic_pcie_rc_dma/M00_ARESETN] \
-	[get_bd_pins axi_bridge_data_plane/S01_ARESETN] \
+        [get_bd_pins axi_bridge_data_plane/S01_ARESETN] \
         [get_bd_pins axi_ic_zynq_m_hpm/*_ARESETN] \
         [get_bd_pins axi_bridge_data_plane/S02_ARESETN] \
         [get_bd_pins axi_ic_zynq_s_hp/*_ARESETN] \
-	[get_bd_pins axi_bridge_data_plane/M00_ARESETN] \
-	[get_bd_pins axi_bridge_data_plane/M03_ARESETN] \
-	[get_bd_pins axi_bridge_pcie_rc_bar_if/*_ARESETN] \
-	[get_bd_pins axi_ic_pcie_rc_bar/S00_ARESETN] \
-	[get_bd_pins axi_bridge_control_plane/M00_ARESETN]
+        [get_bd_pins axi_bridge_data_plane/M00_ARESETN] \
+        [get_bd_pins axi_bridge_data_plane/M03_ARESETN] \
+        [get_bd_pins axi_bridge_pcie_rc_bar_if/*_ARESETN] \
+        [get_bd_pins axi_ic_pcie_rc_bar/S00_ARESETN] \
+        [get_bd_pins axi_bridge_control_plane/M00_ARESETN]
 
   connect_bd_net [get_bd_pins pcie_rc_sync_reset/interconnect_aresetn] \
-	[get_bd_pins axi_ic_pcie_rc_dma/ARESETN] \
-	[get_bd_pins axi_ic_pcie_rc_bar/ARESETN] \
-	[get_bd_pins axi_bridge_pcie_rc_bar_if/ARESETN] \
-	[get_bd_pins axi_ic_zynq_m_hpm/ARESETN] \
-	[get_bd_pins axi_ic_zynq_s_hp/ARESETN] \
-	[get_bd_pins axi_bridge_data_plane/ARESETN]
+        [get_bd_pins axi_ic_pcie_rc_dma/ARESETN] \
+        [get_bd_pins axi_ic_pcie_rc_bar/ARESETN] \
+        [get_bd_pins axi_bridge_pcie_rc_bar_if/ARESETN] \
+        [get_bd_pins axi_ic_zynq_m_hpm/ARESETN] \
+        [get_bd_pins axi_ic_zynq_s_hp/ARESETN] \
+        [get_bd_pins axi_bridge_data_plane/ARESETN]
 
   # Reset signals for DDR4 MIG related AXI interfaces in MIG ui clock domain
   connect_bd_net -net mig_calib_done [get_bd_pins ddr4_mig/c0_init_calib_complete] \
@@ -734,12 +757,15 @@ proc create_root_design { parentCell } {
 
   connect_bd_net -net ddr4_mig_rstn [get_bd_pins ddr4_mig_sync_reset/peripheral_aresetn] \
         [get_bd_pins axi_bridge_data_plane/S00_ARESETN] \
-	[get_bd_pins axi_ic_role_to_mem/*_ARESETN] \
-	[get_bd_pins dfx_axi_role_to_mem_*/resetn] \
-	[get_bd_pins axi_fw_role_to_mem_*/aresetn] \
-	[get_bd_pins axi_ic_shell_to_role_0/M02_ARESETN] \
+        [get_bd_pins axi_ic_role_to_mem/*_ARESETN] \
+        [get_bd_pins axi_ic_role_to_mem_*/ARESETN] \
+        [get_bd_pins axi_ic_role_to_mem_*/M00_ARESETN] \
+        [get_bd_pins axi_fw_role_to_mem_*/aresetn] \
+        [get_bd_pins axi_fw_bvalid_status_*/s_axi_aresetn] \
+        [get_bd_pins axi_ic_shell_to_role_0/M02_ARESETN] \
+        [get_bd_pins axi_ic_shell_to_role_0/M03_ARESETN] \
         [get_bd_pins ddr4_mig/c0_ddr4_aresetn] \
-	[get_bd_pins axi_bridge_data_plane/M01_ARESETN]
+        [get_bd_pins axi_bridge_data_plane/M01_ARESETN]
 
   connect_bd_net [get_bd_pins ddr4_mig_sync_reset/interconnect_aresetn] \
 	[get_bd_pins axi_ic_role_to_mem/ARESETN]
@@ -763,7 +789,10 @@ proc create_root_design { parentCell } {
         [get_bd_pins axi_bridge_shell_to_role_if/*_ARESETN] \
 	[get_bd_pins axi_bridge_control_plane/S00_ARESETN] \
 	[get_bd_pins axi_ic_role_to_shell/*_ARESETN] \
+        [get_bd_pins axi_ic_role_to_mem_*/S00_ARESETN] \
 	[get_bd_pins dfx_axi_role_to_shell_*/resetn] \
+        [get_bd_pins dfx_axi_role_to_mem_*/resetn] \
+	[get_bd_pins dfx_axi_shell_to_role_*/resetn] \
         [get_bd_pins axi_bridge_control_plane/M04_ARESETN] \
 	[get_bd_pins axi_bridge_role_mmio/*_ARESETN] \
 	[get_bd_pins axi_ic_shell_mmio/*_ARESETN] \
@@ -773,7 +802,6 @@ proc create_root_design { parentCell } {
 	[get_bd_pins axi_ic_shell_to_role_0/M00_ARESETN] \
 	[get_bd_pins axi_ic_shell_to_role_0/M01_ARESETN] \
 	[get_bd_pins axi_ic_shell_to_role/S00_ARESETN] \
-	[get_bd_pins dfx_axi_shell_to_role_*/resetn] \
 	[get_bd_pins pr_decoupler_*/s_axi_reg_aresetn] \
 	[get_bd_pins pr_decoupler_*/s_resetn_RST]
 
@@ -790,31 +818,9 @@ proc create_root_design { parentCell } {
   set i 0
   set pr_decoupler_base 0
   while {$i < ${mpsoc_bd_val::pr_max}} {
-    set block_name one_bit_cdc
-    set block_cell_name role_to_mem_reset_cdc_$i
-    if { [catch {set u_one_bit_cdc [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-	    catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-	    return 1
-    } elseif { $u_one_bit_cdc eq "" } {
-	    catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-	    return 1
-    }
-
-    # sync. reset signal from PR decoupler (100MHz) to DDR ui_clk domain (200MHz)
-    connect_bd_net -net role_resetn_$i \
-        [get_bd_pins pr_decoupler_$i/rp_resetn_RST] \
-        [get_bd_pins role_to_mem_reset_cdc_$i/one_bit_in]
-
-    connect_bd_net -net ddr4_ui_clk \
-        [get_bd_pins role_to_mem_reset_cdc_$i/clk]
-    
     if {$i < ${mpsoc_bd_val::pr_num}} {
-	      connect_bd_net -net role_resetn_$i \
+	      connect_bd_net [get_bd_pins pr_decoupler_$i/rp_resetn_RST] \
 	          [get_bd_pins accel_role_$i/role_resetn]
-
-	      # TODO: Reset signal of memory clock domain in each ROLE 
-	      connect_bd_net [get_bd_pins accel_role_$i/role_to_mem_resetn] \
-	          [get_bd_pins role_to_mem_reset_cdc_$i/one_bit_out]
     }
 
     if {$i > 0} {
@@ -857,6 +863,19 @@ proc create_root_design { parentCell } {
     }
 
     incr pr_decoupler_base 1
+
+    ## ROLE AXI firewall ctrl_bvalid signal
+    if {$pr_decoupler_base < 10} {
+      if {$i > 0} {
+        connect_bd_net -net ddr4_mig_rstn \
+	    [get_bd_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_ARESETN]
+      }
+    } else {
+	connect_bd_net -net ddr4_mig_rstn \
+	    [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_ARESETN]
+    }
+
+    incr pr_decoupler_base 1
     }
 
     incr i 1
@@ -874,14 +893,16 @@ proc create_root_design { parentCell } {
   while {$i < ${mpsoc_bd_val::pr_max}} {
 	  if {$i < ${mpsoc_bd_val::pr_num}} {
 		  connect_bd_intf_net [get_bd_intf_pins accel_role_$i/axi_role_to_mem] \
-		          [get_bd_intf_pins axi_fw_role_to_mem_$i/S_AXI]
+                          [get_bd_intf_pins dfx_axi_role_to_mem_$i/s_axi]
 	  }
-	  
-	  connect_bd_intf_net [get_bd_intf_pins dfx_axi_role_to_mem_$i/s_axi] \
-	          [get_bd_intf_pins axi_fw_role_to_mem_$i/M_AXI]
-		  
+	  connect_bd_intf_net [get_bd_intf_pins dfx_axi_role_to_mem_$i/m_axi] \
+                  [get_bd_intf_pins axi_ic_role_to_mem_$i/S00_AXI]
+
+	  connect_bd_intf_net [get_bd_intf_pins axi_ic_role_to_mem_$i/M00_AXI] \
+                  [get_bd_intf_pins axi_fw_role_to_mem_$i/S_AXI]
+
 	  connect_bd_intf_net [get_bd_intf_pins axi_ic_role_to_mem/S0${i}_AXI] \
-	          [get_bd_intf_pins dfx_axi_role_to_mem_$i/m_axi]
+	          [get_bd_intf_pins axi_fw_role_to_mem_$i/M_AXI]
 		  
 	  incr i 1
   }
@@ -1047,10 +1068,15 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role_0/M02_AXI] \
                       [get_bd_intf_pins axi_fw_role_to_mem_0/S_AXI_CTL]
 
+  ### M02: To AXI Firewall ctrl_bvalid of ROLE #0 (mig_ui_clk 200MHz)
+  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role_0/M03_AXI] \
+                      [get_bd_intf_pins axi_fw_bvalid_status_0/s_axi]
+
   ## AXI IC SHELL to ROLE (ROLE #1 - ROLE #4) (role_clk, pl_clk2 100MHz)
-  ### M00, M03, M06, M09: To MMIOs of ROLE #1 - #4 (pl_clk2 100MHz)  
-  ### M01, M04, M07, M10: To PR decoupler of ROLE #1 - #4 (pl_clk2 100MHz)  
-  ### M02, M05, M08, M11: To AXI Firewall of ROLE #1 - #4 (mig_ui_clk 200MHz) 
+  ### M00, M04, M08, M12: To MMIOs of ROLE #1 - #4 (pl_clk2 100MHz)  
+  ### M01, M05, M09, M13: To PR decoupler of ROLE #1 - #4 (pl_clk2 100MHz)  
+  ### M02, M06, M10, M14: To AXI Firewall of ROLE #1 - #4 (mig_ui_clk 200MHz) 
+  ### M03, M07, M11, M15: To AXI Firewall ctrl_bvaild of ROLE #1 - #4 (mig_ui_clk 200MHz) 
   set i 0
   set pr_decoupler_base 0
   while {$i < ${mpsoc_bd_val::pr_max}} {
@@ -1083,36 +1109,43 @@ proc create_root_design { parentCell } {
 	  incr pr_decoupler_base 1
 	  
 	  #### ROLE AXI firewall
+	  set temp_net_name axi_fw_ctrl_bvalid_$i
 	  if {$pr_decoupler_base < 10} {
 		  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_AXI] \
 		        [get_bd_intf_pins axi_fw_role_to_mem_$i/S_AXI_CTL]
+
+		  connect_bd_net -net $temp_net_name \
+		        [get_bd_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_AXI_BVALID] \
+		        [get_bd_intf_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
 	  } else {
 		  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role/M${pr_decoupler_base}_AXI] \
 		        [get_bd_intf_pins axi_fw_role_to_mem_$i/S_AXI_CTL]
+
+		  connect_bd_net -net $temp_net_name \
+		        [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_AXI_BVALID] \
+		        [get_bd_intf_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
+	  }
+
+	  connect_bd_net -net $temp_net_name \
+	         [get_bd_pins axi_fw_bvalid_status_$i/gpio_io_i]
+	  
+	  incr pr_decoupler_base 1
+
+	  #### ROLE AXI firewall ctrl_bvalid signal
+	  if {$pr_decoupler_base < 10} {
+		  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_AXI] \
+		        [get_bd_intf_pins axi_fw_bvalid_status_$i/S_AXI]
+	  } else {
+		  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role/M${pr_decoupler_base}_AXI] \
+		        [get_bd_intf_pins axi_fw_bvalid_status_$i/S_AXI]
 	  }
 	  
 	  incr pr_decoupler_base 1
           }
 	  
-	  set block_name one_bit_cdc
-	  set block_cell_name shutdown_req_cdc_$i
-	  if { [catch {set u_shutdown_req_cdc [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-		  catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-		  return 1
-	  } elseif { $u_shutdown_req_cdc eq "" } {
-		  catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-		  return 1
-	  }
-	  
-	  connect_bd_net -net ddr4_ui_clk [get_bd_pins shutdown_req_cdc_$i/clk]
-	  
 	  connect_bd_net [get_bd_pins pr_decoupler_$i/decouple_status] \
 	          [get_bd_pins dfx_axi_shell_to_role_$i/request_shutdown] \
 		  [get_bd_pins dfx_axi_role_to_shell_$i/request_shutdown] \
-		  [get_bd_pins shutdown_req_cdc_$i/one_bit_in]
-		  
-	  ## Sync. decouple status from pl_clk2 (100MHz) to DDR4 ui_clk (200MHz) 
-	  connect_bd_net [get_bd_pins shutdown_req_cdc_$i/one_bit_out] \
 	          [get_bd_pins dfx_axi_role_to_mem_$i/request_shutdown]
 		  
 	  incr i 1
