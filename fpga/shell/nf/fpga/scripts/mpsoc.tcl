@@ -1071,6 +1071,11 @@ proc create_root_design { parentCell } {
   ### M02: To AXI Firewall ctrl_bvalid of ROLE #0 (mig_ui_clk 200MHz)
   connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role_0/M03_AXI] \
                       [get_bd_intf_pins axi_fw_bvalid_status_0/s_axi]
+  
+  #### connection of ctrl_bvalid signal to the GPIO controller
+  connect_bd_net [get_bd_pins axi_ic_shell_to_role_0/M03_AXI_BVALID] \
+                 [get_bd_pins axi_fw_role_to_mem_0/s_axi_ctl_bvalid] \
+                 [get_bd_pins axi_fw_bvalid_status_0/gpio_io_i]
 
   ## AXI IC SHELL to ROLE (ROLE #1 - ROLE #4) (role_clk, pl_clk2 100MHz)
   ### M00, M04, M08, M12: To MMIOs of ROLE #1 - #4 (pl_clk2 100MHz)  
@@ -1116,14 +1121,14 @@ proc create_root_design { parentCell } {
 
 		  connect_bd_net -net $temp_net_name \
 		        [get_bd_pins axi_ic_shell_to_role/M0${pr_decoupler_base}_AXI_BVALID] \
-		        [get_bd_intf_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
+		        [get_bd_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
 	  } else {
 		  connect_bd_intf_net [get_bd_intf_pins axi_ic_shell_to_role/M${pr_decoupler_base}_AXI] \
 		        [get_bd_intf_pins axi_fw_role_to_mem_$i/S_AXI_CTL]
 
 		  connect_bd_net -net $temp_net_name \
 		        [get_bd_pins axi_ic_shell_to_role/M${pr_decoupler_base}_AXI_BVALID] \
-		        [get_bd_intf_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
+		        [get_bd_pins axi_fw_role_to_mem_$i/s_axi_ctl_bvalid]
 	  }
 
 	  connect_bd_net -net $temp_net_name \
@@ -1328,6 +1333,17 @@ proc create_root_design { parentCell } {
   while {$i < ${mpsoc_bd_val::pr_max}} {
     set addr [expr $addr_base + 0x1000]
     create_bd_addr_seg -range 0x1000 -offset $addr_base [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_fw_role_to_mem_$i/S_AXI_CTL/Control] SEG_axi_firewall_$i
+    set addr_base $addr
+
+    incr i 1
+  }
+
+  ## ctrl_bvalid status of ROLE AXI firewalls
+  set i 0
+  set addr_base 0x81030000
+  while {$i < ${mpsoc_bd_val::pr_max}} {
+    set addr [expr $addr_base + 0x1000]
+    create_bd_addr_seg -range 0x1000 -offset $addr_base [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_fw_bvalid_status_$i/S_AXI/Reg] SEG_axi_firewall_bvalid_status_$i
     set addr_base $addr
 
     incr i 1
