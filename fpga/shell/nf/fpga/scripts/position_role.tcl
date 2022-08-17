@@ -148,9 +148,6 @@ proc create_root_design { parentCell } {
   create_bd_port -dir I -type clk role_clk
   set_property CONFIG.FREQ_HZ 100000000 [get_bd_ports role_clk]
 
-  create_bd_port -dir I -type clk role_to_mem_clk
-  set_property CONFIG.FREQ_HZ 200000000 [get_bd_ports role_to_mem_clk]
-
 #=============================================
 # Reset ports
 #=============================================
@@ -158,9 +155,6 @@ proc create_root_design { parentCell } {
   # PCIe RC perst
   create_bd_port -dir I -type rst role_resetn
   set_property CONFIG.ASSOCIATED_RESET {role_resetn} [get_bd_ports role_clk]
-
-  create_bd_port -dir I -type rst role_to_mem_resetn
-  set_property CONFIG.ASSOCIATED_RESET {role_to_mem_resetn} [get_bd_ports role_to_mem_clk]
 
 #=============================================
 # AXI ports
@@ -183,18 +177,14 @@ proc create_root_design { parentCell } {
 				CONFIG.ADDR_WIDTH {40} \
 				CONFIG.DATA_WIDTH {64} ] $axi_role_to_mem
 
-  set_property CONFIG.ASSOCIATED_BUSIF {axi_shell_to_role:axi_role_to_shell} [get_bd_ports role_clk]
-  set_property CONFIG.ASSOCIATED_BUSIF {axi_role_to_mem} [get_bd_ports role_to_mem_clk]
+  set_property CONFIG.ASSOCIATED_BUSIF {axi_shell_to_role:axi_role_to_shell:axi_role_to_mem} [get_bd_ports role_clk]
 
 #=============================================
 # System clock connection
 #=============================================
 
   connect_bd_net [get_bd_pins cpu_clk_gen/clk_in1] \
-      [get_bd_pins axi_ic_role/S00_ACLK] \
-      [get_bd_pins axi_ic_role/M01_ACLK] \
-      [get_bd_pins axi_ic_role/M02_ACLK] \
-      [get_bd_pins axi_ic_role/M03_ACLK] \
+      [get_bd_pins axi_ic_role/*_ACLK] \
       [get_bd_pins uart_ctrl/s_axi_aclk] \
       [get_bd_pins axi_intc/s_axi_aclk] \
       [get_bd_ports role_clk]
@@ -206,25 +196,17 @@ proc create_root_design { parentCell } {
   connect_bd_net [get_bd_pins cpu_clk_gen/locked] \
           [get_bd_pins cpu_clk_reset_gen/dcm_locked]
 
-  connect_bd_net [get_bd_pins axi_ic_role/M00_ACLK] \
-      [get_bd_ports role_to_mem_clk]
-
 #=============================================
 # System reset connection
 #=============================================
 
   connect_bd_net [get_bd_pins axi_ic_role/S00_ARESETN] \
-      [get_bd_pins axi_ic_role/M01_ARESETN] \
-      [get_bd_pins axi_ic_role/M02_ARESETN] \
-      [get_bd_pins axi_ic_role/M03_ARESETN] \
+      [get_bd_pins axi_ic_role/M*_ARESETN] \
       [get_bd_pins uart_ctrl/s_axi_aresetn] \
       [get_bd_pins axi_intc/s_axi_aresetn] \
       [get_bd_pins cpu_clk_gen/resetn] \
       [get_bd_pins cpu_clk_reset_gen/ext_reset_in] \
       [get_bd_ports role_resetn]
-
-  connect_bd_net [get_bd_pins axi_ic_role/M00_ARESETN] \
-      [get_bd_ports role_to_mem_resetn]
 
   connect_bd_net [get_bd_pins axi_ic_role/ARESETN] \
       [get_bd_pins cpu_clk_reset_gen/interconnect_aresetn]
