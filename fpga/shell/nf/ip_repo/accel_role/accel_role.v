@@ -139,7 +139,6 @@ module accel_role (
   input        axi_shell_to_role_wlast,
   output       axi_shell_to_role_wready,
   input [7:0]  axi_shell_to_role_wstrb,
-  output [5:0] axi_shell_to_role_rid,
   input        axi_shell_to_role_wvalid
 );
 
