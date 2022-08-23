@@ -931,7 +931,7 @@
       <spirit:parameters>
         <spirit:parameter>
           <spirit:name>ASSOCIATED_RESET</spirit:name>
-          <spirit:value spirit:id="BUSIFPARAM_VALUE.ROLE_CLK.ASSOCIATED_RESET"/>
+          <spirit:value spirit:id="BUSIFPARAM_VALUE.ROLE_CLK.ASSOCIATED_RESET">role_resetn:shell_to_role_intr</spirit:value>
         </spirit:parameter>
         <spirit:parameter>
           <spirit:name>ASSOCIATED_BUSIF</spirit:name>
@@ -1012,7 +1012,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>b8ccc7e4</spirit:value>
+            <spirit:value>90f30083</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1028,7 +1028,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>b8ccc7e4</spirit:value>
+            <spirit:value>90f30083</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -2410,7 +2410,7 @@
         <spirit:wire>
           <spirit:direction>in</spirit:direction>
           <spirit:vector>
-            <spirit:left spirit:format="long">5</spirit:left>
+            <spirit:left spirit:format="long">0</spirit:left>
             <spirit:right spirit:format="long">0</spirit:right>
           </spirit:vector>
           <spirit:wireTypeDefs>
@@ -2616,7 +2616,7 @@
         <spirit:wire>
           <spirit:direction>in</spirit:direction>
           <spirit:vector>
-            <spirit:left spirit:format="long">5</spirit:left>
+            <spirit:left spirit:format="long">0</spirit:left>
             <spirit:right spirit:format="long">0</spirit:right>
           </spirit:vector>
           <spirit:wireTypeDefs>
@@ -2728,7 +2728,7 @@
         <spirit:wire>
           <spirit:direction>out</spirit:direction>
           <spirit:vector>
-            <spirit:left spirit:format="long">5</spirit:left>
+            <spirit:left spirit:format="long">0</spirit:left>
             <spirit:right spirit:format="long">0</spirit:right>
           </spirit:vector>
           <spirit:wireTypeDefs>
@@ -2821,7 +2821,7 @@
         <spirit:wire>
           <spirit:direction>out</spirit:direction>
           <spirit:vector>
-            <spirit:left spirit:format="long">5</spirit:left>
+            <spirit:left spirit:format="long">0</spirit:left>
             <spirit:right spirit:format="long">0</spirit:right>
           </spirit:vector>
           <spirit:wireTypeDefs>
@@ -2940,7 +2940,7 @@
       <spirit:file>
         <spirit:name>accel_role.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_b8ccc7e4</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_90f30083</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
@@ -2992,50 +2992,39 @@
         <xilinx:xpmLibrary>XPM_MEMORY</xilinx:xpmLibrary>
       </xilinx:xpmLibraries>
       <xilinx:coreRevision>2</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2022-08-16T13:45:44Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2022-08-18T12:50:45Z</xilinx:coreCreationDateTime>
       <xilinx:tags>
         <xilinx:tag xilinx:name="nopcore"/>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@c293d15_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@65529022_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@289bc665_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@57b5174a_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@204f0259_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@782e43a6_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@626f90c0_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@20aa5019_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@78b1d913_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@382ab111_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@356cd44a_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@45e6816c_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@6d3a5477_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@2f43c8a5_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@44ed5a19_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@5d0834f1_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@68bb3a38_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@7353a77e_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@36862b0a_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@19b7c91a_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@7c1a834f_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@63cc7641_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@5202fd25_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@46a7a73e_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@15a37e95_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@7281b63b_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@5851f8e0_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@4ba4aaf0_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@2d285c7e_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@6760f001_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@70a1f5a5_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
-        <xilinx:tag xilinx:name="ui.data.coregen.dd@66beeac6_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@aab99db_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@b8d6d18_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@212308b5_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4673f976_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@77986734_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@44e646ab_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@54c2ee2e_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@52296d2_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1ac58aab_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@23ef48ef_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@57563bd2_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@fcbdc67_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@30cc6123_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@6d8446be_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3a4b7e16_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@6037becd_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@746c5f5b_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@13b257c_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@321b978f_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@363a8ca5_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@44847df1_ARCHIVE_LOCATION">/home/changyisong/accel_role</xilinx:tag>
       </xilinx:tags>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2020.2_AR75986</xilinx:xilinxVersion>
-      <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="aac985c5"/>
+      <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="673f5622"/>
       <xilinx:checksum xilinx:scope="addressSpaces" xilinx:value="e22b81fa"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="5d5fa105"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="6a69003e"/>
-      <xilinx:checksum xilinx:scope="ports" xilinx:value="87c36c94"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="12ff8f70"/>
+      <xilinx:checksum xilinx:scope="ports" xilinx:value="3f3932e4"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="cacfd6c2"/>
     </xilinx:packagingInfo>
   </spirit:vendorExtensions>
