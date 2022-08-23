@@ -14,21 +14,28 @@ if {$argc != 5} {
 	set val [lindex $argv 1]
 	set out_dir [lindex $argv 2]
 	set board [lindex $argv 3]
-	set prj [lindex $argv 4]
+	set prj_param [lindex $argv 4]
 }
 
 set script_dir [file dirname [info script]]
 
-if {${prj} == "shell"} {
+set prj_loc  [lindex ${prj_param} 0]
+set prj_name [lindex ${prj_param} 1]
+
+if {${prj_name} == "shell"} {
 	set design_dir ${script_dir}/../shell/${board}/scripts
 } else {
-	set design_dir ${script_dir}/../design/${prj}/scripts
+	set design_dir ${script_dir}/../../${prj_loc}/${prj_name}/scripts
 }
 
-if {${prj} == "shell"} {
-	set target shell
-	set type [lindex $val 0]
+set target ${prj_name}
+
+if {${prj_name} == "shell"} {
+	set type      [lindex $val 0]
 	set component [lindex $val 1]
+} else {
+	set target_design [lindex $val 0] 
+	set target_region [lindex $val 1]
 }
 
 if { [file exists ${design_dir}/flow_setup.tcl] == 1 } {
@@ -68,7 +75,7 @@ if {$act == "prj_gen"} {
 	# routing
 	source [file join $flow_dir "route.tcl"]
 	# bitstream generation
-	if {${prj} == "shell"} {
+	if {${prj_name} == "shell"} {
 		write_bitstream -force ${out_dir}/system.bit
 		source [file join $flow_dir "shell_gen.tcl"]
 	}

@@ -1,14 +1,12 @@
 # parsing target and component
-if {${target} != ""} {
-	if {${type} == ""} {
-		set target_path ${target}
-	} else {
-		set target_path ${target}_${type}
-	}
+if {${target} == "shell"} {
+	set target_path ${target}_${type}
+} else {
+	set target_path ${target}_${target_design}
 }
 
 # project name
-set project_name ${prj}_${board}
+set project_name ${target_path}_${board}
 set prj_file ${project_name}/${target_path}/${project_name}.xpr
 
 # output directories

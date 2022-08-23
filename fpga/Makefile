@@ -17,12 +17,14 @@ endif
 
 VIVADO_PRJ_FLAGS := -nojournal -nolog -mode $(VIVADO_MODE) \
 	-source $(VIVADO_PRJ_TCL) -notrace \
-	-tclargs $(FPGA_ACT) "$(FPGA_VAL)" $(O) $(FPGA_BD) $(FPGA_PRJ)
+	-tclargs $(FPGA_ACT) "$(FPGA_VAL)" $(O) $(FPGA_BD) "$(FPGA_PRJ)"
 
 # Locations of Vivado project and generated files
 VIVADO_PRJ_LOC := $(FPGA_ROOT)/vivado_prj
 VIVADO_OUT := $(FPGA_ROOT)/vivado_out
-TARGET_DIR := $(VIVADO_OUT)/$(FPGA_PRJ)_$(FPGA_BD)
+
+TARGET_PRJ := $(shell echo $(FPGA_PRJ) | awk '{print $$2}')
+TARGET_DIR := $(VIVADO_OUT)/$(TARGET_PRJ)_$(FPGA_BD)
 
 VIVADO_LOG_LOC := $(TARGET_DIR)/run_log
 

@@ -17,22 +17,15 @@
 FPGA_ACT ?= 
 FPGA_VAL ?= 
 
-# common targets of FPGA hardware design flow
-fpga: $(SYS_HDF) $(BITSTREAM)
-
-fpga_clean:
-	@rm -f $(SYS_HDF) $(BITSTREAM)
-
-$(SYS_HDF): FORCE
-	$(MAKE) FPGA_ACT=prj_gen FPGA_BD=$(FPGA_BD) FPGA_PRJ=$(FPGA_PRJ) vivado_prj 
-
-$(BITSTREAM): FORCE
-	$(MAKE) FPGA_ACT=run_syn FPGA_BD=$(FPGA_BD) FPGA_PRJ=$(FPGA_PRJ) vivado_prj 
-	$(MAKE) FPGA_ACT=bit_gen FPGA_BD=$(FPGA_BD) FPGA_PRJ=$(FPGA_PRJ) vivado_prj
+ifneq ($(FPGA_PRJ),shell)
+VIVADO_PRJ := "$(TARGET_LOC) $(TARGET_PRJ)"
+else
+VIVADO_PRJ := "fpga shell"
+endif
 
 # launch Vivado Toolset
 vivado_prj: FORCE
 	@mkdir -p $(HW_PLATFORM)
-	$(MAKE) -C ./fpga VIVADO=$(VIVADO_BIN) FPGA_BD=$(FPGA_BD) FPGA_PRJ=$(FPGA_PRJ) \
+	$(MAKE) -C ./fpga VIVADO=$(VIVADO_BIN) FPGA_BD=$(FPGA_BD) FPGA_PRJ=$(VIVADO_PRJ) \
 		FPGA_ACT=$(FPGA_ACT) FPGA_VAL="$(FPGA_VAL)" O=$(HW_PLATFORM) $@
 

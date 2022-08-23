@@ -1,7 +1,17 @@
 # Specification of Board, Chipset and Project
 FPGA_BD ?= nf
-FPGA_PRJ := mpsoc
-FPGA_TARGET := $(FPGA_PRJ)_$(FPGA_BD)
+FPGA_PRJ ?= mpsoc
+
+# parsing target design
+ifneq ($(FPGA_PRJ),shell)
+TARGET_LOC := $(shell echo $(FPGA_PRJ) | awk -F ":" '{print $$1}')
+TARGET_PRJ := $(shell echo $(FPGA_PRJ) | awk -F ":" '{print $$2}')
+else
+TARGET_LOC := 
+TARGET_PRJ := shell
+endif
+
+FPGA_TARGET := $(TARGET_PRJ)_$(FPGA_BD)
 
 # Potential list of boards using Zynq
 ARMv7_BOARDS := pynq serve_d
@@ -14,6 +24,6 @@ FPGA_ARCH := zynqmp
 FPGA_PROC := psu_cortexa53_0
 endif
 
-ifneq ($(wildcard $(abspath fpga/design/$(FPGA_PRJ)/$(FPGA_PRJ).mk)),)
-include $(abspath fpga/design/$(FPGA_PRJ)/$(FPGA_PRJ).mk)
+ifneq ($(wildcard $(abspath $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_PRJ).mk)),)
+include $(abspath $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_PRJ).mk)
 endif
