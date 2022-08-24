@@ -8,7 +8,6 @@
 namespace eval mpsoc_bd_val {
 	set design_name position_role
 	set bd_prefix ${mpsoc_bd_val::design_name}_
-	set coe_prefix ${::script_dir}/../design/${::prj}/scripts/coe
 }
 
 
