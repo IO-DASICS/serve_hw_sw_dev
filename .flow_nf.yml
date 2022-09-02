@@ -1,0 +1,70 @@
+variables:
+  # Board name of target SHELL design, default as nf
+  TARGET_BOARD: $CI_COMMIT_REF_NAME
+
+  # SHELL type
+  SHELL_TYPE: "5"
+
+stages:
+  - fpga_shell_syn
+  - fpga_shell_gen
+
+variables:
+    GIT_DEPTH: "1"
+    GIT_STRATEGY: clone
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /^(docs|Docs|DOCS)/'
+      when: never
+    - when: always
+
+default:
+  image: gitlab.agileserve.org.cn:15050/zelin/vivado-ci-tools/ucas-cod-2022:v0.6
+  tags:
+    - ucas_cod
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - unknown_failure
+
+#=============================================================
+fpga_shell_syn:
+  stage: fpga_shell_syn
+  script:
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE position_role" vivado_prj
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=prj_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=run_syn FPGA_VAL="$SHELL_TYPE" vivado_prj
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf"
+  timeout: 3 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - fpga/vivado_prj/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - fpga/vivado_out/**/synth.dcp
+      - fpga/vivado_out/**/*.rpt
+      - hw_plat/shell_$SHELL_TYPE_$TARGET_BOARD/*
+
+#=============================================================
+fpga_shell_gen:
+  stage: fpga_shell_gen
+  script:
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=bit_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" bootbin 
+  dependencies:
+    - fpga_shell_syn
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf"
+  timeout: 10 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - fpga/shell/$target_board/dcp/*.dcp
+      - fpga/vivado_out/**/post_route*.rpt
+      - ready_for_download/shell_$SHELL_TYPE_$TARGET_BOARD/*
+
