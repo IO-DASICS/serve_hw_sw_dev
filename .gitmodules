@@ -1,11 +1,11 @@
 [submodule "software/uboot"]
 	path = software/uboot
-	url = ssh://git@gitlab.agileserve.org.cn:8082/ICT-SERVE-FARM/u-boot-xlnx.git
+	url = ../../ICT-SERVE-FARM/u-boot-xlnx.git
 	branch = xilinx-v2020.1-dev
 [submodule "software/atf"]
 	path = software/atf
-	url = ssh://git@gitlab.agileserve.org.cn:8082/ICT-SERVE-FARM/arm-trusted-firmware.git
+	url = ../../ICT-SERVE-FARM/arm-trusted-firmware.git
 	branch = xilinx-v2019.1-nf-dev
 [submodule "bootstrap/dt-gen"]
 	path = bootstrap/dt-gen
-	url = ssh://git@gitlab.agileserve.org.cn:8082/ICT-SERVE-FARM/device-tree-xlnx.git
+	url = ../../ICT-SERVE-FARM/device-tree-xlnx.git

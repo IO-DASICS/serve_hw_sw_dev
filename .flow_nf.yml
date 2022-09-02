@@ -1,10 +1,3 @@
-variables:
-  # Board name of target SHELL design, default as nf
-  TARGET_BOARD: $CI_COMMIT_REF_NAME
-
-  # SHELL type
-  SHELL_TYPE: "5"
-
 stages:
   - fpga_shell_syn
   - fpga_shell_gen
@@ -12,6 +5,13 @@ stages:
 variables:
     GIT_DEPTH: "1"
     GIT_STRATEGY: clone
+    GIT_SUBMODULE_STRATEGY: normal
+
+    # Board name of target SHELL design
+    TARGET_BOARD: "$CI_COMMIT_REF_NAME"
+            
+    # SHELL type
+    SHELL_TYPE: "5"
 
 workflow:
   rules:
@@ -52,6 +52,8 @@ fpga_shell_syn:
 #=============================================================
 fpga_shell_gen:
   stage: fpga_shell_gen
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=bit_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" bootbin 
