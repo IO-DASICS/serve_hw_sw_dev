@@ -11,7 +11,9 @@ TARGET_LOC :=
 TARGET_PRJ := shell
 endif
 
-FPGA_TARGET := $(TARGET_PRJ)_$(FPGA_BD)
+TARGET_DESIGN := $(shell echo $(FPGA_VAL) | awk '{print $$1}')
+
+FPGA_TARGET := $(TARGET_PRJ)_$(TARGET_DESIGN)_$(FPGA_BD)
 
 # Potential list of boards using Zynq
 ARMv7_BOARDS := pynq serve_d
