@@ -34,20 +34,20 @@ WITH_BIT ?= n
 .PHONY: FORCE
 
 # bootstrap compilation
-ifneq ($(PRJ_BS_MK),)
-include fpga/design/$(FPGA_PRJ)/$(PRJ_BS_MK)
+ifneq ($(TARGET_BS_MK),)
+include $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_BS_MK)
 endif
 include build_scripts/bootstrap.mk
 
 # software compilation
-ifneq ($(PRJ_SW_MK),)
-include fpga/design/$(FPGA_PRJ)/$(PRJ_SW_MK)
+ifneq ($(TARGET_SW_MK),)
+include $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_SW_MK)
 endif
 include build_scripts/software.mk
 
 # fpga design flow
-ifneq ($(PRJ_FPGA_MK),)
-include fpga/design/$(FPGA_PRJ)/$(PRJ_FPGA_MK)
+ifneq ($(TARGET_FPGA_MK),)
+include $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_FPGA_MK)
 endif
 include build_scripts/fpga.mk
 
@@ -72,7 +72,7 @@ sw_distclean:
 		software/arm-tee bootstrap/.Xil
 
 # FPGA project-specific hardware design compilation/generation
-ifneq ($(PRJ_HW_MK),)
-include fpga/design/$(FPGA_PRJ)/$(PRJ_HW_MK)
+ifneq ($(TARGET_HW_MK),)
+include $(TARGET_LOC)/$(TARGET_PRJ)/$(TARGET_HW_MK)
 endif
 

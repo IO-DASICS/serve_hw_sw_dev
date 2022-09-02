@@ -24,9 +24,10 @@ VIVADO_PRJ_LOC := $(FPGA_ROOT)/vivado_prj
 VIVADO_OUT := $(FPGA_ROOT)/vivado_out
 
 TARGET_PRJ := $(shell echo $(FPGA_PRJ) | awk '{print $$2}')
-TARGET_DIR := $(VIVADO_OUT)/$(TARGET_PRJ)_$(FPGA_BD)
+TARGET_DESIGN := $(shell echo $(FPGA_VAL) | awk '{print $$1}')
+TARGET_DIR := $(VIVADO_OUT)/$(TARGET_PRJ)_$(TARGET_DESIGN)_$(FPGA_BD)
 
-VIVADO_LOG_LOC := $(TARGET_DIR)/run_log
+VIVADO_LOG_LOC := $(TARGET_DIR)/$(TARGET_PRJ)_$(TARGET_DESIGN)/run_log
 
 DIR_GEN_OBJ := $(VIVADO_PRJ_LOC) $(VIVADO_LOG_LOC)
 
