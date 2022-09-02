@@ -139,6 +139,30 @@ proc create_root_design { parentCell } {
   # Create instance: Reset infrastructure for custom CPU sub systems
   set cpu_clk_reset_gen [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 cpu_clk_reset_gen ]
 
+  # Create instance: 64-bit to 32-bit memory data width converter
+  set axi_role_to_mem_downsizer [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_role_to_mem_downsizer ]
+  set_property -dict [list CONFIG.MI_DATA_WIDTH.VALUE_SRC {USER} \
+                     CONFIG.SI_DATA_WIDTH {64} \
+		     CONFIG.MI_DATA_WIDTH {32} ] $axi_role_to_mem_downsizer
+
+  # Create instance: 64-bit to 32-bit memory data width converter
+  set axi_role_to_mem_upsizer [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_role_to_mem_upsizer ]
+  set_property -dict [list CONFIG.MI_DATA_WIDTH.VALUE_SRC {USER} \
+                     CONFIG.SI_DATA_WIDTH {32} \
+		     CONFIG.MI_DATA_WIDTH {64} ] $axi_role_to_mem_upsizer
+
+  # Create instance: 64-bit to 32-bit memory data width converter
+  set axi_role_to_shell_downsizer [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_role_to_shell_downsizer ]
+  set_property -dict [list CONFIG.MI_DATA_WIDTH.VALUE_SRC {USER} \
+                     CONFIG.SI_DATA_WIDTH {64} \
+		     CONFIG.MI_DATA_WIDTH {32} ] $axi_role_to_shell_downsizer
+
+  # Create instance: 64-bit to 32-bit memory data width converter
+  set axi_role_to_shell_upsizer [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dwidth_converter:2.1 axi_role_to_shell_upsizer ]
+  set_property -dict [list CONFIG.MI_DATA_WIDTH.VALUE_SRC {USER} \
+                     CONFIG.SI_DATA_WIDTH {32} \
+		     CONFIG.MI_DATA_WIDTH {64} ] $axi_role_to_shell_upsizer
+
 #=============================================
 # Clock ports
 #=============================================
@@ -186,6 +210,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_role/*_ACLK] \
       [get_bd_pins uart_ctrl/s_axi_aclk] \
       [get_bd_pins axi_intc/s_axi_aclk] \
+      [get_bd_pins axi_role_to_mem_downsizer/s_axi_aclk] \
+      [get_bd_pins axi_role_to_mem_upsizer/s_axi_aclk] \
+      [get_bd_pins axi_role_to_shell_downsizer/s_axi_aclk] \
+      [get_bd_pins axi_role_to_shell_upsizer/s_axi_aclk] \
       [get_bd_ports role_clk]
 
   connect_bd_net [get_bd_pins cpu_clk_gen/clk_out1] \
@@ -203,6 +231,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_role/M*_ARESETN] \
       [get_bd_pins uart_ctrl/s_axi_aresetn] \
       [get_bd_pins axi_intc/s_axi_aresetn] \
+      [get_bd_pins axi_role_to_mem_downsizer/s_axi_aresetn] \
+      [get_bd_pins axi_role_to_mem_upsizer/s_axi_aresetn] \
+      [get_bd_pins axi_role_to_shell_downsizer/s_axi_aresetn] \
+      [get_bd_pins axi_role_to_shell_upsizer/s_axi_aresetn] \
       [get_bd_pins cpu_clk_gen/resetn] \
       [get_bd_pins cpu_clk_reset_gen/ext_reset_in] \
       [get_bd_ports role_resetn]
@@ -240,10 +272,18 @@ proc create_root_design { parentCell } {
 				[get_bd_intf_pins uart_ctrl/S_AXI]
 
   connect_bd_intf_net [get_bd_intf_pins axi_ic_role/M00_AXI] \
-				[get_bd_intf_ports axi_role_to_mem]
+      [get_bd_intf_pins axi_role_to_mem_downsizer/S_AXI]
+  connect_bd_intf_net [get_bd_intf_pins axi_role_to_mem_downsizer/M_AXI] \
+      [get_bd_intf_pins axi_role_to_mem_upsizer/S_AXI]
+  connect_bd_intf_net [get_bd_intf_pins axi_role_to_mem_upsizer/M_AXI] \
+      [get_bd_intf_ports axi_role_to_mem]
 
   connect_bd_intf_net [get_bd_intf_pins axi_ic_role/M01_AXI] \
-				[get_bd_intf_ports axi_role_to_shell]
+      [get_bd_intf_pins axi_role_to_shell_downsizer/S_AXI]
+  connect_bd_intf_net [get_bd_intf_pins axi_role_to_shell_downsizer/M_AXI] \
+      [get_bd_intf_pins axi_role_to_shell_upsizer/S_AXI]
+  connect_bd_intf_net [get_bd_intf_pins axi_role_to_shell_upsizer/M_AXI] \
+      [get_bd_intf_ports axi_role_to_shell]
 
   create_bd_addr_seg -range 0x8000000000 -offset 0x00000000 [get_bd_addr_spaces axi_shell_to_role] [get_bd_addr_segs axi_role_to_mem/Reg] role_to_mem_space
   create_bd_addr_seg -range 0x3000000000 -offset 0x8000000000 [get_bd_addr_spaces axi_shell_to_role] [get_bd_addr_segs axi_role_to_shell/Reg] role_to_shell_space

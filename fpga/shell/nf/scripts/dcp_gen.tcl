@@ -2,6 +2,10 @@
 source [file join $script_dir "prj_setup.tcl"]
 
 set bd_design ${component}
+
+# add top module of ROLE region
+add_files -norecurse -fileset sources_1 ${script_dir}/../shell/${board}/fpga/sources/hdl/${bd_design}.v
+
 source ${script_dir}/../shell/${board}/fpga/scripts/${bd_design}.tcl
 	
 set_property synth_checkpoint_mode None [get_files ./${project_name}/${target_path}/${project_name}.srcs/sources_1/bd/${bd_design}/${bd_design}.bd]
@@ -17,7 +21,7 @@ save_bd_design
 close_bd_design ${bd_design}
 	
 # synthesizing role design
-synth_design -top ${bd_design}_wrapper -part ${device} -mode out_of_context
+synth_design -top ${bd_design}_top -part ${device} -mode out_of_context
 	
 # write checkpoint
 write_checkpoint -force ${dcp_dir}/${bd_design}.dcp
