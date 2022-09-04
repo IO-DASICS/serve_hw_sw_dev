@@ -33,7 +33,7 @@ default:
 
 #=============================================================
 position_role_gen:
-  stage: position_role_gen
+  stage: fpga_shell_syn
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE position_role" vivado_prj
   only:
@@ -43,7 +43,7 @@ position_role_gen:
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
-      - fpga/vivado_prj/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - fpga/vivado_prj/*
       - fpga/vivado_out/**/*.rpt
       - fpga/vivado_out/**/position_role.dcp
 
@@ -60,10 +60,10 @@ fpga_shell_syn:
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
-      - fpga/vivado_prj/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - fpga/vivado_prj/*
       - fpga/vivado_out/**/synth.dcp
       - fpga/vivado_out/**/*.rpt
-      - hw_plat/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - hw_plat/*
 
 #=============================================================
 fpga_shell_gen:
@@ -84,5 +84,5 @@ fpga_shell_gen:
     paths:
       - fpga/shell/$target_board/dcp/*.dcp
       - fpga/vivado_out/**/post_route*.rpt
-      - ready_for_download/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - ready_for_download/*
 
