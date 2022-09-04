@@ -1,4 +1,5 @@
 stages:
+  - position_role_gen
   - fpga_shell_syn
   - fpga_shell_gen
 
@@ -31,10 +32,25 @@ default:
       - unknown_failure
 
 #=============================================================
+position_role_gen:
+  stage: position_role_gen
+  script:
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE position_role" vivado_prj
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf"
+  timeout: 1 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - fpga/vivado_prj/shell_$SHELL_TYPE_$TARGET_BOARD/*
+      - fpga/vivado_out/**/*.rpt
+      - fpga/vivado_out/**/position_role.dcp
+
+#=============================================================
 fpga_shell_syn:
   stage: fpga_shell_syn
   script:
-    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE position_role" vivado_prj
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=prj_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=run_syn FPGA_VAL="$SHELL_TYPE" vivado_prj
   only:
