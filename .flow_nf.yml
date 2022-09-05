@@ -1,7 +1,7 @@
 stages:
-  - position_role_gen
   - fpga_shell_syn
   - fpga_shell_gen
+  - boot_bin_gen
 
 variables:
     GIT_DEPTH: "1"
@@ -68,11 +68,8 @@ fpga_shell_syn:
 #=============================================================
 fpga_shell_gen:
   stage: fpga_shell_gen
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=bit_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
-    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" bootbin 
   dependencies:
     - position_role_gen
     - fpga_shell_syn
@@ -85,5 +82,23 @@ fpga_shell_gen:
     paths:
       - fpga/shell/$target_board/dcp/*.dcp
       - fpga/vivado_out/**/post_route*.rpt
-      - ready_for_download/*
+      - hw_plat/*
 
+#=============================================================
+boot_bin_gen:
+  stage: boot_bin_gen
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" WITH_BIT=y bootbin 
+  dependencies:
+    - fpga_shell_syn
+    - fpga_shell_gen
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf"
+  timeout: 2 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - ready_for_download/*
