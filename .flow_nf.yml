@@ -80,7 +80,7 @@ fpga_shell_gen:
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
-      - fpga/shell/$target_board/dcp/*.dcp
+      - fpga/vivado_out/**/*.dcp
       - fpga/vivado_out/**/post_route*.rpt
       - hw_plat/*
 
