@@ -16,7 +16,7 @@ set fpga_proc [lindex $argv 3]
 # Step 0: setup Vitis patch
 exec mkdir -p ${prj_dir}
 setws ${prj_dir}
-repo -set ${prj_dir}/../patches/AR76032/Vitis/data/embeddedsw
+#repo -set ${prj_dir}/../patches/AR76032/Vitis/data/embeddedsw
 
 # Step 1: open hardware definitiion file
 set hw_design [ hsi::open_hw_design ${hdf_file} ]
