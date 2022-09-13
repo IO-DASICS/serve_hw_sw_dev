@@ -77,7 +77,9 @@ if {$act == "prj_gen"} {
 	# bitstream generation
 	if {${prj_name} == "shell"} {
 		write_bitstream -force ${out_dir}/system.bit
-		source [file join $flow_dir "shell_gen.tcl"]
+		if { [file exists $flow_dir/shell_gen.tcl] == 1} {
+			source [file join $flow_dir "shell_gen.tcl"]
+		}
 	}
 
 } elseif {$act == "dcp_chk"} {
