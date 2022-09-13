@@ -1,4 +1,5 @@
 stages:
+  - pcie_ep_gen
   - fpga_shell_syn
   - fpga_shell_gen
   - boot_bin_gen
@@ -33,7 +34,7 @@ default:
 
 #=============================================================
 pcie_ep_gen:
-  stage: fpga_shell_syn
+  stage: pcie_ep_gen
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE pcie_ep" vivado_prj
   only:
@@ -52,6 +53,8 @@ fpga_shell_syn:
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=prj_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=run_syn FPGA_VAL="$SHELL_TYPE" vivado_prj
+  dependencies:
+    - pcie_ep_gen
   only:
     variables:
       - $CI_COMMIT_BRANCH == "nf-pcie"
@@ -70,7 +73,6 @@ fpga_shell_gen:
   script:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=bit_gen FPGA_VAL="$SHELL_TYPE" vivado_prj
   dependencies:
-    - pcie_ep_gen 
     - fpga_shell_syn
   only:
     variables:
