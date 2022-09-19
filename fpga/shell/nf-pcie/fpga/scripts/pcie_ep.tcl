@@ -122,19 +122,18 @@ proc create_root_design { parentCell } {
 	CONFIG.select_quad {GTH_Quad_227} \
         CONFIG.dma_intf_sel_qdma {AXI_Stream_with_Completion} \
         CONFIG.no_uram {true} \
-        CONFIG.pf0_pciebar2axibar_2 {0x00000000A0000000} \
-        CONFIG.pf0_bar2_64bit_qdma {false} \
-        CONFIG.pf0_bar2_scale_qdma {Megabytes} \
-	CONFIG.pf0_bar2_size_qdma {2} \
+        CONFIG.pf0_pciebar2axibar_2 {0x0000000000000000} \
+        CONFIG.pf0_bar2_64bit_qdma {true} \
+        CONFIG.pf0_bar2_scale_qdma {Gigabytes} \
+	CONFIG.pf0_bar2_size_qdma {4} \
         CONFIG.pf0_bar2_type_qdma {AXI_Bridge_Master} \
-	CONFIG.pf0_bar3_enabled_qdma {true} \
-	CONFIG.pf0_bar3_scale_qdma {Gigabytes} \
-	CONFIG.pf0_bar3_size_qdma {2} \
+	CONFIG.pf0_bar2_prefetchable_qdma {true} \
 	CONFIG.pf0_bar4_enabled_qdma {true} \
         CONFIG.pf3_bar4_64bit_qdma {true} \
         CONFIG.pf0_pciebar2axibar_4 {0x0000000800000000} \
 	CONFIG.pf0_bar4_scale_qdma {Gigabytes} \
 	CONFIG.pf0_bar4_size_qdma {16} \
+	CONFIG.pf0_bar4_prefetchable_qdma {true} \
         CONFIG.pf0_base_class_menu_qdma {Processing_accelerators} \
         CONFIG.pf0_class_code_base_qdma {12} \
 	CONFIG.en_axi_mm_qdma {false} \
