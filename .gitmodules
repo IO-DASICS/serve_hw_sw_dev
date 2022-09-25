@@ -9,3 +9,7 @@
 [submodule "bootstrap/dt-gen"]
 	path = bootstrap/dt-gen
 	url = ../../ICT-SERVE-FARM/device-tree-xlnx.git
+[submodule "software/linux"]
+	path = software/linux
+	url = ../../ICT-SERVE-FARM/linux-xlnx.git
+	branch = xilinx-v2020.1-dev
