@@ -82,7 +82,6 @@ fpga_shell_gen:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
       - fpga/vivado_out/**/*.dcp
-      - fpga/shell/nf/dcp/*.dcp
       - fpga/vivado_out/**/post_route*.rpt
       - hw_plat/*
 
@@ -96,6 +95,22 @@ boot_bin_gen:
   dependencies:
     - fpga_shell_syn
     - fpga_shell_gen
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf-pcie"
+  timeout: 2 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - ready_for_download/*
+
+#=============================================================
+linux_compile:
+  stage: boot_bin_gen
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" phys_os.os 
   only:
     variables:
       - $CI_COMMIT_BRANCH == "nf-pcie"
