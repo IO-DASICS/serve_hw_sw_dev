@@ -110,7 +110,7 @@ linux_compile:
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
-    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" phys_os.os 
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" phy_os.os 
   only:
     variables:
       - $CI_COMMIT_BRANCH == "nf-pcie"
