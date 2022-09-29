@@ -132,6 +132,8 @@ proc create_root_design { parentCell } {
   set_property -dict [ list CONFIG.PSU__USE__M_AXI_GP0 {1} \
 	CONFIG.PSU__USE__M_AXI_GP1 {1} \
 	CONFIG.PSU__USE__M_AXI_GP2 {1} \
+	CONFIG.PSU__USE__S_AXI_GP0 {1} \
+	CONFIG.PSU__USE__S_AXI_GP1 {1} \
 	CONFIG.PSU__USE__S_AXI_GP2 {1} \
 	CONFIG.PSU__USE__S_AXI_GP3 {1} \
 	CONFIG.PSU__USE__S_AXI_GP4 {1} \
@@ -463,6 +465,8 @@ proc create_root_design { parentCell } {
       [get_bd_pins zynq_mpsoc/maxihpm0_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/maxihpm1_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/maxihpm0_lpd_aclk] \
+      [get_bd_pins zynq_mpsoc/saxihpc0_fpd_aclk] \
+      [get_bd_pins zynq_mpsoc/saxihpc1_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/saxihp0_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/saxihp1_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/saxihp2_fpd_aclk] \
@@ -601,8 +605,19 @@ proc create_root_design { parentCell } {
   connect_bd_net [get_bd_pins xlconcat_1/dout] [get_bd_pins xdma_rp_1/s_axil_awaddr]
 
   # PCIe RP DMA 
-  connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HP0_FPD] \
+  connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HPC0_FPD] \
 	[get_bd_intf_pins axi_ic_pcie_rc_dma/M00_AXI]
+
+  # Cache-coherence signal to all PCIe DMA transactions
+  ## constant for axcache signal
+  set const_axcache [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_axcache ]
+  set_property -dict [list CONFIG.CONST_WIDTH {4} \
+        CONFIG.CONST_VAL {0xb} ] $const_axcache
+
+  ## constant for axprot signal
+  set const_axprot [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_axprot ]
+  set_property -dict [list CONFIG.CONST_WIDTH {3} \
+        CONFIG.CONST_VAL {0x2} ] $const_axprot
 
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_0/M_AXI_B] \
 	[get_bd_intf_pins axi_ic_pcie_rc_dma/S00_AXI]
@@ -610,12 +625,24 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_1/M_AXI_B] \
 	[get_bd_intf_pins axi_ic_pcie_rc_dma/S01_AXI]
 
+  connect_bd_net -net const_axcache_dout [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_arcache] \
+        [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_awcache] \
+        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_arcache] \
+        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_awcache] \
+        [get_bd_pins const_axcache/dout]
+
+  connect_bd_net -net const_axprot_dout [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_arprot] \
+        [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_awprot] \
+        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_arprot] \
+        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_awprot] \
+        [get_bd_pins const_axprot/dout]
+
   # DDR4 MIG
   connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4_S_AXI] \
         [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M03_AXI]
 
   # AXI DMA of NVMe Queue elements
-  connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HP1_FPD] \
+  connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HPC1_FPD] \
         [get_bd_intf_pins axi_ic_nvme_qe_dma/M00_AXI]
  
   set i 0
@@ -720,12 +747,12 @@ proc create_root_design { parentCell } {
 #=============================================
   
   # AXI PCIe RP #0 M_AXI (DMA)
-  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP2/HP0_DDR_LOW] HP0_DDR_LOW_0
-  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP2/HP0_DDR_HIGH] HP0_DDR_HIGH_0
+  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_0
+  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] HP0_DDR_HIGH_0
 
   # AXI PCIe RP #1 M_AXI (DMA)
-  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP2/HP0_DDR_LOW] HP0_DDR_LOW_1
-  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP2/HP0_DDR_HIGH] HP0_DDR_HIGH_1
+  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_1
+  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] HP0_DDR_HIGH_1
 
   ## PCIe RP BAR in ARMv8 address space
   create_bd_addr_seg -range 0x00100000 -offset 0xA0000000 [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs xdma_rp_0/S_AXI_B/BAR0] PCIE_RC_BAR0_0
@@ -749,14 +776,14 @@ proc create_root_design { parentCell } {
 	  set addr_base $addr
   
 	  ## DMA interface
-	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_LOW] HP1_DDR_LOW_SG_$i
-	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_HIGH] HP1_DDR_HIGH_SG_$i
+	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_SG_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_SG_$i
 
-	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_LOW] HP1_DDR_LOW_MM2S_$i
-	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_HIGH] HP1_DDR_HIGH_MM2S_$i
+	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_MM2S_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_MM2S_$i
 
-	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_LOW] HP1_DDR_LOW_S2MM_$i
-	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP3/HP1_DDR_HIGH] HP1_DDR_HIGH_S2MM_$i
+	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_S2MM_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_S2MM_$i
 	  
 	  incr i 1
   }
