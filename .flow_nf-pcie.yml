@@ -91,7 +91,7 @@ boot_bin_gen:
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
-    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" WITH_BIT=y bootbin 
+    - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" WITH_BIT=y IO_CACHE_COHERENCE=y bootbin
   dependencies:
     - fpga_shell_syn
     - fpga_shell_gen
