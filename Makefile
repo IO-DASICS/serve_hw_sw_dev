@@ -31,6 +31,9 @@ WITH_TOS ?= n
 
 WITH_BIT ?= n
 
+# Enable I/O cache coherence in ARMv8
+IO_CACHE_COHERENCE ?= n
+
 .PHONY: FORCE
 
 # bootstrap compilation

@@ -9,6 +9,12 @@ touch $BIF_FILE
 echo "the_ROM_image:
 {" > $BIF_FILE
 
+# cache coherence support
+if [ "$6" = "y" ];
+then
+	echo -e "	[init] cache_coherent.init" >> $BIF_FILE
+fi
+
 # zynqmp specific header
 if [ "$1" = "zynqmp" ]
 then

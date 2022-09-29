@@ -19,7 +19,8 @@ ifeq ($(ARCH),)
 bootbin-flag := BOOT_GEN=$(BOOT_GEN_BIN) \
 	    WITH_BIT=$(WITH_BIT) BIT_LOC=$(FPGA_TARGET) \
 	    FPGA_ARCH=$(FPGA_ARCH) \
-	    WITH_TOS=$(WITH_TOS) O=$(INSTALL_LOC)
+	    WITH_TOS=$(WITH_TOS) \
+	    IO_CACHE_COHERENCE=$(IO_CACHE_COHERENCE) O=$(INSTALL_LOC)
 else
 bootbin-flag := O=$(INSTALL_LOC)/$(ARCH)
 endif
