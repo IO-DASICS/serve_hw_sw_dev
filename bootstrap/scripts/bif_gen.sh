@@ -12,7 +12,7 @@ echo "the_ROM_image:
 # cache coherence support
 if [ "$5" = "y" ];
 then
-	echo -e "	[init] cache_coherent.init" >> $BIF_FILE
+	echo -e "	[init] ../scripts/cache_coherent.init" >> $BIF_FILE
 fi
 
 # zynqmp specific header
