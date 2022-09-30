@@ -213,6 +213,13 @@ proc create_root_design { parentCell } {
 	      CONFIG.c_addr_width {40} \
 	      CONFIG.c_sg_length_width {16} ] $nvme_qe_dma_ctrl
 	  
+          ## Create instance: AXI interrupt controller for each NVMe QE DMA engine
+          set nvme_qe_dma_intc_name axi_nvme_qe_dma_intc_$i
+	  set nvme_qe_dma_intc_ctrl \
+	      [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_intc:4.1 $nvme_qe_dma_intc_name ]
+          set_property -dict [ list CONFIG.C_IRQ_CONNECTION {1} \
+              CONFIG.C_IRQ_IS_LEVEL {0} ] $nvme_qe_dma_intc_ctrl
+
 	  incr i 1
   }
 
@@ -254,7 +261,7 @@ proc create_root_design { parentCell } {
 	CONFIG.NUM_SI {1} ] $axi_ic_pcie_rc_mmio
 
   set axi_ic_nvme_qe_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {4} \
+  set_property -dict [ list CONFIG.NUM_MI {7} \
 	CONFIG.NUM_SI {1} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_nvme_qe_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma ]
@@ -436,7 +443,7 @@ proc create_root_design { parentCell } {
 
   # DDR4 controller ui clock (200MHz) for AXI IC and AXI interface
   connect_bd_net [get_bd_pins ddr4_mig/c0_ddr4_ui_clk] \
-      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ACLK] \
+      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ACLK] \
       [get_bd_pins ddr4_mig_sync_reset/slowest_sync_clk]
 
   # MPSoC pl_clk1 (250MHz) for PCIe RC S_AXI and M_AXI related interfaces
@@ -455,13 +462,17 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_nvme_qe_dma/*ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/S00_ACLK] \
-      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/M01_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/M02_ACLK] \
+      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ACLK] \
+      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M04_ACLK] \
+      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M05_ACLK] \
+      [get_bd_pins axi_ic_nvme_qe_dma_mmio/M06_ACLK] \
       [get_bd_pins axi_nvme_qe_dma_*/s_axi_lite_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_mm2s_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_s2mm_aclk] \
+      [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aclk] \
       [get_bd_pins zynq_mpsoc/maxihpm0_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/maxihpm1_fpd_aclk] \
       [get_bd_pins zynq_mpsoc/maxihpm0_lpd_aclk] \
@@ -547,7 +558,8 @@ proc create_root_design { parentCell } {
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M01_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M02_ARESETN] \
-	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn]
+	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
+        [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aresetn]
 
   connect_bd_net [get_bd_pins pcie_rc_sync_reset/interconnect_aresetn] \
         [get_bd_pins axi_ic_pcie_rc_dma/ARESETN] \
@@ -639,7 +651,7 @@ proc create_root_design { parentCell } {
 
   # DDR4 MIG
   connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4_S_AXI] \
-        [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M03_AXI]
+        [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M00_AXI]
 
   # AXI DMA of NVMe Queue elements
   connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HPC1_FPD] \
@@ -647,6 +659,7 @@ proc create_root_design { parentCell } {
  
   set i 0
   set j 0
+  set k 1
   while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
 	  if {$j < 10} {
 		  connect_bd_intf_net [get_bd_intf_pins axi_nvme_qe_dma_$i/m_axi_sg] \
@@ -675,8 +688,16 @@ proc create_root_design { parentCell } {
 	  }
 	  incr j 1
 	  
+          ## AXI-Lite MMIO interface
 	  connect_bd_intf_net [get_bd_intf_pins axi_nvme_qe_dma_$i/s_axi_lite] \
-	          [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M0${i}_AXI]
+	          [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M0${k}_AXI]
+
+          incr k 1
+
+          connect_bd_intf_net [get_bd_intf_pins axi_nvme_qe_dma_intc_$i/s_axi] \
+                      [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/M0${k}_AXI]
+          
+          incr k 1
 
 	  incr i 1
   }
@@ -728,10 +749,41 @@ proc create_root_design { parentCell } {
 #=============================================
 # Interrupt signal connection
 #=============================================
-  
+  set i 0
+  while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
+        set j 1
+        set k 0
+
+        set intr_concat_name axi_nvme_qe_dma_intr_concat_$i
+        set intr_concat_ctrl [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 $intr_concat_name ]
+        set_property -dict [ list CONFIG.NUM_PORTS {32} ] $intr_concat_ctrl
+
+        while {$j <= 16} {
+            connect_bd_net [get_bd_pins axi_nvme_qe_dma_$i/mm2s_ch${j}_introut] \
+                [get_bd_pins axi_nvme_qe_dma_intr_concat_$i/In${k}]
+
+            incr j 1
+            incr k 1
+        }
+
+        set j 1
+        while {$j <= 16} {
+            connect_bd_net [get_bd_pins axi_nvme_qe_dma_$i/s2mm_ch${j}_introut] \
+                [get_bd_pins axi_nvme_qe_dma_intr_concat_$i/In${k}]
+
+            incr j 1
+            incr k 1
+        }
+
+        connect_bd_net [get_bd_pins axi_nvme_qe_dma_intr_concat_$i/dout] \
+            [get_bd_pins axi_nvme_qe_dma_intc_$i/intr]
+
+        incr i 1
+  }
+
   # Create instance: concat_intr, and set properties
   set concat_intr [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 concat_intr ]
-  set_property -dict [ list CONFIG.NUM_PORTS {6} ] $concat_intr
+  set_property -dict [ list CONFIG.NUM_PORTS {9} ] $concat_intr
 	  
   connect_bd_net [get_bd_pins xdma_rp_0/interrupt_out] [get_bd_pins concat_intr/In0]
   connect_bd_net [get_bd_pins xdma_rp_0/interrupt_out_msi_vec0to31] [get_bd_pins concat_intr/In1]
@@ -739,7 +791,9 @@ proc create_root_design { parentCell } {
   connect_bd_net [get_bd_pins xdma_rp_1/interrupt_out] [get_bd_pins concat_intr/In3]
   connect_bd_net [get_bd_pins xdma_rp_1/interrupt_out_msi_vec0to31] [get_bd_pins concat_intr/In4]
   connect_bd_net [get_bd_pins xdma_rp_1/interrupt_out_msi_vec32to63] [get_bd_pins concat_intr/In5]
-
+  connect_bd_net [get_bd_pins axi_nvme_qe_dma_intc_0/irq] [get_bd_pins concat_intr/In6]
+  connect_bd_net [get_bd_pins axi_nvme_qe_dma_intc_1/irq] [get_bd_pins concat_intr/In7]
+  connect_bd_net [get_bd_pins axi_nvme_qe_dma_intc_2/irq] [get_bd_pins concat_intr/In8]
   connect_bd_net [get_bd_pins concat_intr/dout] [get_bd_pins zynq_mpsoc/pl_ps_irq0]
 
 #=============================================
@@ -769,11 +823,17 @@ proc create_root_design { parentCell } {
   ## DMA engine of NVMe Queue elements in ARMv8 address space
   set i 0
   set addr_base 0xB0000000
+  set intc_addr_base 0xB1000000
   while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
 	  set addr [expr $addr_base + 0x10000]
 	  create_bd_addr_seg -range 0x10000 -offset $addr_base [get_bd_addr_spaces zynq_mpsoc/Data] \
 	          [get_bd_addr_segs axi_nvme_qe_dma_$i/S_AXI_LITE/Reg] SEG_NVME_QE_DMA_$i 
 	  set addr_base $addr
+
+          set addr [expr $intc_addr_base + 0x1000]
+          create_bd_addr_seg -range 0x1000 -offset $intc_addr_base [get_bd_addr_spaces zynq_mpsoc/Data] \
+                  [get_bd_addr_segs axi_nvme_qe_dma_intc_$i/s_axi/Reg] QE_DMA_INTC_$i
+          set intc_addr_base $addr
   
 	  ## DMA interface
 	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_SG_$i
