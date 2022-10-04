@@ -262,11 +262,28 @@ proc create_root_design { parentCell } {
 
   set axi_ic_nvme_qe_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma_mmio ]
   set_property -dict [ list CONFIG.NUM_MI {7} \
-	CONFIG.NUM_SI {1} ] $axi_ic_nvme_qe_dma_mmio
+	CONFIG.NUM_SI {1} \
+	CONFIG.M00_HAS_REGSLICE {1} \
+	CONFIG.M01_HAS_REGSLICE {1} \
+	CONFIG.M02_HAS_REGSLICE {1} \
+	CONFIG.M03_HAS_REGSLICE {1} \
+	CONFIG.M04_HAS_REGSLICE {1} \
+	CONFIG.M05_HAS_REGSLICE {1} \
+	CONFIG.M06_HAS_REGSLICE {1} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_nvme_qe_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
-	CONFIG.NUM_SI {9} ] $axi_ic_nvme_qe_dma
+	CONFIG.NUM_SI {9} \
+	CONFIG.S00_HAS_REGSLICE {1} \
+	CONFIG.S01_HAS_REGSLICE {1} \
+	CONFIG.S02_HAS_REGSLICE {1} \
+	CONFIG.S03_HAS_REGSLICE {1} \
+	CONFIG.S04_HAS_REGSLICE {1} \
+	CONFIG.S05_HAS_REGSLICE {1} \
+	CONFIG.S06_HAS_REGSLICE {1} \
+	CONFIG.S07_HAS_REGSLICE {1} \
+	CONFIG.S08_HAS_REGSLICE {1} \
+	CONFIG.M01_HAS_REGSLICE {1} ] $axi_ic_nvme_qe_dma
 
   # constant for ready signal
   set const_vcc [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_vcc ]
