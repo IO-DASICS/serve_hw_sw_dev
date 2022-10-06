@@ -145,7 +145,8 @@ proc create_root_design { parentCell } {
 	CONFIG.PSU__CRL_APB__PL2_REF_CTRL__FREQMHZ {100} \
 	CONFIG.PSU__USE__IRQ0 {1} \
 	CONFIG.PSU__HIGH_ADDRESS__ENABLE {1} \
-	CONFIG.PSU__EXPAND__LOWER_LPS_SLAVES {1} ] $zynq_mpsoc
+	CONFIG.PSU__EXPAND__LOWER_LPS_SLAVES {1} \
+	CONFIG.PSU__DDR_SW_REFRESH_ENABLED {0} ] $zynq_mpsoc
 
   # Create instance: AXI PCIe Root Complex
   # axi_ctl_resetn deasserted after 2 cycles of Phy Ready in root port mode
@@ -263,27 +264,18 @@ proc create_root_design { parentCell } {
   set axi_ic_nvme_qe_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma_mmio ]
   set_property -dict [ list CONFIG.NUM_MI {7} \
 	CONFIG.NUM_SI {1} \
-	CONFIG.M00_HAS_REGSLICE {1} \
-	CONFIG.M01_HAS_REGSLICE {1} \
-	CONFIG.M02_HAS_REGSLICE {1} \
-	CONFIG.M03_HAS_REGSLICE {1} \
-	CONFIG.M04_HAS_REGSLICE {1} \
-	CONFIG.M05_HAS_REGSLICE {1} \
-	CONFIG.M06_HAS_REGSLICE {1} ] $axi_ic_nvme_qe_dma_mmio
+	CONFIG.M00_HAS_REGSLICE {4} \
+	CONFIG.M01_HAS_REGSLICE {4} \
+	CONFIG.M02_HAS_REGSLICE {4} \
+	CONFIG.M03_HAS_REGSLICE {4} \
+	CONFIG.M04_HAS_REGSLICE {4} \
+	CONFIG.M05_HAS_REGSLICE {4} \
+	CONFIG.M06_HAS_REGSLICE {4} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_nvme_qe_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
 	CONFIG.NUM_SI {9} \
-	CONFIG.S00_HAS_REGSLICE {1} \
-	CONFIG.S01_HAS_REGSLICE {1} \
-	CONFIG.S02_HAS_REGSLICE {1} \
-	CONFIG.S03_HAS_REGSLICE {1} \
-	CONFIG.S04_HAS_REGSLICE {1} \
-	CONFIG.S05_HAS_REGSLICE {1} \
-	CONFIG.S06_HAS_REGSLICE {1} \
-	CONFIG.S07_HAS_REGSLICE {1} \
-	CONFIG.S08_HAS_REGSLICE {1} \
-	CONFIG.M01_HAS_REGSLICE {1} ] $axi_ic_nvme_qe_dma
+	CONFIG.M00_HAS_REGSLICE {4} ] $axi_ic_nvme_qe_dma
 
   # constant for ready signal
   set const_vcc [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_vcc ]
@@ -572,9 +564,12 @@ proc create_root_design { parentCell } {
         [get_bd_pins axi_ic_pcie_rc_mmio/S00_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma/*_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/S00_ARESETN] \
-	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M01_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M02_ARESETN] \
+	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ARESETN] \
+	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M04_ARESETN] \
+	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M05_ARESETN] \
+	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M06_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
         [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aresetn]
 
@@ -591,7 +586,7 @@ proc create_root_design { parentCell } {
 
   connect_bd_net [get_bd_pins ddr4_mig_sync_reset/peripheral_aresetn] \
         [get_bd_pins ddr4_mig/c0_ddr4_aresetn] \
-	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ARESETN]
+	[get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ARESETN]
 
   # PCIe EP reset
   connect_bd_net [get_bd_pins u_qdma_ep/sys_rst_n] \

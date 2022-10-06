@@ -86,3 +86,8 @@ set_clock_groups -name async_pl_clk1_pcie_rp1_user -asynchronous \
     -group [get_clocks clk_pl_1] \
     -group [get_clocks -filter {NAME =~ *gen_channel_container[5].*TXOUTCLK}]
 
+## DDR4 MIG ui_clk vs. ZynqMP PL CLK1
+set_clock_groups -name async_ui_clk_pl_clk1 -asynchronous \
+		-group [get_clocks mmcm_clkout0] \
+		-group [get_clocks clk_pl_1]
+
