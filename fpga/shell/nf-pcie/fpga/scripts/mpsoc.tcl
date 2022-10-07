@@ -270,7 +270,8 @@ proc create_root_design { parentCell } {
 	CONFIG.M03_HAS_REGSLICE {4} \
 	CONFIG.M04_HAS_REGSLICE {4} \
 	CONFIG.M05_HAS_REGSLICE {4} \
-	CONFIG.M06_HAS_REGSLICE {4} ] $axi_ic_nvme_qe_dma_mmio
+	CONFIG.M06_HAS_REGSLICE {4} \
+	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_nvme_qe_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
