@@ -78,7 +78,7 @@
 			};
 		};
 
-		axi_nvme_qe_dma_intc_0: interrupt-controller@81000000 {
+		axi_nvme_qe_dma_intc_0: interrupt-controller@B1000000 {
 			#interrupt-cells = <2>;
 			clock-names = "s_axi_aclk";
 			clocks = <&zynqmp_clk 72>;
@@ -87,12 +87,12 @@
 			interrupt-names = "irq";
 			interrupt-parent = <&gic>;
 			interrupts = <0 95 4>;
-			reg = <0x0 0x81000000 0x0 0x1000>;
+			reg = <0x0 0xB1000000 0x0 0x1000>;
 			xlnx,kind-of-intr = <0x0>;
 			xlnx,num-intr-inputs = <32>;
 		};
 
-		axi_nvme_qe_dma_intc_1: interrupt-controller@81001000 {
+		axi_nvme_qe_dma_intc_1: interrupt-controller@B1001000 {
 			#interrupt-cells = <2>;
 			clock-names = "s_axi_aclk";
 			clocks = <&zynqmp_clk 72>;
@@ -101,12 +101,12 @@
 			interrupt-names = "irq";
 			interrupt-parent = <&gic>;
 			interrupts = <0 96 4>;
-			reg = <0x0 0x81001000 0x0 0x1000>;
+			reg = <0x0 0xB1001000 0x0 0x1000>;
 			xlnx,kind-of-intr = <0x0>;
 			xlnx,num-intr-inputs = <32>;
 		};
 
-		axi_nvme_qe_dma_intc_2: interrupt-controller@81002000 {
+		axi_nvme_qe_dma_intc_2: interrupt-controller@B1002000 {
 			#interrupt-cells = <2>;
 			clock-names = "s_axi_aclk";
 			clocks = <&zynqmp_clk 72>;
@@ -115,7 +115,7 @@
 			interrupt-names = "irq";
 			interrupt-parent = <&gic>;
 			interrupts = <0 97 4>;
-			reg = <0x0 0x81002000 0x0 0x1000>;
+			reg = <0x0 0xB1002000 0x0 0x1000>;
 			xlnx,kind-of-intr = <0x0>;
 			xlnx,num-intr-inputs = <32>;
 		};
@@ -156,7 +156,7 @@
 			interrupt-parent = <&axi_nvme_qe_dma_intc_1>;
 			reg = <0x0 0xB0010000 0x0 0x10000>;
 			xlnx,addrwidth = <40>;
-			mm2s-channel@B0000000 {
+			mm2s-channel@B0010000 {
 				compatible = "xlnx,axi-dma-mm2s-channel";
 				xlnx,include-dre ;
 				dma-channels = <16>;
@@ -166,7 +166,7 @@
 					     <8 4>, <9 4>, <10 4>, <11 4>,
 					     <12 4>, <13 4>, <14 4>, <15 4>;
 			};
-			s2mm-channel@B0000000 {
+			s2mm-channel@B0010000 {
 				compatible = "xlnx,axi-dma-s2mm-channel";
 				xlnx,include-dre ;
 				dma-channels = <16>;
@@ -185,7 +185,7 @@
 			interrupt-parent = <&axi_nvme_qe_dma_intc_2>;
 			reg = <0x0 0xB0020000 0x0 0x10000>;
 			xlnx,addrwidth = <40>;
-			mm2s-channel@B0000000 {
+			mm2s-channel@B0020000 {
 				compatible = "xlnx,axi-dma-mm2s-channel";
 				xlnx,include-dre ;
 				dma-channels = <16>;
@@ -195,7 +195,7 @@
 					     <8 4>, <9 4>, <10 4>, <11 4>,
 					     <12 4>, <13 4>, <14 4>, <15 4>;
 			};
-			s2mm-channel@B0000000 {
+			s2mm-channel@B0020000 {
 				compatible = "xlnx,axi-dma-s2mm-channel";
 				xlnx,include-dre ;
 				dma-channels = <16>;
