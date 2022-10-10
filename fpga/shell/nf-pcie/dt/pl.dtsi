@@ -122,6 +122,7 @@
 
 		axi_nvme_qe_dma_0: dma@B0000000 {
 			#dma-cells = <1>;
+			compatible = "xlnx,axi-mcdma-1.00.a";
 			clock-names = "s_axi_lite_aclk", "m_axi_sg_aclk", "m_axi_mm2s_aclk", "m_axi_s2mm_aclk";
 			clocks = <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>;
 			interrupt-parent = <&axi_nvme_qe_dma_intc_0>;
@@ -151,6 +152,7 @@
 
 		axi_nvme_qe_dma_1: dma@B0010000 {
 			#dma-cells = <1>;
+			compatible = "xlnx,axi-mcdma-1.00.a";
 			clock-names = "s_axi_lite_aclk", "m_axi_sg_aclk", "m_axi_mm2s_aclk", "m_axi_s2mm_aclk";
 			clocks = <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>;
 			interrupt-parent = <&axi_nvme_qe_dma_intc_1>;
@@ -180,6 +182,7 @@
 
 		axi_nvme_qe_dma_2: dma@B0020000 {
 			#dma-cells = <1>;
+			compatible = "xlnx,axi-mcdma-1.00.a";
 			clock-names = "s_axi_lite_aclk", "m_axi_sg_aclk", "m_axi_mm2s_aclk", "m_axi_s2mm_aclk";
 			clocks = <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>, <&zynqmp_clk 72>;
 			interrupt-parent = <&axi_nvme_qe_dma_intc_2>;
