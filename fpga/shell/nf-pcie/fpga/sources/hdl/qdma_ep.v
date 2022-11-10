@@ -1,15 +1,15 @@
 //Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2020.2_AR75986 (lin64) Build 3064766 Wed Nov 18 09:12:47 MST 2020
-//Date        : Fri Sep  9 14:43:24 2022
-//Host        : ict-RH2288H-V3 running 64-bit Ubuntu 16.04.7 LTS
+//Date        : Tue Nov  8 01:55:12 2022
+//Host        : 888dd5ba7f59 running 64-bit Ubuntu 22.04.1 LTS
 //Command     : generate_target pcie_ep_wrapper.bd
 //Design      : pcie_ep_wrapper
 //Purpose     : IP block netlist
 //--------------------------------------------------------------------------------
 `timescale 1 ps / 1 ps
 
-module qdma_ep 
+module qdma_ep
    (M_AXI_BRIDGE_0_araddr,
     M_AXI_BRIDGE_0_arburst,
     M_AXI_BRIDGE_0_arcache,
@@ -49,10 +49,33 @@ module qdma_ep
     M_AXI_BRIDGE_0_wvalid,
     axi_aclk,
     axi_aresetn,
+    m_axis_h2c_0_err,
+    m_axis_h2c_0_mdata,
+    m_axis_h2c_0_mty,
+    m_axis_h2c_0_port_id,
+    m_axis_h2c_0_qid,
+    m_axis_h2c_0_tcrc,
+    m_axis_h2c_0_tdata,
+    m_axis_h2c_0_tlast,
+    m_axis_h2c_0_tready,
+    m_axis_h2c_0_tvalid,
+    m_axis_h2c_0_zero_byte,
     pcie_ep_rxn,
     pcie_ep_rxp,
     pcie_ep_txn,
     pcie_ep_txp,
+    s_axis_c2h_0_ctrl_has_cmpt,
+    s_axis_c2h_0_ctrl_len,
+    s_axis_c2h_0_ctrl_marker,
+    s_axis_c2h_0_ctrl_port_id,
+    s_axis_c2h_0_ctrl_qid,
+    s_axis_c2h_0_ecc,
+    s_axis_c2h_0_mty,
+    s_axis_c2h_0_tcrc,
+    s_axis_c2h_0_tdata,
+    s_axis_c2h_0_tlast,
+    s_axis_c2h_0_tready,
+    s_axis_c2h_0_tvalid,
     sys_clk,
     sys_clk_gt,
     sys_rst_n);
@@ -95,10 +118,33 @@ module qdma_ep
   output M_AXI_BRIDGE_0_wvalid;
   output axi_aclk;
   output axi_aresetn;
+  output m_axis_h2c_0_err;
+  output [31:0]m_axis_h2c_0_mdata;
+  output [5:0]m_axis_h2c_0_mty;
+  output [2:0]m_axis_h2c_0_port_id;
+  output [10:0]m_axis_h2c_0_qid;
+  output [31:0]m_axis_h2c_0_tcrc;
+  output [511:0]m_axis_h2c_0_tdata;
+  output m_axis_h2c_0_tlast;
+  input m_axis_h2c_0_tready;
+  output m_axis_h2c_0_tvalid;
+  output m_axis_h2c_0_zero_byte;
   input [15:0]pcie_ep_rxn;
   input [15:0]pcie_ep_rxp;
   output [15:0]pcie_ep_txn;
   output [15:0]pcie_ep_txp;
+  input s_axis_c2h_0_ctrl_has_cmpt;
+  input [15:0]s_axis_c2h_0_ctrl_len;
+  input s_axis_c2h_0_ctrl_marker;
+  input [2:0]s_axis_c2h_0_ctrl_port_id;
+  input [10:0]s_axis_c2h_0_ctrl_qid;
+  input [6:0]s_axis_c2h_0_ecc;
+  input [5:0]s_axis_c2h_0_mty;
+  input [31:0]s_axis_c2h_0_tcrc;
+  input [511:0]s_axis_c2h_0_tdata;
+  input s_axis_c2h_0_tlast;
+  output s_axis_c2h_0_tready;
+  input s_axis_c2h_0_tvalid;
   input sys_clk;
   input sys_clk_gt;
   input sys_rst_n;
