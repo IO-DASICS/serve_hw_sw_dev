@@ -2,6 +2,7 @@ module qdma_ep_axis_wrapper(
     axi_aclk,
     axi_aresetn,
     
+    /* From QDMA H2C port */
     s_axis_h2c_0_err,
     s_axis_h2c_0_mdata,
     s_axis_h2c_0_mty,
@@ -14,12 +15,36 @@ module qdma_ep_axis_wrapper(
     s_axis_h2c_0_tvalid,
     s_axis_h2c_0_zero_byte,
 
+    /* To QDMA C2H port */
+    m_axis_c2h_0_ctrl_has_cmpt,
+    m_axis_c2h_0_ctrl_len,
+    m_axis_c2h_0_ctrl_marker,
+    m_axis_c2h_0_ctrl_port_id,
+    m_axis_c2h_0_ctrl_qid,
+    m_axis_c2h_0_ecc,
+    m_axis_c2h_0_mty,
+    m_axis_c2h_0_tcrc,
+    m_axis_c2h_0_tdata,
+    m_axis_c2h_0_tlast,
+    m_axis_c2h_0_tready,
+    m_axis_c2h_0_tvalid,
+
+    /* To AXIS-IC Slave Port */
     m_axis_h2c_tdest,
     m_axis_h2c_tdata,
     m_axis_h2c_tlast,
     m_axis_h2c_tready,
     m_axis_h2c_tvalid,
-    m_axis_h2c_tkeep
+    m_axis_h2c_tkeep,
+
+    /* From AXIS-IC Master Port */
+    s_axis_c2h_tid,
+    s_axis_c2h_tdest,
+    s_axis_c2h_tdata,
+    s_axis_c2h_tlast,
+    s_axis_c2h_tready,
+    s_axis_c2h_tvalid,
+    s_axis_c2h_tkeep
 );
 
   input         s_axis_h2c_0_err;
@@ -34,18 +59,48 @@ module qdma_ep_axis_wrapper(
   input         s_axis_h2c_0_tvalid;
   input         s_axis_h2c_0_zero_byte;
 
+  output        m_axis_c2h_0_ctrl_has_cmpt;
+  output [15:0] m_axis_c2h_0_ctrl_len;
+  output        m_axis_c2h_0_ctrl_marker;
+  output [2:0]  m_axis_c2h_0_ctrl_port_id;
+  output [10:0] m_axis_c2h_0_ctrl_qid;
+  output [6:0]  m_axis_c2h_0_ecc;
+  output [5:0]  m_axis_c2h_0_mty;
+  output [31:0] m_axis_c2h_0_tcrc;
+  output [511:0]m_axis_c2h_0_tdata;
+  output        m_axis_c2h_0_tlast;
+  input         m_axis_c2h_0_tready;
+  output        m_axis_c2h_0_tvalid;
+
   output [3:0]  m_axis_h2c_tdest;
   output [511:0]m_axis_h2c_tdata;
   output        m_axis_h2c_tlast;
   input         m_axis_h2c_tready;
   output        m_axis_h2c_tvalid;
   output [63:0] m_axis_h2c_tkeep;
+  output [ 7:0] m_axis_h2c_tid;
 
-  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[6:3]; 
+  input [3:0]   s_axis_c2h_tdest;
+  input [511:0] s_axis_c2h_tdata;
+  input         s_axis_c2h_tlast;
+  output        s_axis_c2h_tready;
+  input         s_axis_c2h_tvalid;
+  input [63:0]  s_axis_c2h_tkeep;
+  input [7:0]   s_axis_c2h_tid;
+
+  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:4]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
-  assign m_axis_h2c_tkeep  = 64'hFFFFFFFFFFFFFFFF;
+  assign m_axis_h2c_tkeep  = (64'hFFFFFFFFFFFFFFFF >> s_axis_h2c_0_mty);
   assign s_axis_h2c_0_tready = m_axis_h2c_tready;
+  assign m_axis_h2c_tid    = s_axis_h2c_0_qid[7:0];
+
+  assign m_axis_c2h_0_ctrl_qid = {3'd0, s_axis_c2h_tid};
+  assign m_axis_c2h_0_tdata  = s_axis_c2h_tdata;
+  assign m_axis_c2h_0_tlast  = s_axis_c2h_tlast;
+  assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
+  assign s_axis_c2h_tready = m_axis_c2h_0_tready;
+  assign m_axis_c2h_0_ctrl_has_cmpt = 1'b0;
 
 endmodule

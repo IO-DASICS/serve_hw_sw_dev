@@ -337,11 +337,12 @@ proc create_root_design { parentCell } {
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_admin_data_dma_mmio
 
   set axi_ic_mcdma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {3} \
+  set_property -dict [ list CONFIG.NUM_MI {4} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
 	CONFIG.M02_HAS_REGSLICE {4} \
+	CONFIG.M03_HAS_REGSLICE {4} \
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_mcdma_mmio
 
   # Scatter-Gather ports (8) and S2MM ports (8) of all axi_nvme_qe_dma_* engines
@@ -378,8 +379,15 @@ proc create_root_design { parentCell } {
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the H2C port of QDMA
-  # M00 port: to QE MCDMAs (H2C QID: 0 - 127)
-  # M01 port: to PCIe RPs (H2C QID: 128 - 223)
+  # M00 port: to QE MCDMAs (H2C QID: 0 - 15)
+  # M01 port: to QE MCDMAs (H2C QID: 16 - 31)
+  # M02 port: to QE MCDMAs (H2C QID: 32 - 47)
+  # M03 port: to QE MCDMAs (H2C QID: 48 - 63)
+  # M04 port: to QE MCDMAs (H2C QID: 64 - 79)
+  # M05 port: to QE MCDMAs (H2C QID: 80 - 95)
+  # M06 port: to QE MCDMAs (H2C QID: 96 - 111)
+  # M07 port: to QE MCDMAs (H2C QID: 112 - 127)
+  # M08 port: to PCIe RPs (H2C QID: 128 - 223)
   # QID[7:4] is leveraged as the TDEST value of each transaction 
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
@@ -427,13 +435,21 @@ proc create_root_design { parentCell } {
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
-  # S00 port: from QE MCDMA           (C2H QID: 0 - 127)
+  # S00 port: from QE MCDMA           (C2H QID: 0 - 15)
+  # S01 port: from QE MCDMA           (C2H QID: 16 - 31)
+  # S02 port: from QE MCDMA           (C2H QID: 32 - 47)
+  # S03 port: from QE MCDMA           (C2H QID: 48 - 63)
+  # S04 port: from QE MCDMA           (C2H QID: 64 - 79)
+  # S05 port: from QE MCDMA           (C2H QID: 80 - 95)
+  # S06 port: from QE MCDMA           (C2H QID: 96 - 111)
+  # S07 port: from QE MCDMA           (C2H QID: 112 - 127)
+  # S08 port: from admin data MCDMA   (C2H QID: 224 - 239)
+  # S09 port: from admin data MCDMA   (C2H QID: 240 - 255)
   # S01 port: from PCIe RP            (C2H QID: 128 - 223)
-  # S02 port: from admin data MCDMA   (C2H QID: 224 - 255)
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
-  set_property -dict [ list CONFIG.NUM_SI {11} \
+  set_property -dict [ list CONFIG.NUM_SI {10} \
         CONFIG.NUM_MI {1} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
@@ -662,6 +678,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_mcdma_mmio/S00_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M01_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M02_ACLK] \
+      [get_bd_pins axi_ic_mcdma_mmio/M03_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/*ACLK] \
       [get_bd_pins axi_ic_nvme_admin_data_dma_mmio/*ACLK] \
       [get_bd_pins axi_nvme_qe_dma_*/s_axi_lite_aclk] \
@@ -769,6 +786,7 @@ proc create_root_design { parentCell } {
 	[get_bd_pins axi_ic_mcdma_mmio/S00_ARESETN] \
 	[get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] \
 	[get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] \
+	[get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
         [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aresetn] \
@@ -866,14 +884,14 @@ proc create_root_design { parentCell } {
 
   connect_bd_net -net const_axcache_dout [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_arcache] \
         [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_awcache] \
-        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_arcache] \
-        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_awcache] \
+        [get_bd_pins axi_ic_mcdma/S*_AXI_arcache] \
+        [get_bd_pins axi_ic_mcdma/S*_AXI_awcache] \
         [get_bd_pins const_axcache/dout]
 
   connect_bd_net -net const_axprot_dout [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_arprot] \
         [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_awprot] \
-        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_arprot] \
-        [get_bd_pins axi_ic_nvme_qe_dma/S*_AXI_awprot] \
+        [get_bd_pins axi_ic_mcdma/S*_AXI_arprot] \
+        [get_bd_pins axi_ic_mcdma/S*_AXI_awprot] \
         [get_bd_pins const_axprot/dout]
 
   # DDR4 MIG
@@ -988,6 +1006,9 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins axi_ic_nvme_admin_data_dma_mmio/S00_AXI] \
         [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI]
 
+  connect_bd_intf_net [get_bd_intf_pins axi_mcdma_intr/s_axi] \
+        [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI]
+
 #==============================================
 # AXI-STREAM connection
 #==============================================
@@ -1008,6 +1029,24 @@ proc create_root_design { parentCell } {
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_tready] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tready]
 
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_err] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_err]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_mdata] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_mdata]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_mty] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_mty]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_port_id] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_port_id]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_zero_byte] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_zero_byte]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_tcrc] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tcrc]
+
   connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/m_axis_h2c] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S00_AXIS]
 
@@ -1024,7 +1063,43 @@ proc create_root_design { parentCell } {
   #      [get_bd_pins qid_slice_to_tdest/Dout]
   
   # C2H interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_ep/s_axis_c2h_0] \
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_qid] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_qid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tdata] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tdata]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tlast] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tlast]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tvalid] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tvalid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tready] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tready]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_has_cmpt] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_has_cmpt]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_len] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_len]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_marker] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_marker]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_port_id] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_port_id]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_mty] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_mty]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tcrc] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tcrc]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ecc] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
+
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/s_axis_c2h] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS]
 
   # AXI MCDMA for NVMe QE delivery
@@ -1217,6 +1292,35 @@ proc create_root_design { parentCell } {
 	  
 	  incr i 1
   }
+
+  set i 0
+  while {$i < ${mpsoc_bd_val::nvme_admin_data_dma_num}} {
+	  set addr [expr $addr_base + 0x10000]
+	  create_bd_addr_seg -range 0x10000 -offset $addr_base [get_bd_addr_spaces zynq_mpsoc/Data] \
+	          [get_bd_addr_segs axi_nvme_admin_data_dma_$i/S_AXI_LITE/Reg] SEG_NVME_ADMIN_DATA_DMA_$i 
+	  set addr_base $addr
+
+          set addr [expr $intc_addr_base + 0x1000]
+          create_bd_addr_seg -range 0x1000 -offset $intc_addr_base [get_bd_addr_spaces zynq_mpsoc/Data] \
+                  [get_bd_addr_segs axi_nvme_admin_data_dma_intc_$i/s_axi/Reg] ADMIN_DATA_DMA_INTC_$i
+          set intc_addr_base $addr
+  
+	  ## DMA interface
+	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_admin_data_dma_$i/Data_SG] \
+	          [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_SG_ADMIN_DATA_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_admin_data_dma_$i/Data_SG] \
+	          [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_SG_ADMIN_DATA_$i
+
+	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_admin_data_dma_$i/Data_MM2S] \
+	          [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_MM2S_ADMIN_DATA_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_admin_data_dma_$i/Data_MM2S] \
+	          [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_MM2S_ADMIN_DATA_$i
+
+	  incr i 1
+  }
+
+  create_bd_addr_seg -range 0x1000 -offset $intc_addr_base [get_bd_addr_spaces zynq_mpsoc/Data] \
+        [get_bd_addr_segs axi_mcdma_intr/s_axi/Reg] MCDMA_INTR
 
 #=============================================
 # Finish BD creation 
