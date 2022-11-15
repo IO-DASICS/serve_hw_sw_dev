@@ -36,6 +36,7 @@ module qdma_ep_axis_wrapper(
     m_axis_h2c_tready,
     m_axis_h2c_tvalid,
     m_axis_h2c_tkeep,
+    m_axis_h2c_tid,
 
     /* From AXIS-IC Master Port */
     s_axis_c2h_tid,
