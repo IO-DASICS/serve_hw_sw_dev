@@ -46,6 +46,8 @@ module qdma_ep_axis_wrapper(
     s_axis_c2h_tvalid,
     s_axis_c2h_tkeep
 );
+  input         axi_aclk;
+  input         axi_aresetn;
 
   input         s_axis_h2c_0_err;
   input [31:0]  s_axis_h2c_0_mdata;
