@@ -8,8 +8,8 @@
 namespace eval mpsoc_bd_val {
 	set design_name mpsoc
 	set bd_prefix ${mpsoc_bd_val::design_name}_
-	set nvme_qe_dma_num 8
-	set nvme_admin_data_dma_num 2
+	set nvme_qe_dma_num 4
+	set nvme_admin_data_dma_num 1
 }
 
 
@@ -306,8 +306,9 @@ proc create_root_design { parentCell } {
   set_property -dict [ list CONFIG.NUM_MI {2} \
 	CONFIG.NUM_SI {1} ] $axi_ic_pcie_rc_mmio
 
+  # 4 QE MCDMA engines w/ 4 AXI interrupt controllers
   set axi_ic_nvme_qe_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {16} \
+  set_property -dict [ list CONFIG.NUM_MI {8} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
@@ -317,23 +318,14 @@ proc create_root_design { parentCell } {
 	CONFIG.M05_HAS_REGSLICE {4} \
 	CONFIG.M06_HAS_REGSLICE {4} \
 	CONFIG.M07_HAS_REGSLICE {4} \
-	CONFIG.M08_HAS_REGSLICE {4} \
-	CONFIG.M09_HAS_REGSLICE {4} \
-	CONFIG.M10_HAS_REGSLICE {4} \
-	CONFIG.M11_HAS_REGSLICE {4} \
-	CONFIG.M12_HAS_REGSLICE {4} \
-	CONFIG.M13_HAS_REGSLICE {4} \
-	CONFIG.M14_HAS_REGSLICE {4} \
-	CONFIG.M15_HAS_REGSLICE {4} \
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_qe_dma_mmio
 
+  # 1 Admin data engine w/ 1 AXI interrupt controller
   set axi_ic_nvme_admin_data_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_admin_data_dma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {4} \
+  set_property -dict [ list CONFIG.NUM_MI {2} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
-	CONFIG.M02_HAS_REGSLICE {4} \
-	CONFIG.M03_HAS_REGSLICE {4} \
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_admin_data_dma_mmio
 
   set axi_ic_mcdma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma_mmio ]
@@ -345,18 +337,18 @@ proc create_root_design { parentCell } {
 	CONFIG.M03_HAS_REGSLICE {4} \
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_mcdma_mmio
 
-  # Scatter-Gather ports (8) and S2MM ports (8) of all axi_nvme_qe_dma_* engines
+  # Scatter-Gather ports (4) and S2MM ports (4) of all axi_nvme_qe_dma_* engines
   set axi_ic_nvme_qe_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
-	CONFIG.NUM_SI {16} \
+	CONFIG.NUM_SI {8} \
 	CONFIG.M00_HAS_REGSLICE {4} ] $axi_ic_nvme_qe_dma
 
-  # MM2S ports (8) of all axi_nvme_qe_dma_* engines
-  # Scatter-Gather ports (2) of axi_nvme_admin_data_dma_* 
-  # MM2S ports (2) of axi_nvme_admin_data_dma_* 
+  # MM2S ports (4) of all axi_nvme_qe_dma_* engines
+  # Scatter-Gather ports (1) of axi_nvme_admin_data_dma_* 
+  # MM2S ports (1) of axi_nvme_admin_data_dma_* 
   set axi_ic_nvme_admin_data_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_admin_data_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
-	CONFIG.NUM_SI {12} \
+	CONFIG.NUM_SI {6} \
 	CONFIG.M00_HAS_REGSLICE {4} ] $axi_ic_nvme_admin_data_dma
 
   set axi_ic_mcdma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma ]
@@ -366,15 +358,15 @@ proc create_root_design { parentCell } {
         
   #==================================================
   # QDMA queue ID mapping to x86 host-end NVMe Queues
-  # Total number of Admin Queues: 32
-  # Total number of I/O   Queues: 96
-  #     * NVMe Admin Submission Queues (QE):   H2C queue  0   - 31  (To QE MCDMA)
-  #     * NVMe Admin Submission Queues (Data): C2H queue  224 - 255 (From Admin data MCDMA)
-  #     * NVMe Admin Completion Queues (QE):   C2H queue  0   - 31  (From QE MCDMA)
-  #     * NVMe I/O   Submission Queues (QE):   H2C queue  32  - 127 (To QE MCDMA)
-  #     * NVMe I/O   Submission Queues (Write): H2C queue 128 - 223 (To PCIe RP)
-  #     * NVMe I/O   Submission Queues (Read): C2H queue  128 - 223 (From PCIe RP)
-  #     * NVMe I/O   Completion Queues (QE):   C2H queue  32  - 127 (From QE MCDMA)
+  # Total number of Admin Queues: 16
+  # Total number of I/O   Queues: 48
+  #     * NVMe Admin Submission Queues (QE):   H2C queue  0   - 15  (To QE MCDMA)
+  #     * NVMe Admin Submission Queues (Data): C2H queue  112 - 127 (From Admin data MCDMA)
+  #     * NVMe Admin Completion Queues (QE):   C2H queue  0   - 7  (From QE MCDMA)
+  #     * NVMe I/O   Submission Queues (QE):   H2C queue  16  - 63 (To QE MCDMA)
+  #     * NVMe I/O   Submission Queues (Write): H2C queue 64 - 111 (To PCIe RP)
+  #     * NVMe I/O   Submission Queues (Read): C2H queue  64 - 111 (From PCIe RP)
+  #     * NVMe I/O   Completion Queues (QE):   C2H queue  16  - 63 (From QE MCDMA)
   #==================================================
 
   #==================================================
@@ -383,16 +375,12 @@ proc create_root_design { parentCell } {
   # M01 port: to QE MCDMAs (H2C QID: 16 - 31)
   # M02 port: to QE MCDMAs (H2C QID: 32 - 47)
   # M03 port: to QE MCDMAs (H2C QID: 48 - 63)
-  # M04 port: to QE MCDMAs (H2C QID: 64 - 79)
-  # M05 port: to QE MCDMAs (H2C QID: 80 - 95)
-  # M06 port: to QE MCDMAs (H2C QID: 96 - 111)
-  # M07 port: to QE MCDMAs (H2C QID: 112 - 127)
-  # M08 port: to PCIe RPs (H2C QID: 128 - 223)
+  # M04 port: to QE MCDMAs (H2C QID: 64 - 111)
   # QID[7:4] is leveraged as the TDEST value of each transaction 
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
   set_property -dict [ list CONFIG.NUM_SI {1} \
-        CONFIG.NUM_MI {9} \
+        CONFIG.NUM_MI {5} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -406,14 +394,6 @@ proc create_root_design { parentCell } {
         CONFIG.M03_FIFO_DEPTH {4096} \
         CONFIG.M04_FIFO_MODE {1} \
         CONFIG.M04_FIFO_DEPTH {4096} \
-        CONFIG.M05_FIFO_MODE {1} \
-        CONFIG.M05_FIFO_DEPTH {4096} \
-        CONFIG.M06_FIFO_MODE {1} \
-        CONFIG.M06_FIFO_DEPTH {4096} \
-        CONFIG.M07_FIFO_MODE {1} \
-        CONFIG.M07_FIFO_DEPTH {4096} \
-        CONFIG.M08_FIFO_MODE {1} \
-        CONFIG.M08_FIFO_DEPTH {4096} \
         CONFIG.M00_AXIS_BASETDEST {0} \
         CONFIG.M00_AXIS_HIGHTDEST {0} \
         CONFIG.M01_AXIS_BASETDEST {1} \
@@ -423,15 +403,7 @@ proc create_root_design { parentCell } {
         CONFIG.M03_AXIS_BASETDEST {3} \
         CONFIG.M03_AXIS_HIGHTDEST {3} \
         CONFIG.M04_AXIS_BASETDEST {4} \
-        CONFIG.M04_AXIS_HIGHTDEST {4} \
-        CONFIG.M05_AXIS_BASETDEST {5} \
-        CONFIG.M05_AXIS_HIGHTDEST {5} \
-        CONFIG.M06_AXIS_BASETDEST {6} \
-        CONFIG.M06_AXIS_HIGHTDEST {6} \
-        CONFIG.M07_AXIS_BASETDEST {7} \
-        CONFIG.M07_AXIS_HIGHTDEST {7} \
-        CONFIG.M08_AXIS_BASETDEST {8} \
-        CONFIG.M08_AXIS_HIGHTDEST {15} ] $axis_ic_qdma_h2c 
+        CONFIG.M04_AXIS_HIGHTDEST {15} ] $axis_ic_qdma_h2c 
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
@@ -439,17 +411,12 @@ proc create_root_design { parentCell } {
   # S01 port: from QE MCDMA           (C2H QID: 16 - 31)
   # S02 port: from QE MCDMA           (C2H QID: 32 - 47)
   # S03 port: from QE MCDMA           (C2H QID: 48 - 63)
-  # S04 port: from QE MCDMA           (C2H QID: 64 - 79)
-  # S05 port: from QE MCDMA           (C2H QID: 80 - 95)
-  # S06 port: from QE MCDMA           (C2H QID: 96 - 111)
-  # S07 port: from QE MCDMA           (C2H QID: 112 - 127)
-  # S08 port: from admin data MCDMA   (C2H QID: 224 - 239)
-  # S09 port: from admin data MCDMA   (C2H QID: 240 - 255)
-  # S01 port: from PCIe RP            (C2H QID: 128 - 223)
+  # S04 port: from admin data MCDMA   (C2H QID: 112 - 127)
+  # S05 port: from PCIe RP            (C2H QID: 128 - 223)
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
-  set_property -dict [ list CONFIG.NUM_SI {10} \
+  set_property -dict [ list CONFIG.NUM_SI {5} \
         CONFIG.NUM_MI {1} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
@@ -467,19 +434,7 @@ proc create_root_design { parentCell } {
         CONFIG.S03_FIFO_MODE {1} \
         CONFIG.S03_FIFO_DEPTH {4096} \
         CONFIG.S04_FIFO_MODE {1} \
-        CONFIG.S04_FIFO_DEPTH {4096} \
-        CONFIG.S05_FIFO_MODE {1} \
-        CONFIG.S05_FIFO_DEPTH {4096} \
-        CONFIG.S06_FIFO_MODE {1} \
-        CONFIG.S06_FIFO_DEPTH {4096} \
-        CONFIG.S07_FIFO_MODE {1} \
-        CONFIG.S07_FIFO_DEPTH {4096} \
-        CONFIG.S08_FIFO_MODE {1} \
-        CONFIG.S08_FIFO_DEPTH {4096} \
-        CONFIG.S09_FIFO_MODE {1} \
-        CONFIG.S09_FIFO_DEPTH {4096} \
-        CONFIG.S10_FIFO_MODE {1} \
-        CONFIG.S10_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
+        CONFIG.S04_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
 
   # constant for ready signal
   set const_vcc [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_vcc ]
@@ -1159,7 +1114,7 @@ proc create_root_design { parentCell } {
 #=============================================
 
   set axi_mcdma_intr_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axi_mcdma_intr_concat ]
-        set_property -dict [ list CONFIG.NUM_PORTS {10} ] $axi_mcdma_intr_concat
+        set_property -dict [ list CONFIG.NUM_PORTS {5} ] $axi_mcdma_intr_concat
 
   set i 0
   set m 0
