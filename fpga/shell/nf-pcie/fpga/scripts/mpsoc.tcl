@@ -362,7 +362,7 @@ proc create_root_design { parentCell } {
   # Total number of I/O   Queues: 48
   #     * NVMe Admin Submission Queues (QE):   H2C queue  0   - 15  (To QE MCDMA)
   #     * NVMe Admin Submission Queues (Data): C2H queue  112 - 127 (From Admin data MCDMA)
-  #     * NVMe Admin Completion Queues (QE):   C2H queue  0   - 7  (From QE MCDMA)
+  #     * NVMe Admin Completion Queues (QE):   C2H queue  0   - 15  (From QE MCDMA)
   #     * NVMe I/O   Submission Queues (QE):   H2C queue  16  - 63 (To QE MCDMA)
   #     * NVMe I/O   Submission Queues (Write): H2C queue 64 - 111 (To PCIe RP)
   #     * NVMe I/O   Submission Queues (Read): C2H queue  64 - 111 (From PCIe RP)

@@ -122,17 +122,24 @@ proc create_root_design { parentCell } {
 	CONFIG.select_quad {GTH_Quad_227} \
         CONFIG.dma_intf_sel_qdma {AXI_Stream_with_Completion} \
         CONFIG.no_uram {true} \
+        CONFIG.pf0_bar0_64bit_qdma {false} \
+        CONFIG.pf0_bar1_enabled_qdma {true} \
+	CONFIG.pf0_bar1_64bit_qdma {false} \
+        CONFIG.pf0_pciebar2axibar_1 {0x0000000080000000} \
+	CONFIG.pf0_bar1_size_qdma {4} \
+        CONFIG.pf0_bar1_type_qdma {AXI_Lite_Master} \
+        CONFIG.pf0_bar1_scale_qdma {Megabytes} \
+        CONFIG.pf0_bar2_type_qdma {AXI_Bridge_Master} \
         CONFIG.pf0_pciebar2axibar_2 {0x00000000A0000000} \
         CONFIG.pf0_bar2_64bit_qdma {true} \
-        CONFIG.pf0_bar2_scale_qdma {Megabytes} \
 	CONFIG.pf0_bar2_size_qdma {4} \
-        CONFIG.pf0_bar2_type_qdma {AXI_Bridge_Master} \
+        CONFIG.pf0_bar2_scale_qdma {Megabytes} \
         CONFIG.pf0_base_class_menu_qdma {Processing_accelerators} \
         CONFIG.pf0_class_code_base_qdma {12} \
 	CONFIG.en_axi_mm_qdma {false} \
 	CONFIG.en_bridge_slv {false} \
 	CONFIG.xdma_axilite_slave {false} \
-	CONFIG.axilite_master_en {false} \
+	CONFIG.axilite_master_en {true} \
 	CONFIG.axist_bypass_en {true} \
 	CONFIG.pcie_extended_tag {true} \
 	CONFIG.dsc_byp_mode {Descriptor_bypass_and_internal} \
