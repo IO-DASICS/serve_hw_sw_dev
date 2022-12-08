@@ -105,5 +105,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
   assign s_axis_c2h_tready = m_axis_c2h_0_tready;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b0;
+  assign m_axis_c2h_0_ctrl_len = 16'd64;
+  assign m_axis_c2h_0_mty = 6'b0;
 
 endmodule
