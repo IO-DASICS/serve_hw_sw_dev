@@ -91,19 +91,25 @@ module qdma_ep_axis_wrapper(
   input [63:0]  s_axis_c2h_tkeep;
   input [7:0]   s_axis_c2h_tid;
 
-  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:4]; 
+  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:4];
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
   assign m_axis_h2c_tkeep  = (64'hFFFFFFFFFFFFFFFF >> s_axis_h2c_0_mty);
-  assign s_axis_h2c_0_tready = m_axis_h2c_tready;
   assign m_axis_h2c_tid    = s_axis_h2c_0_qid[7:0];
+  assign s_axis_h2c_0_tready = m_axis_h2c_tready;
 
-  assign m_axis_c2h_0_ctrl_qid = {3'd0, s_axis_c2h_tid};
-  assign m_axis_c2h_0_tdata  = s_axis_c2h_tdata;
-  assign m_axis_c2h_0_tlast  = s_axis_c2h_tlast;
-  assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
-  assign s_axis_c2h_tready = m_axis_c2h_0_tready;
+  assign m_axis_c2h_0_ctrl_qid      = {3'd0, s_axis_c2h_tid};
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b0;
+  assign m_axis_c2h_0_ctrl_len      = 16'hFFFF;
+  assign m_axis_c2h_0_ctrl_marker   = 1'b0;
+  assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
+  assign m_axis_c2h_0_tdata         = s_axis_c2h_tdata;
+  assign m_axis_c2h_0_tlast         = s_axis_c2h_tlast;
+  assign m_axis_c2h_0_tvalid        = s_axis_c2h_tvalid;
+  assign m_axis_c2h_0_mty           = 6'd0; /*FIXED ME: accurate leading zero counting circuit*/
+  assign m_axis_c2h_0_ecc           = 7'd0;
+  assign m_axis_c2h_0_tcrc          = 32'd0;
+  assign s_axis_c2h_tready          = m_axis_c2h_0_tready;
 
 endmodule
