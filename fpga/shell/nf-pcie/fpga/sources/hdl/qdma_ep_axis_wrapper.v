@@ -75,7 +75,7 @@ module qdma_ep_axis_wrapper(
   input         m_axis_c2h_0_tready;
   output        m_axis_c2h_0_tvalid;
 
-  output [3:0]  m_axis_h2c_tdest;
+  output [7:0]  m_axis_h2c_tdest;
   output [511:0]m_axis_h2c_tdata;
   output        m_axis_h2c_tlast;
   input         m_axis_h2c_tready;
@@ -91,7 +91,7 @@ module qdma_ep_axis_wrapper(
   input [63:0]  s_axis_c2h_tkeep;
   input [7:0]   s_axis_c2h_tid;
 
-  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:4]; 
+  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
