@@ -240,6 +240,7 @@ proc create_root_design { parentCell } {
 
   make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/M_AXIS_H2C]
   make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/S_AXIS_C2H]
+  make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/S_AXIS_C2H_CMPT]
 
 #=============================================
 # Constant ready signal

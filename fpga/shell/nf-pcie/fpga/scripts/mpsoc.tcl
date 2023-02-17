@@ -1075,6 +1075,37 @@ proc create_root_design { parentCell } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ecc] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
+  
+  # CMPT interface of QDMA
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_data] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tdata]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_size] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_size]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_dpar] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_dpar]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_qid] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_qid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_marker] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_marker]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_user_trig] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_user_trig]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_cmpt_type] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_cmpt_type]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_wait_pld_pkt_id] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tvalid] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tvalid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tready] \
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tready]
 
   connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/s_axis_c2h] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS]
