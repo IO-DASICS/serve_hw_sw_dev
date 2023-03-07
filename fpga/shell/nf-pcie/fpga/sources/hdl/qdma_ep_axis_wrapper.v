@@ -126,6 +126,7 @@ module qdma_ep_axis_wrapper(
   reg [15:0]    prev_pkt_pld_id;
 
   wire end_of_packet;
+  wire is_admin_queue;
 
   always @ (posedge axi_aclk)
   begin
@@ -144,6 +145,7 @@ module qdma_ep_axis_wrapper(
   end
 
   assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
+  assign is_admin_queue = (m_axis_c2h_0_ctrl_qid < 11'd16);
 
   assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
@@ -159,8 +161,8 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
   assign s_axis_c2h_tready = m_axis_c2h_0_tready;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
-  assign m_axis_c2h_0_ctrl_len = 16'd64;
-  assign m_axis_c2h_0_mty = 6'b0;
+  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : 16'd16);
+  assign m_axis_c2h_0_mty = (is_admin_queue ? 6'b0 : 6'd48);
 
   assign m_axis_c2h_cmpt_tdata = 512'b0;
   assign m_axis_c2h_cmpt_size = 2'b0;
