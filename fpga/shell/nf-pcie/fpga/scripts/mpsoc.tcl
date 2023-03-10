@@ -435,7 +435,9 @@ proc create_root_design { parentCell } {
         CONFIG.S03_FIFO_MODE {1} \
         CONFIG.S03_FIFO_DEPTH {4096} \
         CONFIG.S04_FIFO_MODE {1} \
-        CONFIG.S04_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
+        CONFIG.S04_FIFO_DEPTH {4096} \
+        CONFIG.M00_AXIS_BASETDEST {0} \
+        CONFIG.M00_AXIS_HIGHTDEST {0xFFFFFFFF} ] $axis_ic_qdma_c2h 
 
   # constant for ready signal
   set const_vcc [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_vcc ]
