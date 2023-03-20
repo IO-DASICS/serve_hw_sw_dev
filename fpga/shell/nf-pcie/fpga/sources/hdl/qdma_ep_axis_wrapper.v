@@ -29,6 +29,22 @@ module qdma_ep_axis_wrapper(
     m_axis_c2h_0_tready,
     m_axis_c2h_0_tvalid,
 
+    /* To QDMA CMPT port */
+    m_axis_c2h_cmpt_tdata,
+    m_axis_c2h_cmpt_size,
+    m_axis_c2h_cmpt_dpar,
+    m_axis_c2h_cmpt_ctrl_qid,
+    m_axis_c2h_cmpt_ctrl_marker,
+    m_axis_c2h_cmpt_ctrl_user_trig,
+    m_axis_c2h_cmpt_ctrl_cmpt_type,
+    m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id,
+    m_axis_c2h_cmpt_ctrl_port_id,
+    m_axis_c2h_cmpt_ctrl_col_idx,
+    m_axis_c2h_cmpt_ctrl_err_idx,
+    m_axis_c2h_cmpt_ctrl_no_wrb_marker,
+    m_axis_c2h_cmpt_tvalid,
+    m_axis_c2h_cmpt_tready,
+
     /* To AXIS-IC Slave Port */
     m_axis_h2c_tdest,
     m_axis_h2c_tdata,
@@ -75,7 +91,22 @@ module qdma_ep_axis_wrapper(
   input         m_axis_c2h_0_tready;
   output        m_axis_c2h_0_tvalid;
 
-  output [3:0]  m_axis_h2c_tdest;
+  output [511:0]m_axis_c2h_cmpt_tdata;
+  output [1:0]  m_axis_c2h_cmpt_size;
+  output [15:0] m_axis_c2h_cmpt_dpar;
+  output [10:0] m_axis_c2h_cmpt_ctrl_qid;
+  output        m_axis_c2h_cmpt_ctrl_marker;
+  output        m_axis_c2h_cmpt_ctrl_user_trig;
+  output [1:0]  m_axis_c2h_cmpt_ctrl_cmpt_type;
+  output [15:0] m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id;
+  output [2:0]  m_axis_c2h_cmpt_ctrl_port_id;
+  output [2:0]  m_axis_c2h_cmpt_ctrl_col_idx;
+  output [2:0]  m_axis_c2h_cmpt_ctrl_err_idx;
+  output        m_axis_c2h_cmpt_ctrl_no_wrb_marker;
+  output  reg   m_axis_c2h_cmpt_tvalid;
+  input         m_axis_c2h_cmpt_tready;
+
+  output [7:0]  m_axis_h2c_tdest;
   output [511:0]m_axis_h2c_tdata;
   output        m_axis_h2c_tlast;
   input         m_axis_h2c_tready;
@@ -91,7 +122,32 @@ module qdma_ep_axis_wrapper(
   input [63:0]  s_axis_c2h_tkeep;
   input [7:0]   s_axis_c2h_tid;
 
-  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:4];
+  reg [15:0]    pkt_pld_id;
+  reg [15:0]    prev_pkt_pld_id;
+
+  wire end_of_packet;
+  wire is_admin_queue;
+
+  always @ (posedge axi_aclk)
+  begin
+    if (~axi_aresetn)
+      pkt_pld_id <= 1;
+    else if (end_of_packet)
+      pkt_pld_id <= pkt_pld_id + 1;
+  end
+
+  always @ (posedge axi_aclk)
+  begin
+    if (~axi_aresetn || end_of_packet)
+      m_axis_c2h_cmpt_tvalid <= 1'b1;
+    else if (m_axis_c2h_cmpt_tready)
+      m_axis_c2h_cmpt_tvalid <= 1'b0;
+  end
+
+  assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
+  assign is_admin_queue = (m_axis_c2h_0_ctrl_qid < 11'd16);
+
+  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
@@ -99,17 +155,26 @@ module qdma_ep_axis_wrapper(
   assign m_axis_h2c_tid    = s_axis_h2c_0_qid[7:0];
   assign s_axis_h2c_0_tready = m_axis_h2c_tready;
 
-  assign m_axis_c2h_0_ctrl_qid      = {3'd0, s_axis_c2h_tid};
-  assign m_axis_c2h_0_ctrl_has_cmpt = 1'b0;
-  assign m_axis_c2h_0_ctrl_len      = 16'hFFFF;
-  assign m_axis_c2h_0_ctrl_marker   = 1'b0;
-  assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
-  assign m_axis_c2h_0_tdata         = s_axis_c2h_tdata;
-  assign m_axis_c2h_0_tlast         = s_axis_c2h_tlast;
-  assign m_axis_c2h_0_tvalid        = s_axis_c2h_tvalid;
-  assign m_axis_c2h_0_mty           = 6'd0; /*FIXED ME: accurate leading zero counting circuit*/
+  assign m_axis_c2h_0_ctrl_qid = {3'd0, s_axis_c2h_tid};
+  assign m_axis_c2h_0_tdata  = s_axis_c2h_tdata;
+  assign m_axis_c2h_0_tlast  = s_axis_c2h_tlast;
+  assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
+  assign s_axis_c2h_tready = m_axis_c2h_0_tready;
   assign m_axis_c2h_0_ecc           = 7'd0;
   assign m_axis_c2h_0_tcrc          = 32'd0;
-  assign s_axis_c2h_tready          = m_axis_c2h_0_tready;
+  assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
+  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : 16'd16);
+  assign m_axis_c2h_0_mty = (is_admin_queue ? 6'b0 : 6'd48);
+  assign m_axis_c2h_0_ctrl_marker   = 1'b0;
+  assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
+
+  assign m_axis_c2h_cmpt_tdata = 512'b0;
+  assign m_axis_c2h_cmpt_size = 2'b0;
+  assign m_axis_c2h_cmpt_dpar = 16'hFFFF;
+  assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
+  assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
+  assign m_axis_c2h_cmpt_ctrl_user_trig = 1'b0;
+  assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
+  assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
 
 endmodule

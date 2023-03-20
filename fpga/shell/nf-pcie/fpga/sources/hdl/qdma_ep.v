@@ -76,6 +76,20 @@ module qdma_ep
     s_axis_c2h_0_tlast,
     s_axis_c2h_0_tready,
     s_axis_c2h_0_tvalid,
+    s_axis_c2h_cmpt_0_cmpt_type,
+    s_axis_c2h_cmpt_0_col_idx,
+    s_axis_c2h_cmpt_0_data,
+    s_axis_c2h_cmpt_0_dpar,
+    s_axis_c2h_cmpt_0_err_idx,
+    s_axis_c2h_cmpt_0_marker,
+    s_axis_c2h_cmpt_0_no_wrb_marker,
+    s_axis_c2h_cmpt_0_port_id,
+    s_axis_c2h_cmpt_0_qid,
+    s_axis_c2h_cmpt_0_size,
+    s_axis_c2h_cmpt_0_tready,
+    s_axis_c2h_cmpt_0_tvalid,
+    s_axis_c2h_cmpt_0_user_trig,
+    s_axis_c2h_cmpt_0_wait_pld_pkt_id,
     sys_clk,
     sys_clk_gt,
     sys_rst_n);
@@ -145,6 +159,20 @@ module qdma_ep
   input s_axis_c2h_0_tlast;
   output s_axis_c2h_0_tready;
   input s_axis_c2h_0_tvalid;
+  input [1:0]s_axis_c2h_cmpt_0_cmpt_type;
+  input [2:0]s_axis_c2h_cmpt_0_col_idx;
+  input [511:0]s_axis_c2h_cmpt_0_data;
+  input [15:0]s_axis_c2h_cmpt_0_dpar;
+  input [2:0]s_axis_c2h_cmpt_0_err_idx;
+  input s_axis_c2h_cmpt_0_marker;
+  input s_axis_c2h_cmpt_0_no_wrb_marker;
+  input [2:0]s_axis_c2h_cmpt_0_port_id;
+  input [10:0]s_axis_c2h_cmpt_0_qid;
+  input [1:0]s_axis_c2h_cmpt_0_size;
+  output s_axis_c2h_cmpt_0_tready;
+  input s_axis_c2h_cmpt_0_tvalid;
+  input s_axis_c2h_cmpt_0_user_trig;
+  input [15:0]s_axis_c2h_cmpt_0_wait_pld_pkt_id;
   input sys_clk;
   input sys_clk_gt;
   input sys_rst_n;
