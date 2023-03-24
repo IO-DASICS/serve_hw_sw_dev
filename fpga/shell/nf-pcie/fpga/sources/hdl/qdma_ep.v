@@ -90,6 +90,51 @@ module qdma_ep
     s_axis_c2h_cmpt_0_tvalid,
     s_axis_c2h_cmpt_0_user_trig,
     s_axis_c2h_cmpt_0_wait_pld_pkt_id,
+    h2c_byp_in_st_0_addr,
+    h2c_byp_in_st_0_len,
+    h2c_byp_in_st_0_sop,
+    h2c_byp_in_st_0_eop,
+    h2c_byp_in_st_0_sdi,
+    h2c_byp_in_st_0_mrkr_req,
+    h2c_byp_in_st_0_no_dma,
+    h2c_byp_in_st_0_qid,
+    h2c_byp_in_st_0_error,
+    h2c_byp_in_st_0_func,
+    h2c_byp_in_st_0_cidx,
+    h2c_byp_in_st_0_port_id,
+    h2c_byp_in_st_0_valid,
+    h2c_byp_in_st_0_ready,
+    c2h_byp_in_st_0_addr,
+    c2h_byp_in_st_0_qid,
+    c2h_byp_in_st_0_error,
+    c2h_byp_in_st_0_func,
+    c2h_byp_in_st_0_port_id,
+    c2h_byp_in_st_0_pfch_tag,
+    c2h_byp_in_st_0_valid,
+    c2h_byp_in_st_0_ready,
+    h2c_byp_out_0_dsc,
+    h2c_byp_out_0_st_mm,
+    h2c_byp_out_0_dsc_sz,
+    h2c_byp_out_0_qid,
+    h2c_byp_out_0_error,
+    h2c_byp_out_0_func,
+    h2c_byp_out_0_cidx,
+    h2c_byp_out_0_port_id,
+    h2c_byp_out_0_fmt,
+    h2c_byp_out_0_valid,
+    h2c_byp_out_0_ready,
+    c2h_byp_out_0_dsc,
+    c2h_byp_out_0_st_mm,
+    c2h_byp_out_0_dsc_sz,
+    c2h_byp_out_0_qid,
+    c2h_byp_out_0_error,
+    c2h_byp_out_0_func,
+    c2h_byp_out_0_cidx,
+    c2h_byp_out_0_port_id,
+    c2h_byp_out_0_pfch_tag,
+    c2h_byp_out_0_fmt,
+    c2h_byp_out_0_valid,
+    c2h_byp_out_0_ready,
     sys_clk,
     sys_clk_gt,
     sys_rst_n);
@@ -176,5 +221,50 @@ module qdma_ep
   input sys_clk;
   input sys_clk_gt;
   input sys_rst_n;
+  input [63:0]h2c_byp_in_st_0_addr;
+  input [15:0]h2c_byp_in_st_0_len;
+  input h2c_byp_in_st_0_sop;
+  input h2c_byp_in_st_0_eop;
+  input h2c_byp_in_st_0_sdi;
+  input h2c_byp_in_st_0_mrkr_req;
+  input h2c_byp_in_st_0_no_dma;
+  input [10:0]h2c_byp_in_st_0_qid;
+  input h2c_byp_in_st_0_error;
+  input [7:0]h2c_byp_in_st_0_func;
+  input [15:0]h2c_byp_in_st_0_cidx;
+  input [2:0]h2c_byp_in_st_0_port_id;
+  input h2c_byp_in_st_0_valid;
+  output h2c_byp_in_st_0_ready;
+  input [63:0]c2h_byp_in_st_0_addr;
+  input [10:0]c2h_byp_in_st_0_qid;
+  input c2h_byp_in_st_0_error;
+  input [7:0]c2h_byp_in_st_0_func;
+  input [2:0]c2h_byp_in_st_0_port_id;
+  input [6:0]c2h_byp_in_st_0_pfch_tag;
+  input c2h_byp_in_st_0_valid;
+  output c2h_byp_in_st_0_ready;
+  output [255:0]h2c_byp_out_0_dsc;
+  output h2c_byp_out_0_st_mm;
+  output [1:0]h2c_byp_out_0_dsc_sz;
+  output [10:0]h2c_byp_out_0_qid;
+  output h2c_byp_out_0_error;
+  output [7:0]h2c_byp_out_0_func;
+  output [15:0]h2c_byp_out_0_cidx;
+  output [2:0]h2c_byp_out_0_port_id;
+  output [2:0]h2c_byp_out_0_fmt;
+  output h2c_byp_out_0_valid;
+  input h2c_byp_out_0_ready;
+  output [255:0]c2h_byp_out_0_dsc;
+  output c2h_byp_out_0_st_mm;
+  output [1:0]c2h_byp_out_0_dsc_sz;
+  output [10:0]c2h_byp_out_0_qid;
+  output c2h_byp_out_0_error;
+  output [7:0]c2h_byp_out_0_func;
+  output [15:0]c2h_byp_out_0_cidx;
+  output [2:0]c2h_byp_out_0_port_id;
+  output [6:0]c2h_byp_out_0_pfch_tag;
+  output [2:0]c2h_byp_out_0_fmt;
+  output c2h_byp_out_0_valid;
+  input c2h_byp_out_0_ready;
 
 endmodule

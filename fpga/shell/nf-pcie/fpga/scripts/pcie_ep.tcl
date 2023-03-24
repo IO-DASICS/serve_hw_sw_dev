@@ -241,6 +241,10 @@ proc create_root_design { parentCell } {
   make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/M_AXIS_H2C]
   make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/S_AXIS_C2H]
   make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/S_AXIS_C2H_CMPT]
+  make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/H2C_BYP_IN_ST]
+  make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/C2H_BYP_IN_ST]
+  make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/H2C_BYP_OUT]
+  make_bd_intf_pins_external [get_bd_intf_pins qdma_ep/C2H_BYP_OUT]
 
 #=============================================
 # Constant ready signal
