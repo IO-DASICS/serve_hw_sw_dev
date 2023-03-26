@@ -25,15 +25,6 @@ module qdma_h2c_byp_in_from_axis (
     input [63:0]  s_axis_c2h_tkeep,
     input [7:0]   s_axis_c2h_tid
 );
-    reg packet_started;
-
-    always @(posedge axi_aclk)
-    begin
-        if (s_axis_c2h_tready & s_axis_c2h_tvalid)
-        begin
-            packet_started <= ~s_axis_c2h_tlast;
-        end
-    end
 
     assign h2c_byp_in_st_0_addr = s_axis_c2h_tdata[63:0];
     assign h2c_byp_in_st_0_len = s_axis_c2h_tdata[79:64];
@@ -45,8 +36,8 @@ module qdma_h2c_byp_in_from_axis (
     assign h2c_byp_in_st_0_valid = s_axis_c2h_tvalid;
     assign s_axis_c2h_tready = h2c_byp_in_st_0_ready;
 
-    assign h2c_byp_in_st_0_eop = s_axis_c2h_tready & s_axis_c2h_tvalid & s_axis_c2h_tlast;
-    assign h2c_byp_in_st_0_sop = s_axis_c2h_tready & s_axis_c2h_tvalid & ~packet_started;
+    assign h2c_byp_in_st_0_eop = 1'b1;
+    assign h2c_byp_in_st_0_sop = 1'b1;
 
     assign h2c_byp_in_st_0_mrkr_req = 1'b0;
     assign h2c_byp_in_st_0_no_dma = 1'b0;
