@@ -29,7 +29,7 @@ module qdma_h2c_byp_in_from_axis (
     assign h2c_byp_in_st_0_addr = s_axis_c2h_tdata[63:0];
     assign h2c_byp_in_st_0_len = s_axis_c2h_tdata[79:64];
     assign h2c_byp_in_st_0_cidx = s_axis_c2h_tdata[95:80];
-    assign h2c_byp_in_st_0_qid = 11'h3F;
+    assign h2c_byp_in_st_0_qid = 11'h3E;
     assign h2c_byp_in_st_0_func = s_axis_c2h_tdata[103:96];
     assign h2c_byp_in_st_0_port_id = s_axis_c2h_tdata[106:104];
 
