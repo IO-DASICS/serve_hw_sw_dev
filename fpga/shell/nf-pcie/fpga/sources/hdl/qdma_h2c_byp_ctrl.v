@@ -45,8 +45,8 @@ module qdma_h2c_byp_ctrl (
 );
     wire has_avilable_bd;
     reg count;
-    reg [9:0] cidx[48:0];
-    reg [9:0] used_cidx[48:0];
+    reg [9:0] cidx[64:0];
+    reg [9:0] used_cidx[64:0];
 
     always @ (posedge axi_aclk)
     begin
@@ -94,7 +94,7 @@ module qdma_h2c_byp_ctrl (
     assign h2c_byp_in_st_0_cidx = {6'b0, used_cidx[h2c_byp_in_st_0_qid]};
     assign h2c_byp_in_st_0_func = 8'b0;
 
-    assign h2c_byp_in_st_0_valid = s_axis_h2c_byp_in_tvalid;
+    assign h2c_byp_in_st_0_valid = s_axis_h2c_byp_in_tvalid & has_avilable_bd;
     assign s_axis_h2c_byp_in_tready = h2c_byp_in_st_0_ready;
 
     assign h2c_byp_in_st_0_eop = 1'b1;
