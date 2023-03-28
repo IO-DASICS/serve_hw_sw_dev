@@ -491,6 +491,16 @@ proc create_root_design { parentCell } {
         return 1
   }
 
+  set block_name ar_to_bd_pktizer 
+  set block_cell_name u_ar_to_bd_pktizer
+  if { [catch {set u_ar_to_bd_pktizer [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_ar_to_bd_pktizer eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
 #=============================================
 # Clock ports
 #=============================================
@@ -1085,8 +1095,11 @@ proc create_root_design { parentCell } {
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_ready]
 
   # H2C bypass in interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/s_axis_h2c_byp_in] \
+  connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS]
+
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/s_axis_h2c_byp_in] \
+        [get_bd_intf_pins u_ar_to_bd_pktizer/m_axis_h2c_byp_st]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_addr] \
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_addr]

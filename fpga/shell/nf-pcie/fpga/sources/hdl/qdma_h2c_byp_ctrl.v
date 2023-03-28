@@ -17,13 +17,11 @@ module qdma_h2c_byp_ctrl (
     output h2c_byp_in_st_0_valid,
     input h2c_byp_in_st_0_ready,
 
-    input [3:0]   s_axis_h2c_byp_in_tdest,
     input [511:0] s_axis_h2c_byp_in_tdata,
     input         s_axis_h2c_byp_in_tlast,
     output        s_axis_h2c_byp_in_tready,
     input         s_axis_h2c_byp_in_tvalid,
     input [63:0]  s_axis_h2c_byp_in_tkeep,
-    input [7:0]   s_axis_h2c_byp_in_tid,
 
     input [255:0]h2c_byp_out_0_dsc,
     input h2c_byp_out_0_st_mm,
