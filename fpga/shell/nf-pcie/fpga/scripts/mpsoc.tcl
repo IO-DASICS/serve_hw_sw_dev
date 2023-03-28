@@ -481,22 +481,12 @@ proc create_root_design { parentCell } {
         return 1
   }
 
-  set block_name qdma_h2c_byp_out_to_axis 
-  set block_cell_name u_qdma_h2c_byp_out_to_axis
-  if { [catch {set u_qdma_h2c_byp_out_to_axis [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_name qdma_h2c_byp_ctrl 
+  set block_cell_name u_qdma_h2c_byp_ctrl
+  if { [catch {set u_qdma_h2c_byp_ctrl [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
         catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
-  } elseif { $u_qdma_h2c_byp_out_to_axis eq "" } {
-        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  }
-
-  set block_name qdma_h2c_byp_in_from_axis 
-  set block_cell_name u_qdma_h2c_byp_in_from_axis
-  if { [catch {set u_qdma_h2c_byp_in_from_axis [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  } elseif { $u_qdma_h2c_byp_in_from_axis eq "" } {
+  } elseif { $u_qdma_h2c_byp_ctrl eq "" } {
         catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
   }
@@ -712,8 +702,7 @@ proc create_root_design { parentCell } {
   # PCIe EP BAR to PCIe RP BARs interfaces
   connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] \
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aclk] \
-      [get_bd_pins u_qdma_h2c_byp_in_from_axis/axi_aclk] \
-      [get_bd_pins u_qdma_h2c_byp_out_to_axis/axi_aclk] \
+      [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aclk] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ACLK] \
@@ -829,8 +818,7 @@ proc create_root_design { parentCell } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] \
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aresetn] \
-      [get_bd_pins u_qdma_h2c_byp_in_from_axis/axi_aresetn] \
-      [get_bd_pins u_qdma_h2c_byp_out_to_axis/axi_aresetn] \
+      [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ARESETN] \
@@ -1060,87 +1048,87 @@ proc create_root_design { parentCell } {
         [get_bd_intf_pins axis_ic_qdma_h2c/S00_AXIS]
 
   # H2C bypass out interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_out_to_axis/m_axis_h2c] \
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/m_axis_h2c_byp_out] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S01_AXIS]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_dsc] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_dsc]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_dsc]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_st_mm] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_st_mm]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_st_mm]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_dsc_sz] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_dsc_sz]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_dsc_sz]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_qid] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_qid]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_qid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_error] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_error]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_error]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_func] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_func]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_func]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_cidx] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_cidx]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_cidx]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_port_id] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_port_id]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_port_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_fmt] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_fmt]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_fmt]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_valid] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_valid]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_valid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_ready] \
-        [get_bd_pins u_qdma_h2c_byp_out_to_axis/h2c_byp_out_0_ready]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_ready]
 
   # H2C bypass in interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_in_from_axis/s_axis_c2h] \
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/s_axis_h2c_byp_in] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_addr] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_addr]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_addr]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_len] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_len]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_len]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_sop] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_sop]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_sop]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_eop] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_eop]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_eop]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_sdi] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_sdi]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_sdi]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_mrkr_req] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_mrkr_req]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_mrkr_req]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_no_dma] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_no_dma]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_no_dma]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_qid] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_qid]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_qid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_error] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_error]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_error]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_func] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_func]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_func]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_cidx] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_cidx]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_cidx]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_port_id] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_port_id]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_port_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_valid] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_valid]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_ready] \
-        [get_bd_pins u_qdma_h2c_byp_in_from_axis/h2c_byp_in_st_0_ready]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready]
 
   #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
   #set_property -dict [ list CONFIG.DIN_WIDTH {11} \
