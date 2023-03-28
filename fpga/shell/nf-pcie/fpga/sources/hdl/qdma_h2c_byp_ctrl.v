@@ -87,10 +87,10 @@ module qdma_h2c_byp_ctrl (
      * 10: 0  11-bit bypass BD qid 
      */
     assign has_avilable_bd = used_cidx[h2c_byp_in_st_0_qid] != cidx[h2c_byp_in_st_0_qid];
-    assign h2c_byp_in_st_0_qid = s_axis_h2c_byp_in_tdata[10:0];
-    assign h2c_byp_in_st_0_port_id = s_axis_h2c_byp_in_tdata[13:11];
-    assign h2c_byp_in_st_0_len = s_axis_h2c_byp_in_tdata[29:14];
-    assign h2c_byp_in_st_0_addr = s_axis_h2c_byp_in_tdata[95:32];
+    assign h2c_byp_in_st_0_addr = s_axis_h2c_byp_in_tdata[63:0];
+    assign h2c_byp_in_st_0_qid = s_axis_h2c_byp_in_tdata[74:64];
+    assign h2c_byp_in_st_0_port_id = s_axis_h2c_byp_in_tdata[77:75];
+    assign h2c_byp_in_st_0_len = s_axis_h2c_byp_in_tdata[93:78];
     assign h2c_byp_in_st_0_cidx = {6'b0, used_cidx[h2c_byp_in_st_0_qid]};
     assign h2c_byp_in_st_0_func = 8'b0;
 
