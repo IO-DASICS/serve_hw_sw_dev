@@ -63,7 +63,8 @@ assign h2c_byp_in_st_len     = {burst_len, 7'd0}; /*FIXME: assume each data beat
 assign h2c_byp_in_st_qid     = {5'd0,  ar_req_in[63:58]};
 assign h2c_byp_in_st_port_id = ar_req_in[77:75];
 
-assign m_axis_h2c_byp_st_tdata  = {h2c_byp_in_st_len, 
+assign m_axis_h2c_byp_st_tdata  = {2'b0,
+								   h2c_byp_in_st_len, 
                                    h2c_byp_in_st_port_id, 
                                    h2c_byp_in_st_qid,
 								   h2c_byp_in_st_addr};
