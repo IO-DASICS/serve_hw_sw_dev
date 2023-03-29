@@ -22,7 +22,7 @@ workflow:
     - when: always
 
 default:
-  image: gitlab.agileserve.org.cn:15050/zelin/vivado-ci-tools/ucas-cod-2022:v0.9
+  image: gitlab.agileserve.org.cn:15050/zelin/vivado-ci-tools/ucas-cod-2022:v0.6
   tags:
     - docker_with_term
   retry:
