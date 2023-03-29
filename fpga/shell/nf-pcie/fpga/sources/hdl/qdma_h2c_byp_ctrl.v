@@ -47,6 +47,7 @@ module qdma_h2c_byp_ctrl (
     reg count;
     reg [9:0] cidx[64:0];
     reg [9:0] used_cidx[64:0];
+    wire [9:0] next_used_cidx;
 
     always @ (posedge axi_aclk)
     begin
@@ -74,7 +75,7 @@ module qdma_h2c_byp_ctrl (
     begin
         if (h2c_byp_in_st_0_ready & h2c_byp_in_st_0_valid)
         begin
-            used_cidx[h2c_byp_in_st_0_qid] <= (used_cidx[h2c_byp_in_st_0_qid] + 1) % 10'd1023;
+            used_cidx[h2c_byp_in_st_0_qid] <= next_used_cidx;
         end
     end
 
@@ -86,12 +87,13 @@ module qdma_h2c_byp_ctrl (
      * 13:11  3-bit bypass port ID (i.e., ARID)
      * 10: 0  11-bit bypass BD qid 
      */
+    assign next_used_cidx = (used_cidx[h2c_byp_in_st_0_qid] + 1) % 10'd1023;
     assign has_avilable_bd = used_cidx[h2c_byp_in_st_0_qid] != cidx[h2c_byp_in_st_0_qid];
     assign h2c_byp_in_st_0_addr = s_axis_h2c_byp_in_tdata[63:0];
     assign h2c_byp_in_st_0_qid = s_axis_h2c_byp_in_tdata[74:64];
     assign h2c_byp_in_st_0_port_id = s_axis_h2c_byp_in_tdata[77:75];
     assign h2c_byp_in_st_0_len = s_axis_h2c_byp_in_tdata[93:78];
-    assign h2c_byp_in_st_0_cidx = {6'b0, used_cidx[h2c_byp_in_st_0_qid]};
+    assign h2c_byp_in_st_0_cidx = {6'b0, next_used_cidx};
     assign h2c_byp_in_st_0_func = 8'b0;
 
     assign h2c_byp_in_st_0_valid = s_axis_h2c_byp_in_tvalid & has_avilable_bd;
