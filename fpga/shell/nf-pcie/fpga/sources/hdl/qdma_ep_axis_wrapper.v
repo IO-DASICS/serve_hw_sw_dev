@@ -113,6 +113,7 @@ module qdma_ep_axis_wrapper(
   output        m_axis_h2c_tvalid;
   output [63:0] m_axis_h2c_tkeep;
   output [ 7:0] m_axis_h2c_tid;
+  output [2:0]  m_axis_h2c_tuser;
 
   input [3:0]   s_axis_c2h_tdest;
   input [511:0] s_axis_c2h_tdata;
@@ -154,6 +155,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_h2c_tkeep  = (64'hFFFFFFFFFFFFFFFF >> s_axis_h2c_0_mty);
   assign m_axis_h2c_tid    = s_axis_h2c_0_qid[7:0];
   assign s_axis_h2c_0_tready = m_axis_h2c_tready;
+  assign m_axis_h2c_tuser  = s_axis_h2c_0_port_id;
 
   assign m_axis_c2h_0_ctrl_qid = {3'd0, s_axis_c2h_tid};
   assign m_axis_c2h_0_tdata  = s_axis_c2h_tdata;

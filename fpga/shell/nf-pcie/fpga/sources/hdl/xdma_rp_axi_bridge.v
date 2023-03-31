@@ -1,0 +1,170 @@
+
+module xdma_rp_axi_bridge (
+    s_axib_aclk,
+    s_axib_aresetn,
+        
+    // AXI slave I/F attached to PCIe RP port
+	s_axib_awid,
+	s_axib_awaddr,
+	s_axib_awuser,
+	s_axib_awlen,
+	s_axib_awsize,
+	s_axib_awburst,
+	s_axib_awprot,
+	s_axib_awvalid,
+	s_axib_awready,
+	s_axib_awlock,
+	s_axib_awcache,
+	s_axib_wdata,
+	s_axib_wuser,
+	s_axib_wstrb,
+	s_axib_wlast,
+	s_axib_wvalid,
+	s_axib_wready,
+	s_axib_bid,
+	s_axib_bresp,
+	s_axib_bvalid,
+	s_axib_bready,
+	s_axib_arid,
+	s_axib_araddr,
+	s_axib_aruser,
+	s_axib_arlen,
+	s_axib_arsize,
+	s_axib_arburst,
+	s_axib_arprot,
+	s_axib_arvalid,
+	s_axib_arready,
+	s_axib_arlock,
+	s_axib_arcache,
+	s_axib_rid,
+	s_axib_rdata,
+	s_axib_ruser,
+	s_axib_rresp,
+	s_axib_rlast,
+	s_axib_rvalid,
+	s_axib_rready,
+
+    //AXI-Stream slave I/F attached to PCIe EP H2C port
+    s_axis_h2c_tdata,
+	s_axis_h2c_tlast,
+	s_axis_h2c_tuser,
+	s_axis_h2c_tkeep,
+	s_axis_h2c_tvalid,
+	s_axis_h2c_tready,
+
+	//AXI-Stream master I/F for AR-to-stream request output
+	m_axis_ar_req_tdata,
+	m_axis_ar_req_tlast,
+	m_axis_ar_req_tdest,
+	m_axis_ar_req_tkeep,
+	m_axis_ar_req_tvalid,
+	m_axis_ar_req_tready,
+
+);
+
+input s_axib_aclk;
+input s_axib_aresetn;
+
+// AXI slave interface to PCIe RP port
+input  [ 3 : 0]                     s_axib_awid;
+input  [63 : 0]                     s_axib_awaddr;
+input  [ 7 : 0]                     s_axib_awlen;
+input  [ 2 : 0]                     s_axib_awsize;
+input  [ 1 : 0]                     s_axib_awburst;
+input  [ 2 : 0]                     s_axib_awprot;
+input                               s_axib_awvalid;
+output                              s_axib_awready;
+input                               s_axib_awlock;
+input  [  3 : 0]                    s_axib_awcache;
+input  [127 : 0]                    s_axib_wdata ;
+input  [ 15 : 0]                    s_axib_wstrb ;
+input                               s_axib_wlast ;
+input                               s_axib_wvalid ;
+output                              s_axib_wready ;
+output  [3 : 0]                     s_axib_bid ;
+output  [1 : 0]                     s_axib_bresp ;
+output                              s_axib_bvalid ;
+input                               s_axib_bready ;
+input  [3 : 0]                      s_axib_arid ;
+input  [63 : 0]                     s_axib_araddr ;
+input  [7 : 0]                      s_axib_arlen ;
+input  [2 : 0]                      s_axib_arsize ;
+input  [1 : 0]                      s_axib_arburst ;
+input  [2 : 0]                      s_axib_arprot ;
+input                               s_axib_arvalid ;
+output                              s_axib_arready ;
+input                               s_axib_arlock;
+input  [  3 : 0]                    s_axib_arcache;
+output [  3 : 0]                    s_axib_rid ;
+output [127 : 0]                    s_axib_rdata ;
+output [  1 : 0]                    s_axib_rresp ;
+output                              s_axib_rlast ;
+output                              s_axib_rvalid ;
+input                               s_axib_rready ;
+
+//AXI-Stream slave I/F attached to PCIe EP H2C port
+input   [127 : 0]                   s_axis_h2c_tdata;
+input                               s_axis_h2c_tlast;
+input   [  2 : 0]                   s_axis_h2c_tuser;
+input   [ 15 : 0]                   s_axis_h2c_tkeep;
+input                               s_axis_h2c_tvalid;
+output                              s_axis_h2c_tready;
+
+//AXI-Stream master I/F for AR-to-AXIS request output
+output  [ 63 : 0]                   m_axis_ar_req_tdata;
+output                              m_axis_ar_req_tlast;
+output  [  2 : 0]                   m_axis_ar_req_tdest;
+output  [ 11 : 0]                   m_axis_ar_req_tkeep;
+output                              m_axis_ar_req_tvalid;
+input                               m_axis_ar_req_tready;
+
+// AXI-Stream slave port to R channel of AXI slave port 
+// H2C-to-R de-packetizer
+wire    [127 : 0]                   s_axis_h2c_tdata_mask;
+
+assign s_axis_h2c_tdata_mask = {{8{s_axis_h2c_tkeep[15]}}, 
+                                {8{s_axis_h2c_tkeep[14]}},
+                                {8{s_axis_h2c_tkeep[13]}},
+                                {8{s_axis_h2c_tkeep[12]}},
+                                {8{s_axis_h2c_tkeep[11]}},
+                                {8{s_axis_h2c_tkeep[10]}},
+                                {8{s_axis_h2c_tkeep[9]}},
+                                {8{s_axis_h2c_tkeep[8]}},
+                                {8{s_axis_h2c_tkeep[7]}},
+                                {8{s_axis_h2c_tkeep[6]}},
+                                {8{s_axis_h2c_tkeep[5]}},
+                                {8{s_axis_h2c_tkeep[4]}},
+                                {8{s_axis_h2c_tkeep[3]}},
+                                {8{s_axis_h2c_tkeep[2]}},
+                                {8{s_axis_h2c_tkeep[1]}},
+                                {8{s_axis_h2c_tkeep[0]}}};
+
+assign s_axis_h2c_tready = s_axib_rready;
+assign s_axib_rlast      = s_axis_h2c_tlast;
+assign s_axib_rresp      = 2'b00;
+assign s_axib_rvalid     = s_axis_h2c_tvalid;
+assign s_axib_rdata      = s_axis_h2c_tdata & s_axis_h2c_tdata_mask;
+assign s_axib_rid        = {1'b0, s_axis_h2c_tuser};
+
+/* Encapsulation of an AR request as a AXI-Stream packet
+ * 96-bit length single-beat packet
+ * 95:78 Reserved
+ * 77:75 3-bit ARID
+ * 74:67 8-bit AR burst length
+ * 66:64 3-bit AR burst size (7, indicating 128-bit)
+ * 63: 0 64-bit AR address
+ * 63:58 8-bit QID
+ * 57:48 8-bit CID
+ * 47:0 48-bit physical addr
+ */
+assign m_axis_ar_req_tdata[63:0]  = s_axib_araddr;
+assign m_axis_ar_req_tdata[66:64]  = s_axib_arsize;
+assign m_axis_ar_req_tdata[74:67]  = s_axib_arlen;
+assign m_axis_ar_req_tdata[77:75]  = s_axib_arid;
+assign m_axis_ar_req_tlast  = s_axib_arvalid;
+assign m_axis_ar_req_tdest  = s_axib_arid[2:0];
+assign m_axis_ar_req_tkeep  = 12'hFFF;
+assign m_axis_ar_req_tvalid = s_axib_arvalid;
+assign s_axib_arready       = m_axis_ar_req_tready;
+
+endmodule
