@@ -1,4 +1,3 @@
-
 module xdma_rp_axi_bridge (
     s_axib_aclk,
     s_axib_aresetn,
@@ -6,7 +5,6 @@ module xdma_rp_axi_bridge (
     // AXI slave I/F attached to PCIe RP port
 	s_axib_awid,
 	s_axib_awaddr,
-	s_axib_awuser,
 	s_axib_awlen,
 	s_axib_awsize,
 	s_axib_awburst,
@@ -16,7 +14,6 @@ module xdma_rp_axi_bridge (
 	s_axib_awlock,
 	s_axib_awcache,
 	s_axib_wdata,
-	s_axib_wuser,
 	s_axib_wstrb,
 	s_axib_wlast,
 	s_axib_wvalid,
@@ -27,7 +24,6 @@ module xdma_rp_axi_bridge (
 	s_axib_bready,
 	s_axib_arid,
 	s_axib_araddr,
-	s_axib_aruser,
 	s_axib_arlen,
 	s_axib_arsize,
 	s_axib_arburst,
@@ -38,7 +34,6 @@ module xdma_rp_axi_bridge (
 	s_axib_arcache,
 	s_axib_rid,
 	s_axib_rdata,
-	s_axib_ruser,
 	s_axib_rresp,
 	s_axib_rlast,
 	s_axib_rvalid,
