@@ -106,7 +106,7 @@ input                               s_axis_h2c_tvalid;
 output                              s_axis_h2c_tready;
 
 //AXI-Stream master I/F for AR-to-AXIS request output
-output  [ 63 : 0]                   m_axis_ar_req_tdata;
+output  [ 95 : 0]                   m_axis_ar_req_tdata;
 output                              m_axis_ar_req_tlast;
 output  [  2 : 0]                   m_axis_ar_req_tdest;
 output  [ 11 : 0]                   m_axis_ar_req_tkeep;
