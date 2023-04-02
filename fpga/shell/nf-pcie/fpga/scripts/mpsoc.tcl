@@ -514,6 +514,34 @@ proc create_root_design { parentCell } {
         CONFIG.S07_FIFO_MODE {1} \
         CONFIG.S07_FIFO_DEPTH {4096} ] $axis_ic_h2c_req_out
 
+  set i 0
+  while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+      set block_name axis_ic_connector
+      set block_cell_name u_axis_ic_connector${i}
+      if { [catch {set u_axis_ic_connector(${i}) [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+            catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      } elseif { $u_axis_ic_connector(${i}) eq "" } {
+            catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      }
+
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/s_axis_ic]
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
+
+      incr i 1
+  }
+
+  set axis_ic_h2c_req_tvalid_in_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tvalid_in_concat ]
+        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tvalid_in_concat
+
+  set axis_ic_h2c_req_tready_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tready_concat ]
+        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tready_concat
+
+  set axis_ic_h2c_req_tlast_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tlast_concat ]
+        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tlast_concat 
+
+
   set axi_dwidth_converter_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 axis_dwidth_converter_0 ]
   set_property -dict [list CONFIG.S_TDATA_NUM_BYTES.VALUE_SRC USER CONFIG.TUSER_BITS_PER_BYTE.VALUE_SRC USER CONFIG.HAS_TLAST.VALUE_SRC USER CONFIG.HAS_TKEEP.VALUE_SRC USER] [get_bd_cells axis_dwidth_converter_0]
   set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {64} CONFIG.M_TDATA_NUM_BYTES {16} CONFIG.TUSER_BITS_PER_BYTE {1} CONFIG.HAS_TLAST {1} CONFIG.HAS_TKEEP {1} CONFIG.HAS_MI_TKEEP {1}] [get_bd_cells axis_dwidth_converter_0]
@@ -1414,15 +1442,6 @@ proc create_root_design { parentCell } {
   }
 
   # AXIS-IC H2C request
-  set axis_ic_h2c_req_tvalid_in_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tvalid_in_concat ]
-        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tvalid_in_concat
-
-  set axis_ic_h2c_req_tready_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tready_concat ]
-        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tready_concat
-
-  set axis_ic_h2c_req_tlast_concat [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 axis_ic_h2c_req_tlast_concat ]
-        set_property -dict [ list CONFIG.NUM_PORTS {8} ] $axis_ic_h2c_req_tlast_concat 
-
   connect_bd_net [get_bd_pins axis_ic_h2c_req_tvalid_in_concat/dout] \
       [get_bd_pins u_axis_tvalid_gating/m_axis_ic_in_tvalid]
 
@@ -1652,25 +1671,23 @@ connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tdata] \
-          [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tdata]
+    connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_in/M0${i}_AXIS] \
+          [get_bd_intf_pins u_axis_ic_connector${i}/s_axis_ic]
       
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tdest] \
-          [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tdest]
+    connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/S0${i}_AXIS] \
+          [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
       
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tvalid] \
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_in] \
           [get_bd_pins axis_ic_h2c_req_tvalid_in_concat/In${i}]
       
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tvalid] \
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_out] \
           [get_bd_pins u_axis_tvalid_gating/s_axis_ic_out_tvalid${i}]
       
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tready] \
-          [get_bd_pins axis_ic_h2c_req_tready_concat/In${i}] \
-          [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tready]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tready] \
+          [get_bd_pins axis_ic_h2c_req_tready_concat/In${i}]
       
-    connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tlast] \
-          [get_bd_pins axis_ic_h2c_req_tlast_concat/In${i}] \
-          [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tlast]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tlast] \
+          [get_bd_pins axis_ic_h2c_req_tlast_concat/In${i}]
 
     incr i 1
 }
