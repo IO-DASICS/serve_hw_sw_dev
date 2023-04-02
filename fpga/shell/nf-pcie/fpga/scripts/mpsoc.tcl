@@ -913,8 +913,8 @@ proc create_root_design { parentCell } {
   connect_bd_net -net pcie_rp_1_axi_aresetn [get_bd_pins xdma_rp_1/axi_aresetn] \
           [get_bd_pins axi_ic_pcie_rp_1_dma/ARESETN] \
           [get_bd_pins axi_ic_pcie_rp_1_dma/S*ARESETN] \
-          [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN]
-      #     [get_bd_pins axis_ic_qdma_h2c/M05_AXIS_ARESETN]
+          [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN] \
+          [get_bd_pins axis_ic_qdma_h2c/M05_AXIS_ARESETN]
 
   ## PHY ready signal
   connect_bd_net -net pcie_rp_1_axi_ctl_aresetn [get_bd_pins xdma_rp_1/axi_ctl_aresetn] \
@@ -1692,16 +1692,16 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
     incr i 1
 }
   
-connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_0_tready] \
-      [get_bd_pins axis_dwidth_converter_0/M_AXIS/tready] \
+connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tready] \
+      [get_bd_pins axis_dwidth_converter_0/M_AXIS_tready] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
-connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_0_tvalid] \
-      [get_bd_pins axis_dwidth_converter_0/M_AXIS/tvalid] \
+connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tvalid] \
+      [get_bd_pins axis_dwidth_converter_0/M_AXIS_tvalid] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
 
-connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_0_tlast] \
-      [get_bd_pins axis_dwidth_converter_0/M_AXIS/tlast] \
+connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tlast] \
+      [get_bd_pins axis_dwidth_converter_0/M_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
