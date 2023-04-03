@@ -469,23 +469,23 @@ proc create_root_design { parentCell } {
         CONFIG.ARB_ON_TLAST {1} \
         CONFIG.ARB_ON_MAX_XFERS {0} \
         CONFIG.S00_FIFO_MODE {1} \
-        CONFIG.S00_FIFO_DEPTH {4096} \
+        CONFIG.S00_FIFO_DEPTH {64} \
         CONFIG.M00_FIFO_MODE {1} \
-        CONFIG.M00_FIFO_DEPTH {4096} \
+        CONFIG.M00_FIFO_DEPTH {64} \
         CONFIG.M01_FIFO_MODE {1} \
-        CONFIG.M01_FIFO_DEPTH {4096} \
+        CONFIG.M01_FIFO_DEPTH {64} \
         CONFIG.M02_FIFO_MODE {1} \
-        CONFIG.M02_FIFO_DEPTH {4096} \
+        CONFIG.M02_FIFO_DEPTH {64} \
         CONFIG.M03_FIFO_MODE {1} \
-        CONFIG.M03_FIFO_DEPTH {4096} \
+        CONFIG.M03_FIFO_DEPTH {64} \
         CONFIG.M04_FIFO_MODE {1} \
-        CONFIG.M04_FIFO_DEPTH {4096} \
+        CONFIG.M04_FIFO_DEPTH {64} \
         CONFIG.M05_FIFO_MODE {1} \
-        CONFIG.M05_FIFO_DEPTH {4096} \
+        CONFIG.M05_FIFO_DEPTH {64} \
         CONFIG.M06_FIFO_MODE {1} \
-        CONFIG.M06_FIFO_DEPTH {4096} \
+        CONFIG.M06_FIFO_DEPTH {64} \
         CONFIG.M07_FIFO_MODE {1} \
-        CONFIG.M07_FIFO_DEPTH {4096} ] $axis_ic_h2c_req_in
+        CONFIG.M07_FIFO_DEPTH {64} ] $axis_ic_h2c_req_in
 
   set axis_ic_h2c_req_out [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_out ]
   set_property -dict [ list CONFIG.NUM_SI {8} \
@@ -496,23 +496,23 @@ proc create_root_design { parentCell } {
         CONFIG.ARB_ON_TLAST {1} \
         CONFIG.ARB_ON_MAX_XFERS {0} \
         CONFIG.M00_FIFO_MODE {1} \
-        CONFIG.M00_FIFO_DEPTH {4096} \
+        CONFIG.M00_FIFO_DEPTH {64} \
         CONFIG.S00_FIFO_MODE {1} \
-        CONFIG.S00_FIFO_DEPTH {4096} \
+        CONFIG.S00_FIFO_DEPTH {64} \
         CONFIG.S01_FIFO_MODE {1} \
-        CONFIG.S01_FIFO_DEPTH {4096} \
+        CONFIG.S01_FIFO_DEPTH {64} \
         CONFIG.S02_FIFO_MODE {1} \
-        CONFIG.S02_FIFO_DEPTH {4096} \
+        CONFIG.S02_FIFO_DEPTH {64} \
         CONFIG.S03_FIFO_MODE {1} \
-        CONFIG.S03_FIFO_DEPTH {4096} \
+        CONFIG.S03_FIFO_DEPTH {64} \
         CONFIG.S04_FIFO_MODE {1} \
-        CONFIG.S04_FIFO_DEPTH {4096} \
+        CONFIG.S04_FIFO_DEPTH {64} \
         CONFIG.S05_FIFO_MODE {1} \
-        CONFIG.S05_FIFO_DEPTH {4096} \
+        CONFIG.S05_FIFO_DEPTH {64} \
         CONFIG.S06_FIFO_MODE {1} \
-        CONFIG.S06_FIFO_DEPTH {4096} \
+        CONFIG.S06_FIFO_DEPTH {64} \
         CONFIG.S07_FIFO_MODE {1} \
-        CONFIG.S07_FIFO_DEPTH {4096} ] $axis_ic_h2c_req_out
+        CONFIG.S07_FIFO_DEPTH {64} ] $axis_ic_h2c_req_out
 
   set i 0
   while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
