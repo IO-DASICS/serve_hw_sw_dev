@@ -23,8 +23,8 @@ module axis_ic_connector (
 
     assign m_axis_ic_tdata = s_axis_ic_tdata;
     assign m_axis_ic_tlast = s_axis_ic_tlast;
+    assign m_axis_ic_tdest = m_axis_ic_tdest;
     assign m_axis_ic_tkeep = s_axis_ic_tkeep;
-    assign m_axis_ic_tuser = s_axis_ic_tuser;
     assign m_axis_ic_tvalid = tvalid_out;
     assign s_axis_ic_tready = m_axis_ic_tready;
 

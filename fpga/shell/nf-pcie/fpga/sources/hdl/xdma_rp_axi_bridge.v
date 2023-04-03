@@ -53,7 +53,7 @@ module xdma_rp_axi_bridge (
 	m_axis_ar_req_tdest,
 	m_axis_ar_req_tkeep,
 	m_axis_ar_req_tvalid,
-	m_axis_ar_req_tready,
+	m_axis_ar_req_tready
 
 );
 
