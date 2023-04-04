@@ -8,7 +8,7 @@
 namespace eval mpsoc_bd_val {
 	set design_name mpsoc
 	set bd_prefix ${mpsoc_bd_val::design_name}_
-	set nvme_qe_dma_num 4
+	set nvme_qe_dma_num 2
 	set axis_ic_channels 8
 }
 
@@ -235,7 +235,7 @@ proc create_root_design { parentCell } {
 
 	  incr i 1
   }
-
+          
   ## Create instance: AXI interrupt controller for each NVMe admin data DMA engine
   set axi_mcdma_intr \
 	[ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_intc:4.1 axi_mcdma_intr ]
@@ -352,7 +352,7 @@ proc create_root_design { parentCell } {
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
   set_property -dict [ list CONFIG.NUM_SI {3} \
-        CONFIG.NUM_MI {6} \
+        CONFIG.NUM_MI {4} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -364,10 +364,6 @@ proc create_root_design { parentCell } {
         CONFIG.M02_FIFO_DEPTH {4096} \
         CONFIG.M03_FIFO_MODE {1} \
         CONFIG.M03_FIFO_DEPTH {4096} \
-        CONFIG.M04_FIFO_MODE {1} \
-        CONFIG.M04_FIFO_DEPTH {4096} \
-        CONFIG.M05_FIFO_MODE {1} \
-        CONFIG.M05_FIFO_DEPTH {4096} \
         CONFIG.M00_AXIS_BASETDEST {0} \
         CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
         CONFIG.M01_AXIS_BASETDEST {0x00000010} \
@@ -375,11 +371,7 @@ proc create_root_design { parentCell } {
         CONFIG.M02_AXIS_BASETDEST {0x00000020} \
         CONFIG.M02_AXIS_HIGHTDEST {0x0000002F} \
         CONFIG.M03_AXIS_BASETDEST {0x00000030} \
-        CONFIG.M03_AXIS_HIGHTDEST {0x0000003F} \
-        CONFIG.M04_AXIS_BASETDEST {0x00000040} \
-        CONFIG.M04_AXIS_HIGHTDEST {0x0000004F} \
-        CONFIG.M05_AXIS_BASETDEST {0x00000050} \
-        CONFIG.M05_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
+        CONFIG.M03_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
@@ -392,7 +384,7 @@ proc create_root_design { parentCell } {
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
-  set_property -dict [ list CONFIG.NUM_SI {4} \
+  set_property -dict [ list CONFIG.NUM_SI {2} \
         CONFIG.NUM_MI {3} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
@@ -405,10 +397,6 @@ proc create_root_design { parentCell } {
         CONFIG.S00_FIFO_DEPTH {4096} \
         CONFIG.S01_FIFO_MODE {1} \
         CONFIG.S01_FIFO_DEPTH {4096} \
-        CONFIG.S02_FIFO_MODE {1} \
-        CONFIG.S02_FIFO_DEPTH {4096} \
-        CONFIG.S03_FIFO_MODE {1} \
-        CONFIG.S03_FIFO_DEPTH {4096} \
         CONFIG.M00_AXIS_BASETDEST {0} \
         CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
         CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
@@ -732,7 +720,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/S*ACLK] \
       [get_bd_pins axi_ic_pcie_rc_bar/M00_ACLK] \
       [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M04_AXIS_ACLK]
+      [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ACLK]
       # [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ACLK] \
 
   # PCIe RP #1 AXI clock (250MHz)
@@ -742,7 +730,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rc_bar/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M05_AXIS_ACLK]
+      [get_bd_pins axis_ic_qdma_h2c/M03_AXIS_ACLK]
       # [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
 
   # DDR4 controller ui clock (200MHz) for AXI IC and AXI interface
@@ -792,8 +780,6 @@ proc create_root_design { parentCell } {
       [get_bd_pins axis_ic_qdma_h2c/ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M03_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/S*_ACLK] \
       [get_bd_pins axis_ic_h2c_req_in/ACLK] \
@@ -850,7 +836,7 @@ proc create_root_design { parentCell } {
           [get_bd_pins axi_ic_pcie_rp_0_dma/ARESETN] \
           [get_bd_pins axi_ic_pcie_rp_0_dma/S*ARESETN] \
           [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] \
-          [get_bd_pins axis_ic_qdma_h2c/M04_AXIS_ARESETN]
+          [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ARESETN]
 
   ## PHY ready signal
   connect_bd_net -net pcie_rp_0_axi_ctl_aresetn [get_bd_pins xdma_rp_0/axi_ctl_aresetn] \
@@ -863,7 +849,7 @@ proc create_root_design { parentCell } {
           [get_bd_pins axi_ic_pcie_rp_1_dma/ARESETN] \
           [get_bd_pins axi_ic_pcie_rp_1_dma/S*ARESETN] \
           [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN] \
-          [get_bd_pins axis_ic_qdma_h2c/M05_AXIS_ARESETN]
+          [get_bd_pins axis_ic_qdma_h2c/M03_AXIS_ARESETN]
 
   ## PHY ready signal
   connect_bd_net -net pcie_rp_1_axi_ctl_aresetn [get_bd_pins xdma_rp_1/axi_ctl_aresetn] \
