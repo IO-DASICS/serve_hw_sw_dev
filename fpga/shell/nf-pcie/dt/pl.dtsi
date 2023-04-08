@@ -78,7 +78,7 @@
 			};
 		};
 
-		axi_mcdma_intc: interrupt-controller@B1005000 {
+		axi_mcdma_intc: interrupt-controller@B1002000 {
 			#interrupt-cells = <2>;
 			clock-names = "s_axi_aclk";
 			clocks = <&zynqmp_clk 72>;
@@ -87,7 +87,7 @@
 			interrupt-names = "irq";
 			interrupt-parent = <&gic>;
 			interrupts = <0 95 4>;
-			reg = <0x0 0xB1005000 0x0 0x1000>;
+			reg = <0x0 0xB1002000 0x0 0x1000>;
 			xlnx,kind-of-intr = <0x0>;
 			xlnx,num-intr-inputs = <10>;
 		};
