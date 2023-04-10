@@ -1467,6 +1467,10 @@ proc create_root_design { parentCell } {
 
 	  create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_S2MM_$i
 	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_S2MM_$i
+
+        create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] HP1_DDR_LOW_MM2S_$i
+	  create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces axi_nvme_qe_dma_$i/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_HIGH] HP1_DDR_HIGH_MM2S_$i
+
 	  
 	  incr i 1
   }
