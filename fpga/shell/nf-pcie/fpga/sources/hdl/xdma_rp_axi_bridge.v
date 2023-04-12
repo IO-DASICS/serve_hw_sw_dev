@@ -148,8 +148,9 @@ assign s_axib_rid        = {1'b0, s_axis_h2c_tuser};
  * 74:67 8-bit AR burst length
  * 66:64 3-bit AR burst size (7, indicating 128-bit)
  * 63: 0 64-bit AR address
- * 63:58 8-bit QID
- * 57:48 8-bit CID
+ * 63:63 Always 1 for AXI routing
+ * 62:58 5-bit QID (32 queues)
+ * 57:48 10-bit CID (1024 commands)
  * 47:0 48-bit physical addr
  */
 assign m_axis_ar_req_tdata[63:0]  = s_axib_araddr;

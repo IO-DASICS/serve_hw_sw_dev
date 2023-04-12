@@ -89,7 +89,7 @@ module qdma_h2c_byp_ctrl (
      */
     assign next_used_cidx = (used_cidx[h2c_byp_in_st_0_qid] + 1) % 10'd1023;
     assign has_avilable_bd = used_cidx[h2c_byp_in_st_0_qid] != cidx[h2c_byp_in_st_0_qid];
-    assign h2c_byp_in_st_0_addr = s_axis_h2c_byp_in_tdata[63:0];
+    assign h2c_byp_in_st_0_addr = {16'b0, s_axis_h2c_byp_in_tdata[47:0]};
     assign h2c_byp_in_st_0_qid = s_axis_h2c_byp_in_tdata[74:64];
     assign h2c_byp_in_st_0_port_id = s_axis_h2c_byp_in_tdata[77:75];
     assign h2c_byp_in_st_0_len = s_axis_h2c_byp_in_tdata[93:78];

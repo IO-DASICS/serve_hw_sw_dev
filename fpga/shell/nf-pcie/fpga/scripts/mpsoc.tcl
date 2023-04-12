@@ -1430,6 +1430,8 @@ proc create_root_design { parentCell } {
   create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_0
   create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] HP0_DDR_HIGH_0
 
+  create_bd_addr_seg -range 0x8000000000000000 -offset 0x8000000000000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs u_xdma_rp_axi_bridge/s_axib/reg0] XDMA_RP_AXI_BRIDGE_0
+
   # AXI PCIe RP #1 M_AXI (DMA)
   create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_1
   create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] HP0_DDR_HIGH_1
