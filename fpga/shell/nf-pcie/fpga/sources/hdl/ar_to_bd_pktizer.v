@@ -60,7 +60,7 @@ wire [ 10 : 0 ]     h2c_byp_in_st_qid;
 
 assign h2c_byp_in_st_addr    = {16'd0, ar_req_in[47:0]};
 assign h2c_byp_in_st_len     = {4'd0, burst_len, 4'd0}; /*FIXME: assume each data beat is 128-bit*/
-assign h2c_byp_in_st_qid     = {5'd0,  ar_req_in[63:58]};
+assign h2c_byp_in_st_qid     = {6'd0,  ar_req_in[62:58]};
 assign h2c_byp_in_st_port_id = ar_req_in[77:75];
 
 assign m_axis_h2c_byp_st_tdata  = {2'b0,
