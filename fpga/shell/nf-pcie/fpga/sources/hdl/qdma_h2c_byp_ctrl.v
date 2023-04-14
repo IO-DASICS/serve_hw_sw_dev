@@ -96,7 +96,7 @@ module qdma_h2c_byp_ctrl (
     assign h2c_byp_in_st_0_cidx = {6'b0, next_used_cidx};
     assign h2c_byp_in_st_0_func = 8'b0;
 
-    assign h2c_byp_in_st_0_valid = s_axis_h2c_byp_in_tvalid & has_avilable_bd;
+    assign h2c_byp_in_st_0_valid = s_axis_h2c_byp_in_tvalid;
     assign s_axis_h2c_byp_in_tready = h2c_byp_in_st_0_ready;
 
     assign h2c_byp_in_st_0_eop = 1'b1;
