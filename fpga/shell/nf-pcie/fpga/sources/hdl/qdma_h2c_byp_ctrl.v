@@ -45,8 +45,8 @@ module qdma_h2c_byp_ctrl (
 );
     wire has_avilable_bd;
     reg count;
-    reg [9:0] cidx[64:0];
-    reg [9:0] used_cidx[64:0];
+    reg [9:0] cidx[63:0];
+    reg [9:0] used_cidx[63:0];
     wire [9:0] next_used_cidx;
 
     always @ (posedge axi_aclk)
@@ -78,6 +78,22 @@ module qdma_h2c_byp_ctrl (
             used_cidx[h2c_byp_in_st_0_qid] <= next_used_cidx;
         end
     end
+
+    genvar i;
+    generate  
+        for (i = 0; i < 64; i = i + 1) begin
+            always @ (posedge axi_aclk)
+            begin
+                if (axi_aresetn)
+                begin
+                    used_cidx[i] <= 10'b0;
+                    cidx[i] <= 10'b0;
+                end
+                count <= 1'b0;
+            end
+        end
+    endgenerate
+
 
     /* encapsulation of AR signals to QDMA bypass BD format 
      * 96-bit length single-beat packet
