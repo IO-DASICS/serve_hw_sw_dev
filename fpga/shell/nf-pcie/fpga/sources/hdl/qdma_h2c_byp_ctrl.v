@@ -51,7 +51,12 @@ module qdma_h2c_byp_ctrl (
 
     always @ (posedge axi_aclk)
     begin
-        if (h2c_byp_out_0_dsc_sz == 2'd3 && count == 2'd0) 
+        if (axi_aresetn) 
+        begin
+            m_axis_h2c_byp_out_tlast <= 1'b0;
+            count <= 1'b0;
+        end
+        else if (h2c_byp_out_0_dsc_sz == 2'd3 && count == 2'd0) 
         begin
             m_axis_h2c_byp_out_tlast <= 1'b0;
             count <= 1'b1;
@@ -89,7 +94,6 @@ module qdma_h2c_byp_ctrl (
                     used_cidx[i] <= 10'b0;
                     cidx[i] <= 10'b0;
                 end
-                count <= 1'b0;
             end
         end
     endgenerate
