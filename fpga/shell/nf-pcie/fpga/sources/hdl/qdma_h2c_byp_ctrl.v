@@ -51,7 +51,7 @@ module qdma_h2c_byp_ctrl (
 
     always @ (posedge axi_aclk)
     begin
-        if (axi_aresetn) 
+        if (~axi_aresetn) 
         begin
             m_axis_h2c_byp_out_tlast <= 1'b0;
             count <= 1'b0;
@@ -70,7 +70,7 @@ module qdma_h2c_byp_ctrl (
 
     always @ (posedge axi_aclk)
     begin
-        if (axi_aresetn)
+        if (~axi_aresetn)
         begin
             cidx[0] <= 10'b0; cidx[1] <= 10'b0; cidx[2] <= 10'b0; cidx[3] <= 10'b0; cidx[4] <= 10'b0;
             cidx[5] <= 10'b0; cidx[6] <= 10'b0; cidx[7] <= 10'b0; cidx[8] <= 10'b0; cidx[9] <= 10'b0;
@@ -94,7 +94,7 @@ module qdma_h2c_byp_ctrl (
 
     always @ (posedge axi_aclk)
     begin
-        if (axi_aresetn)
+        if (~axi_aresetn)
         begin
             used_cidx[0] <= 10'b0; used_cidx[1] <= 10'b0; used_cidx[2] <= 10'b0; used_cidx[3] <= 10'b0; used_cidx[4] <= 10'b0;
             used_cidx[5] <= 10'b0; used_cidx[6] <= 10'b0; used_cidx[7] <= 10'b0; used_cidx[8] <= 10'b0; used_cidx[9] <= 10'b0;
