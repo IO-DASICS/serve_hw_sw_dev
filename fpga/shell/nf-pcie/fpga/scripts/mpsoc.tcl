@@ -1214,10 +1214,12 @@ proc create_root_design { parentCell } {
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_port_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_valid] \
-        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid] \
+        [get_bd_pins util_vector_logic_0/Op1]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_ready] \
-        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready] \
+        [get_bd_pins util_vector_logic_0/Op2]
 
   #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
   #set_property -dict [ list CONFIG.DIN_WIDTH {11} \
@@ -1522,12 +1524,10 @@ connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
-               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tlast] \
-	       [get_bd_pins util_vector_logic_0/Op1]
+               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tlast]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tvalid] \
-               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tvalid] \
-	       [get_bd_pins util_vector_logic_0/Op2]
+               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tvalid]
 
 connect_bd_net [get_bd_pins util_vector_logic_0/Res] [get_bd_pins packet_counter_0/sig]
 
