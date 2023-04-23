@@ -350,7 +350,7 @@ proc create_root_design { parentCell } {
   # QID[7:4] is leveraged as the TDEST value of each transaction 
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
-  set_property -dict [ list CONFIG.NUM_SI {2} \
+  set_property -dict [ list CONFIG.NUM_SI {3} \
         CONFIG.NUM_MI {4} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
@@ -790,6 +790,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axis_dwidth_converter_0/aclk] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aclk] \
       [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
   # PCIe EP BAR to PCIe RP BARs interfaces
@@ -896,6 +897,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] \
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ARESETN]
 
   connect_bd_net [get_bd_pins pcie_rc_sync_reset/interconnect_aresetn] \
@@ -1485,8 +1487,8 @@ assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_g
 # Must be added after bd is validated: https://support.xilinx.com/s/article/72995?language=en_US
 validate_bd_design
 
-# connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
-#       [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
+connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
