@@ -1086,8 +1086,8 @@ proc create_root_design { parentCell } {
 #==============================================
 
   # H2C interface of QDMA
-#   connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS] \
-#         [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
+  connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS] \
+        [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
 
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
