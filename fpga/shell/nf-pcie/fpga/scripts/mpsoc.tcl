@@ -991,6 +991,14 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins axi_ic_pcie_rp_0_dma/M01_AXI] \
 	[get_bd_intf_pins u_xdma_rp_axi_bridge/S_AXIB]
 
+  connect_bd_net [get_bd_pins axi_ic_pcie_rp_0_dma/M01_AXI_arvalid] \
+        [get_bd_pins u_xdma_rp_axi_bridge/S_AXIB_arvalid] \
+        [get_bd_pins util_vector_logic_0/Op1]
+
+  connect_bd_net [get_bd_pins axi_ic_pcie_rp_0_dma/M01_AXI_arready] \
+        [get_bd_pins u_xdma_rp_axi_bridge/S_AXIB_arready] \
+        [get_bd_pins util_vector_logic_0/Op2]
+
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_1/M_AXI_B] \
         [get_bd_intf_pins axi_ic_pcie_rp_1_dma/S00_AXI]
 
@@ -1216,12 +1224,10 @@ proc create_root_design { parentCell } {
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_port_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_valid] \
-        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid] \
-        [get_bd_pins util_vector_logic_0/Op1]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_ready] \
-        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready] \
-        [get_bd_pins util_vector_logic_0/Op2]
+        [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready]
 
   #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
   #set_property -dict [ list CONFIG.DIN_WIDTH {11} \
