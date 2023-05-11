@@ -24,7 +24,7 @@ workflow:
 default:
   image: gitlab.agileserve.org.cn:15050/zelin/vivado-ci-tools/ucas-cod-2022:v0.6
   tags:
-    - ucas_cod
+    - docker_with_term
   retry:
     max: 2
     when:
