@@ -1489,23 +1489,20 @@ validate_bd_design
 
 connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
       [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest] \
+      [get_bd_pins tdest_cmp_0/tdest] \
       [get_bd_pins tdest_cmp_0/target]
 
-connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tvalid] \
-      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tvalid] \
+connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tvalid] \
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tvalid] \
       [get_bd_pins tdest_cmp_0/tvalid]
 
-connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tready] \
-      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tready] \
+connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tready] \
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tready] \
       [get_bd_pins tdest_cmp_0/tready]
 
-connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tlast] \
-      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tlast] \
+connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tlast] \
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tlast] \
       [get_bd_pins tdest_cmp_0/tlast]
-
-connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tdest] \
-      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tdest] \
-      [get_bd_pins tdest_cmp_0/tdest]
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
