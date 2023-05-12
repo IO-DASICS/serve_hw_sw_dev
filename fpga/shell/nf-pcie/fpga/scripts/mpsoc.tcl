@@ -351,7 +351,7 @@ proc create_root_design { parentCell } {
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
   set_property -dict [ list CONFIG.NUM_SI {3} \
-        CONFIG.NUM_MI {4} \
+        CONFIG.NUM_MI {2} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -362,11 +362,7 @@ proc create_root_design { parentCell } {
         CONFIG.M00_AXIS_BASETDEST {0} \
         CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
         CONFIG.M01_AXIS_BASETDEST {0x00000010} \
-        CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} \
-        CONFIG.M02_AXIS_BASETDEST {0x00000020} \
-        CONFIG.M02_AXIS_HIGHTDEST {0x0000002F} \
-        CONFIG.M03_AXIS_BASETDEST {0x00000030} \
-        CONFIG.M03_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
+        CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} ] $axis_ic_qdma_h2c 
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
@@ -714,8 +710,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/ACLK] \
       [get_bd_pins axi_ic_pcie_rp_0_dma/S*ACLK] \
       [get_bd_pins axi_ic_pcie_rc_bar/M00_ACLK] \
-      [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ACLK]
+      [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK]
       # [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ACLK] \
 
   # PCIe RP #1 AXI clock (250MHz)
@@ -724,8 +719,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rp_1_dma/S*ACLK] \
       [get_bd_pins axi_ic_pcie_rc_bar/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK] \
-      [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK] \
-      [get_bd_pins axis_ic_qdma_h2c/M03_AXIS_ACLK]
+      [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK]
       # [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
 
   # DDR4 controller ui clock (200MHz) for AXI IC and AXI interface
@@ -829,8 +823,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net pcie_rp_0_axi_aresetn [get_bd_pins xdma_rp_0/axi_aresetn] \
           [get_bd_pins axi_ic_pcie_rp_0_dma/ARESETN] \
           [get_bd_pins axi_ic_pcie_rp_0_dma/S*ARESETN] \
-          [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] \
-          [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ARESETN]
+          [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN]
 
   ## PHY ready signal
   connect_bd_net -net pcie_rp_0_axi_ctl_aresetn [get_bd_pins xdma_rp_0/axi_ctl_aresetn] \
@@ -842,8 +835,7 @@ proc create_root_design { parentCell } {
   connect_bd_net -net pcie_rp_1_axi_aresetn [get_bd_pins xdma_rp_1/axi_aresetn] \
           [get_bd_pins axi_ic_pcie_rp_1_dma/ARESETN] \
           [get_bd_pins axi_ic_pcie_rp_1_dma/S*ARESETN] \
-          [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN] \
-          [get_bd_pins axis_ic_qdma_h2c/M03_AXIS_ARESETN]
+          [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN]
 
   ## PHY ready signal
   connect_bd_net -net pcie_rp_1_axi_ctl_aresetn [get_bd_pins xdma_rp_1/axi_ctl_aresetn] \
