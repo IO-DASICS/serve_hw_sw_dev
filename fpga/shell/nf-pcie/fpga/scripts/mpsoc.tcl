@@ -525,6 +525,16 @@ proc create_root_design { parentCell } {
         return 1
   }
 
+  set block_name tdest_cmp 
+  set block_cell_name tdest_cmp_0
+  if { [catch {set u_tdest_cmp [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_tdest_cmp eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
   set block_name qdma_h2c_byp_ctrl 
   set block_cell_name u_qdma_h2c_byp_ctrl
   if { [catch {set u_qdma_h2c_byp_ctrl [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
@@ -1083,14 +1093,6 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
 
-  connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tvalid] \
-        [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tvalid] \
-        [get_bd_pins util_vector_logic_0/Op1]
-
-  connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tready] \
-        [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tready] \
-        [get_bd_pins util_vector_logic_0/Op2]
-
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
 
@@ -1486,7 +1488,24 @@ assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_g
 validate_bd_design
 
 connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
-      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest] \
+      [get_bd_pins tdest_cmp_0/target]
+
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tvalid] \
+      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tvalid] \
+      [get_bd_pins tdest_cmp_0/tvalid]
+
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tready] \
+      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tready] \
+      [get_bd_pins tdest_cmp_0/tready]
+
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tlast] \
+      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tlast] \
+      [get_bd_pins tdest_cmp_0/tlast]
+
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_1/s_axis_s2mm_tdest] \
+      [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_tdest] \
+      [get_bd_pins tdest_cmp_0/tdest]
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
@@ -1529,7 +1548,7 @@ connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tvalid] \
                [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tvalid]
 
-connect_bd_net [get_bd_pins util_vector_logic_0/Res] [get_bd_pins packet_counter_0/sig]
+connect_bd_net [get_bd_pins tdest_cmp_0/out] [get_bd_pins packet_counter_0/sig]
 
 #=============================================
 # Finish BD creation 
