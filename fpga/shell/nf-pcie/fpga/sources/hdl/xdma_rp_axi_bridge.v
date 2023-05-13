@@ -108,7 +108,7 @@ output                              s_axis_h2c_tready;
 //AXI-Stream master I/F for AR-to-AXIS request output
 output  [ 95 : 0]                   m_axis_ar_req_tdata;
 output                              m_axis_ar_req_tlast;
-output  [  2 : 0]                   m_axis_ar_req_tdest;
+output  [  7 : 0]                   m_axis_ar_req_tdest;
 output  [ 11 : 0]                   m_axis_ar_req_tkeep;
 output                              m_axis_ar_req_tvalid;
 input                               m_axis_ar_req_tready;
@@ -158,7 +158,7 @@ assign m_axis_ar_req_tdata[66:64]  = s_axib_arsize;
 assign m_axis_ar_req_tdata[74:67]  = s_axib_arlen;
 assign m_axis_ar_req_tdata[77:75]  = s_axib_arid;
 assign m_axis_ar_req_tlast  = s_axib_arvalid;
-assign m_axis_ar_req_tdest  = s_axib_arid[2:0];
+assign m_axis_ar_req_tdest  = {5'b0, s_axib_arid[2:0]};
 assign m_axis_ar_req_tkeep  = 12'hFFF;
 assign m_axis_ar_req_tvalid = s_axib_arvalid;
 assign s_axib_arready       = m_axis_ar_req_tready;
