@@ -1093,6 +1093,11 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
 
+  connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
+        [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest] \
+        [get_bd_pins tdest_cmp_0/tdest] \
+        [get_bd_pins tdest_cmp_0/target]
+
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
 
@@ -1486,11 +1491,6 @@ assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_g
 
 # Must be added after bd is validated: https://support.xilinx.com/s/article/72995?language=en_US
 validate_bd_design
-
-connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
-      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest] \
-      [get_bd_pins tdest_cmp_0/tdest] \
-      [get_bd_pins tdest_cmp_0/target]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tvalid] \
       [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tvalid] \
