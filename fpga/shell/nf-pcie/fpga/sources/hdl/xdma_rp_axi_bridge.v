@@ -146,7 +146,7 @@ assign s_axib_rid        = {1'b0, s_axis_h2c_tuser};
  * 95:78 Reserved
  * 77:75 3-bit ARID
  * 74:67 8-bit AR burst length
- * 66:64 3-bit AR burst size (7, indicating 128-bit)
+ * 66:64 3-bit AR burst size (4, indicating 128-bit)
  * 63: 0 64-bit AR address
  * 63:63 Always 1 for AXI routing
  * 62:58 5-bit QID (32 queues)
@@ -156,10 +156,10 @@ assign s_axib_rid        = {1'b0, s_axis_h2c_tuser};
 assign m_axis_ar_req_tdata[63:0]  = s_axib_araddr;
 assign m_axis_ar_req_tdata[66:64]  = s_axib_arsize;
 assign m_axis_ar_req_tdata[74:67]  = s_axib_arlen;
-assign m_axis_ar_req_tdata[77:75]  = s_axib_arid;
+assign m_axis_ar_req_tdata[78:75]  = s_axib_arid;
 assign m_axis_ar_req_tlast  = s_axib_arvalid;
 assign m_axis_ar_req_tdest  = {5'b0, s_axib_arid[2:0]};
-assign m_axis_ar_req_tkeep  = 12'hFFF;
+assign m_axis_ar_req_tkeep  = 16'hFFFF;
 assign m_axis_ar_req_tvalid = s_axib_arvalid;
 assign s_axib_arready       = m_axis_ar_req_tready;
 

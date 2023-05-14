@@ -33,7 +33,7 @@ input                              m_axis_h2c_byp_st_tready;
  * 95:78 Reserved
  * 77:75 3-bit ARID
  * 74:67 8-bit AR burst length
- * 66:64 3-bit AR burst size (7, indicating 128-bit)
+ * 66:64 3-bit AR burst size (4, indicating 128-bit)
  * 63: 0 64-bit AR address
  * 63:58 8-bit QID
  * 57:48 8-bit CID
