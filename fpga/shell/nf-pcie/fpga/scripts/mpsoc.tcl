@@ -1493,16 +1493,13 @@ assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_g
 validate_bd_design
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tvalid] \
-      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tvalid] \
-      [get_bd_pins tdest_cmp_0/tvalid]
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tvalid]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tready] \
-      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tready] \
-      [get_bd_pins tdest_cmp_0/tready]
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tready]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tlast] \
-      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tlast] \
-      [get_bd_pins tdest_cmp_0/tlast]
+      [get_bd_pins u_xdma_rp_axi_bridge/m_axis_ar_req_tlast]
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
@@ -1529,15 +1526,18 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
   
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tready] \
       [get_bd_pins axis_dwidth_converter_0/M_AXIS_tready] \
-      [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
+      [get_bd_pins tdest_cmp_0/tready]
+      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tvalid] \
       [get_bd_pins axis_dwidth_converter_0/M_AXIS_tvalid] \
-      [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
+      [get_bd_pins tdest_cmp_0/tvalid]
+      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
 
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tlast] \
       [get_bd_pins axis_dwidth_converter_0/M_AXIS_tlast] \
-      [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
+      [get_bd_pins tdest_cmp_0/tlast]
+      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
                [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tlast]
