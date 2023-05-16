@@ -351,7 +351,7 @@ proc create_root_design { parentCell } {
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
   set_property -dict [ list CONFIG.NUM_SI {2} \
-        CONFIG.NUM_MI {2} \
+        CONFIG.NUM_MI {3} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -362,7 +362,9 @@ proc create_root_design { parentCell } {
         CONFIG.M00_AXIS_BASETDEST {0} \
         CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
         CONFIG.M01_AXIS_BASETDEST {0x00000010} \
-        CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} ] $axis_ic_qdma_h2c 
+        CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} \
+        CONFIG.M02_AXIS_BASETDEST {0x00000020} \
+        CONFIG.M02_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
@@ -777,6 +779,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axis_ic_qdma_h2c/ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/S*_ACLK] \
       [get_bd_pins axis_ic_h2c_req_in/ACLK] \
@@ -882,6 +885,7 @@ proc create_root_design { parentCell } {
         [get_bd_pins axi_mcdma_intr/s_axi_aresetn] \
         [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ARESETN] \
         [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_ARESETN] \
+        [get_bd_pins axis_ic_qdma_h2c/M02_AXIS_ARESETN] \
         [get_bd_pins axis_ic_qdma_c2h/S*_ARESETN] \
       [get_bd_pins axis_ic_h2c_req_in/S*_ARESETN] \
       [get_bd_pins axis_ic_h2c_req_in/M*_ARESETN] \
@@ -1167,6 +1171,9 @@ proc create_root_design { parentCell } {
 #         [get_bd_intf_pins axis_ic_h2c_req_in/S00_AXIS]
   
   # H2C Data to XDMA
+  connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M02_AXIS] \
+        [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
+
   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/s_axis_h2c] \
         [get_bd_intf_pins axis_dwidth_converter_0/M_AXIS]
 
@@ -1232,9 +1239,6 @@ proc create_root_design { parentCell } {
   #      [get_bd_pins qid_slice_to_tdest/Dout]
   
   # C2H interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS] \
-        [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
-
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_qid]
 
