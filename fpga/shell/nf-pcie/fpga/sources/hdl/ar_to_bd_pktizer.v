@@ -40,10 +40,10 @@ input                              m_axis_h2c_byp_st_tready;
  * 47:0 48-bit physical addr
  */
 wire  [ 95 : 0 ]   ar_req_in;
-wire  [  7 : 0 ]   burst_len;
+wire  [  8 : 0 ]   burst_len;
 
 assign ar_req_in = {96{s_axis_ar_req_tvalid}} & s_axis_ar_req_tdata;
-assign burst_len = ar_req_in[74:67];
+assign burst_len = {1'b0, ar_req_in[74:67]} + 9'd1;
 
 /* encapsulation of AR signals to QDMA bypass BD format 
  * 96-bit length single-beat packet
@@ -59,7 +59,7 @@ wire [  2 : 0 ]     h2c_byp_in_st_port_id;
 wire [ 10 : 0 ]     h2c_byp_in_st_qid;
 
 assign h2c_byp_in_st_addr    = {16'd0, ar_req_in[47:0]};
-assign h2c_byp_in_st_len     = {4'd0, burst_len, 4'd0}; /*FIXME: assume each data beat is 128-bit*/
+assign h2c_byp_in_st_len     = {3'd0, burst_len, 4'd0}; /*FIXME: assume each data beat is 128-bit*/
 assign h2c_byp_in_st_qid     = {6'd0,  ar_req_in[62:58]};
 assign h2c_byp_in_st_port_id = ar_req_in[77:75];
 
