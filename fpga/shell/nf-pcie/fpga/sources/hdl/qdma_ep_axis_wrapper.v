@@ -148,13 +148,14 @@ module qdma_ep_axis_wrapper(
 
   assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
   assign is_admin_queue = (m_axis_c2h_0_ctrl_qid < 11'd16);
+  assign is_data_queue = (s_axis_h2c_0_qid >= 11'h16) && (s_axis_h2c_0_qid <= 11'h1D);
 
-  assign m_axis_h2c_tdest  = s_axis_h2c_0_qid[7:0]; 
+  assign m_axis_h2c_tdest  = is_data_queue ? 11'h16 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
   assign m_axis_h2c_tkeep  = (64'hFFFFFFFFFFFFFFFF >> s_axis_h2c_0_mty);
-  assign m_axis_h2c_tid    = s_axis_h2c_0_qid[7:0];
+  assign m_axis_h2c_tid    = m_axis_h2c_tdest;
   assign s_axis_h2c_0_tready = m_axis_h2c_tready;
   assign m_axis_h2c_tuser  = s_axis_h2c_0_port_id;
 
