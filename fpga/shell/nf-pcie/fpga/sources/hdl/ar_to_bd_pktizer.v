@@ -45,14 +45,19 @@ wire  [  8 : 0 ]   burst_len;
 assign ar_req_in = {96{s_axis_ar_req_tvalid}} & s_axis_ar_req_tdata;
 assign burst_len = {1'b0, ar_req_in[74:67]} + 9'd1;
 
-/* encapsulation of AR signals to QDMA bypass BD format 
+/* Encapsulation of an AR request as a AXI-Stream packet
  * 96-bit length single-beat packet
- * 95:32  64-bit bypass BD address
- * 31:30  2-bit reserved zero
- * 29:14  16-bit bypass BD length
- * 13:11  3-bit bypass port ID (i.e., ARID)
- * 10: 0  11-bit bypass BD qid 
+ * 95:78 Reserved
+ * 77:75 3-bit ARID
+ * 74:67 8-bit AR burst length
+ * 66:64 3-bit AR burst size (4, indicating 128-bit)
+ * 63: 0 64-bit AR address
+ * 63:63 Always 1 for AXI routing
+ * 62:58 5-bit QID (32 queues)
+ * 57:48 10-bit CID (1024 commands)
+ * 47:0 48-bit physical addr
  */
+
 wire [ 63 : 0 ]     h2c_byp_in_st_addr;
 wire [ 15 : 0 ]     h2c_byp_in_st_len;
 wire [  2 : 0 ]     h2c_byp_in_st_port_id;
@@ -68,7 +73,7 @@ assign m_axis_h2c_byp_st_tdata  = {2'b0,
                                    h2c_byp_in_st_port_id, 
                                    h2c_byp_in_st_qid,
 								   h2c_byp_in_st_addr};
-assign m_axis_h2c_byp_st_tkeep  = 12'hFFFFFF;
+assign m_axis_h2c_byp_st_tkeep  = 12'hFFF;
 assign m_axis_h2c_byp_st_tvalid = s_axis_ar_req_tvalid;
 assign m_axis_h2c_byp_st_tlast  = s_axis_ar_req_tlast;
 assign s_axis_ar_req_tready = m_axis_h2c_byp_st_tready;
