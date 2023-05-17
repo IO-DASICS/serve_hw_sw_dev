@@ -1167,8 +1167,8 @@ proc create_root_design { parentCell } {
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_ready]
 
   # H2C AR request to AXIS-IC
-#   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req] \
-#         [get_bd_intf_pins axis_ic_h2c_req_in/S00_AXIS]
+  connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req] \
+        [get_bd_intf_pins axis_ic_h2c_req_in/S00_AXIS]
   
   # H2C Data to XDMA
   connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M02_AXIS] \
@@ -1179,7 +1179,7 @@ proc create_root_design { parentCell } {
 
   # H2C bypass in interface of QDMA
   connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
-        [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req]
+        [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS]
 
   connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/s_axis_h2c_byp_in] \
         [get_bd_intf_pins u_ar_to_bd_pktizer/m_axis_h2c_byp_st]
