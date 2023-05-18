@@ -1487,10 +1487,10 @@ assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_g
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
     connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_in/M0${i}_AXIS] \
-            [get_bd_intf_pins axis_ic_h2c_req_out/S0${i}_AXIS]
+          [get_bd_intf_pins u_axis_ic_connector${i}/s_axis_ic]
       
-#     connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/S0${i}_AXIS] \
-#           [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
+    connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/S0${i}_AXIS] \
+          [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
       
 #     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_in] \
 #           [get_bd_pins axis_ic_h2c_req_tvalid_in_concat/In${i}]
