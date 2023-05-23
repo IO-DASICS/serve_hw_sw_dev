@@ -1492,17 +1492,17 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
     connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/S0${i}_AXIS] \
           [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
       
-#     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_in] \
-#           [get_bd_pins axis_ic_h2c_req_tvalid_in_concat/In${i}]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_in] \
+          [get_bd_pins axis_ic_h2c_req_tvalid_in_concat/In${i}]
       
-#     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_out] \
-#           [get_bd_pins u_axis_tvalid_gating/s_axis_ic_out_tvalid${i}]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_out] \
+          [get_bd_pins u_axis_tvalid_gating/s_axis_ic_out_tvalid${i}]
       
-#     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tready] \
-#           [get_bd_pins axis_ic_h2c_req_tready_concat/In${i}]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tready] \
+          [get_bd_pins axis_ic_h2c_req_tready_concat/In${i}]
       
-#     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tlast] \
-#           [get_bd_pins axis_ic_h2c_req_tlast_concat/In${i}]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tlast] \
+          [get_bd_pins axis_ic_h2c_req_tlast_concat/In${i}]
 
     incr i 1
 }

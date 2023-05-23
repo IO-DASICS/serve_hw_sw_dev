@@ -36,14 +36,14 @@ module axis_tvalid_gating (
         s_axis_ic_out_tvalid0
     };
     
-    assign s_axis_ic_out_tvalid0 = m_axis_ic_in_tvalid[0] & ~axib_ar_req_gating[0];
-    assign s_axis_ic_out_tvalid1 = m_axis_ic_in_tvalid[1] & ~axib_ar_req_gating[1];
-    assign s_axis_ic_out_tvalid2 = m_axis_ic_in_tvalid[2] & ~axib_ar_req_gating[2];
-    assign s_axis_ic_out_tvalid3 = m_axis_ic_in_tvalid[3] & ~axib_ar_req_gating[3];
-    assign s_axis_ic_out_tvalid4 = m_axis_ic_in_tvalid[4] & ~axib_ar_req_gating[4];
-    assign s_axis_ic_out_tvalid5 = m_axis_ic_in_tvalid[5] & ~axib_ar_req_gating[5];
-    assign s_axis_ic_out_tvalid6 = m_axis_ic_in_tvalid[6] & ~axib_ar_req_gating[6];
-    assign s_axis_ic_out_tvalid7 = m_axis_ic_in_tvalid[7] & ~axib_ar_req_gating[7];
+    assign s_axis_ic_out_tvalid0 = m_axis_ic_in_tvalid[0];
+    assign s_axis_ic_out_tvalid1 = m_axis_ic_in_tvalid[1];
+    assign s_axis_ic_out_tvalid2 = m_axis_ic_in_tvalid[2];
+    assign s_axis_ic_out_tvalid3 = m_axis_ic_in_tvalid[3];
+    assign s_axis_ic_out_tvalid4 = m_axis_ic_in_tvalid[4];
+    assign s_axis_ic_out_tvalid5 = m_axis_ic_in_tvalid[5];
+    assign s_axis_ic_out_tvalid6 = m_axis_ic_in_tvalid[6];
+    assign s_axis_ic_out_tvalid7 = m_axis_ic_in_tvalid[7];
 
     always @ (posedge s_axib_aclk)
     begin
