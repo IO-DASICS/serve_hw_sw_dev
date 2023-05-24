@@ -501,6 +501,7 @@ proc create_root_design { parentCell } {
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_0
   set_property -dict [list CONFIG.C_ALL_INPUTS {1}] [get_bd_cells axi_gpio_0]
+  set_property -dict [list CONFIG.C_IS_DUAL {1} CONFIG.C_ALL_INPUTS_2 {1}] [get_bd_cells axi_gpio_0]
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0
   set_property -dict [list CONFIG.C_SIZE {1}] [get_bd_cells util_vector_logic_0]
@@ -515,14 +516,28 @@ proc create_root_design { parentCell } {
         return 1
   }
 
-  set block_name tdest_cmp 
-  set block_cell_name tdest_cmp_0
-  if { [catch {set u_tdest_cmp [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_name counter 
+  set block_cell_name packet_counter_1
+  if { [catch {set u_packet_counter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
         catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
-  } elseif { $u_tdest_cmp eq "" } {
+  } elseif { $u_packet_counter eq "" } {
         catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
+  }
+
+  set i 0
+  while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+      set block_name tdest_cmp 
+      set block_cell_name tdest_cmp_$i
+      if { [catch {set u_tdest_cmp [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+            catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      } elseif { $u_tdest_cmp eq "" } {
+            catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      }
+      incr i 1
   }
 
   set block_name qdma_h2c_byp_ctrl 
@@ -752,7 +767,7 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_mm2s_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_s2mm_aclk] \
-      [get_bd_pins packet_counter_0/clk] \
+      [get_bd_pins packet_counter_*/clk] \
       [get_bd_pins axi_gpio_0/s_axi_aclk] \
       [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aclk] \
       [get_bd_pins axi_ic_mcdma/*ACLK] \
@@ -1078,10 +1093,14 @@ proc create_root_design { parentCell } {
 # AXI-STREAM connection
 #==============================================
 
-  # H2C interface of QDMA
-  connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
-        [get_bd_pins tdest_cmp_0/tdest] \
-        [get_bd_pins tdest_cmp_0/target]
+  set i 0
+  while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+    # H2C interface of QDMA
+    connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
+          [get_bd_pins tdest_cmp_$i/tdest] \
+          [get_bd_pins tdest_cmp_$i/target]
+    incr i 1
+  }
 
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
@@ -1313,6 +1332,7 @@ proc create_root_design { parentCell } {
   }
 
   connect_bd_net [get_bd_pins packet_counter_0/out] [get_bd_pins axi_gpio_0/gpio_io_i]
+  connect_bd_net [get_bd_pins packet_counter_1/out] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
 
@@ -1489,21 +1509,23 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
 
 # Must be added after bd is validated: https://support.xilinx.com/s/article/72995?language=en_US
 validate_bd_design
-  
-connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M00_AXIS_tready] \
-      [get_bd_pins axis_ic_h2c_req_out/S00_AXIS_tready] \
-      [get_bd_pins tdest_cmp_0/tready]
-      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
-connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M00_AXIS_tvalid] \
-      [get_bd_pins axis_ic_h2c_req_out/S00_AXIS_tvalid] \
-      [get_bd_pins tdest_cmp_0/tvalid]
-      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
+set i 0
+while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tready] \
+            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tready] \
+            [get_bd_pins tdest_cmp_$i/tready]
 
-connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M00_AXIS_tlast] \
-      [get_bd_pins axis_ic_h2c_req_out/S00_AXIS_tlast] \
-      [get_bd_pins tdest_cmp_0/tlast]
-      # [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tvalid] \
+            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tvalid] \
+            [get_bd_pins tdest_cmp_$i/tvalid]
+
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tlast] \
+            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tlast] \
+            [get_bd_pins tdest_cmp_$i/tlast]
+
+      incr i 1
+}
   
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/s_axis_h2c_tready] \
       [get_bd_pins axis_dwidth_converter_0/M_AXIS_tready]
@@ -1523,7 +1545,14 @@ connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tvalid] \
                [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tvalid]
 
-connect_bd_net [get_bd_pins tdest_cmp_0/out] [get_bd_pins packet_counter_0/sig]
+set i 0
+while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+      set idx [expr {$i / 4}]
+      set offset [expr {$i % 4}]
+      puts packet_counter_${idx}/sig${offset}
+      connect_bd_net [get_bd_pins tdest_cmp_$i/out] [get_bd_pins packet_counter_${idx}/sig${offset}]
+      incr i 1
+}
 
 #=============================================
 # Finish BD creation 
