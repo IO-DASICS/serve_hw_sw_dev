@@ -1512,16 +1512,16 @@ validate_bd_design
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
-      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tready] \
-            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tready] \
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tready] \
+            [get_bd_pins u_axis_ic_connector${i}/m_axis_ic_tready] \
             [get_bd_pins tdest_cmp_$i/tready]
 
-      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tvalid] \
-            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tvalid] \
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tvalid] \
+            [get_bd_pins u_axis_ic_connector${i}/m_axis_ic_tvalid] \
             [get_bd_pins tdest_cmp_$i/tvalid]
 
-      connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tlast] \
-            [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tlast] \
+      connect_bd_net [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tlast] \
+            [get_bd_pins u_axis_ic_connector${i}/m_axis_ic_tlast] \
             [get_bd_pins tdest_cmp_$i/tlast]
 
       incr i 1
