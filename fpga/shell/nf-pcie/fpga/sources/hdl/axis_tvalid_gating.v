@@ -48,7 +48,7 @@ module axis_tvalid_gating (
     wire    [7:0]                       s_axis_ic_out_tvalid;
 
     assign m_axis_ic_in_req_submitted = m_axis_ic_in_tready & m_axis_ic_in_tvalid & m_axis_ic_in_tlast;
-    assign s_axis_ic_req_cmpled = s_axis_ic_tready & s_axis_ic_tvalid & s_axis_ic_tlast;
+    assign s_axis_ic_req_cmpled = s_axis_h2c_tready & s_axis_h2c_tvalid & s_axis_h2c_tlast;
     
     assign m_axis_ic_in_tready = {
         m_axis_ic_in_tready7,
