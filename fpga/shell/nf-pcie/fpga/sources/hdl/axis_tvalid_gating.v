@@ -1,6 +1,8 @@
 module axis_tvalid_gating (
     input                               s_axib_aclk,
     input                               s_axib_aresetn,
+
+    input                               h2c_is_data_queue,
         
     input 						        m_axis_ic_in_tvalid0,
     input 						        m_axis_ic_in_tvalid1,
@@ -113,7 +115,7 @@ module axis_tvalid_gating (
             axib_ar_req_gating <= axib_ar_req_gating | m_axis_ic_in_req_submitted;
 
         // Gating off when the entire R packets are received
-        else if (s_axis_ic_req_cmpled)
+        else if (h2c_is_data_queue & s_axis_ic_req_cmpled)
             axib_ar_req_gating[s_axis_h2c_tuser] <= 1'b0;
     end
 
