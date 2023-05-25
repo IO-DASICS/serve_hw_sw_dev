@@ -10,8 +10,9 @@ namespace eval mpsoc_bd_val {
 	set bd_prefix ${mpsoc_bd_val::design_name}_
 	set nvme_qe_dma_num 2
 	set axis_ic_channels 8
+      set ar_bridge_en 1
+      set r_bridge_en 0
 }
-
 
 # If you do not already have an existing IP Integrator design open,
 # you can create a design using the following command:
@@ -339,6 +340,16 @@ proc create_root_design { parentCell } {
   #     * NVMe I/O   Completion Queues (QE):   C2H queue  16  - 63 (From QE MCDMA)
   #==================================================
 
+  set axis_ic_qdma_h2c_num_out 3
+  set axis_ic_qdma_h2c_num_in 2
+  set axis_ic_qdma_c2h_num_out 2
+  set axis_ic_qdma_c2h_num_in 2
+
+  if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+        incr axis_ic_qdma_c2h_num_out 1
+        incr axis_ic_qdma_h2c_num_in 1
+  }
+
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the H2C port of QDMA
   # M00 port: to QE MCDMAs (H2C QID: 0 - 15)
@@ -350,8 +361,8 @@ proc create_root_design { parentCell } {
   # QID[7:4] is leveraged as the TDEST value of each transaction 
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
-  set_property -dict [ list CONFIG.NUM_SI {2} \
-        CONFIG.NUM_MI {3} \
+  set_property -dict [ list CONFIG.NUM_SI ${axis_ic_qdma_h2c_num_in} \
+        CONFIG.NUM_MI ${axis_ic_qdma_h2c_num_out} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -364,7 +375,7 @@ proc create_root_design { parentCell } {
         CONFIG.M01_AXIS_BASETDEST {0x00000010} \
         CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} \
         CONFIG.M02_AXIS_BASETDEST {0x00000020} \
-        CONFIG.M02_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
+        CONFIG.M02_AXIS_HIGHTDEST {0x0000002F} ] $axis_ic_qdma_h2c 
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
@@ -377,8 +388,8 @@ proc create_root_design { parentCell } {
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
-  set_property -dict [ list CONFIG.NUM_SI {2} \
-        CONFIG.NUM_MI {2} \
+  set_property -dict [ list CONFIG.NUM_SI ${axis_ic_qdma_c2h_num_in} \
+        CONFIG.NUM_MI ${axis_ic_qdma_c2h_num_out} \
         CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
@@ -386,14 +397,28 @@ proc create_root_design { parentCell } {
         CONFIG.ARB_ON_MAX_XFERS {0} \
         CONFIG.M00_FIFO_MODE {1} \
         CONFIG.M00_FIFO_DEPTH {4096} \
+        CONFIG.M01_FIFO_MODE {1} \
+        CONFIG.M01_FIFO_DEPTH {4096} \
         CONFIG.S00_FIFO_MODE {1} \
         CONFIG.S00_FIFO_DEPTH {4096} \
         CONFIG.S01_FIFO_MODE {1} \
-        CONFIG.S01_FIFO_DEPTH {4096} \
-        CONFIG.M00_AXIS_BASETDEST {0} \
-        CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
-        CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
-        CONFIG.M01_AXIS_HIGHTDEST {0x0000000F} ] $axis_ic_qdma_c2h 
+        CONFIG.S01_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
+
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
+            CONFIG.M02_FIFO_MODE {1} \
+            CONFIG.M02_FIFO_DEPTH {4096} \
+            CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
+            CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000000E} \
+            CONFIG.M02_AXIS_BASETDEST {0x0000000F} \
+            CONFIG.M02_AXIS_HIGHTDEST {0x0000000F} ] $axis_ic_qdma_c2h 
+} else {
+      set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
+            CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
+            CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000000E} ] $axis_ic_qdma_c2h 
+}
 
   set axis_ic_h2c_req_in [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_in ]
   set_property -dict [ list CONFIG.NUM_SI {1} \
@@ -582,7 +607,6 @@ proc create_root_design { parentCell } {
 
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/s_axis_h2c]
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req]
-  set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req]
 
 #=============================================
 # Clock ports
@@ -803,6 +827,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      connect_bd_net -net pl_clk1_out [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK]
+}
+
   # PCIe EP BAR to PCIe RP BARs interfaces
   connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] \
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aclk] \
@@ -811,6 +839,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ACLK]
+
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ACLK]
+}
 
 #=============================================
 # System reset connection
@@ -907,6 +939,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ARESETN]
 
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN]
+}
+
   connect_bd_net [get_bd_pins pcie_rc_sync_reset/interconnect_aresetn] \
         [get_bd_pins axi_ic_pcie_rc_dma/ARESETN] \
         [get_bd_pins axi_ic_pcie_rc_bar/ARESETN] \
@@ -939,6 +975,10 @@ proc create_root_design { parentCell } {
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ARESETN]
+
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ARESETN]
+}
 
 #=============================================
 # AXI interface connection
@@ -1190,8 +1230,18 @@ proc create_root_design { parentCell } {
         [get_bd_intf_pins axis_dwidth_converter_0/M_AXIS]
 
   # H2C bypass in interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
-        [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS]
+if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS] \
+            [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
+
+      connect_bd_net [get_bd_pins const_ar_req_tdest/dout] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
+
+      connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
+            [get_bd_intf_pins axis_ic_qdma_c2h/M02_AXIS]
+} else {
+      connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
+            [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS]
+}
 
   connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/s_axis_h2c_byp_in] \
         [get_bd_intf_pins u_ar_to_bd_pktizer/m_axis_h2c_byp_st]
