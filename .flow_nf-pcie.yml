@@ -10,7 +10,7 @@ variables:
     GIT_SUBMODULE_STRATEGY: normal
 
     # Board name of target SHELL design
-    TARGET_BOARD: "$CI_COMMIT_REF_NAME"
+    TARGET_BOARD: "nf-pcie"
             
     # SHELL type
     SHELL_TYPE: "nvme"
@@ -42,7 +42,7 @@ pcie_ep_gen:
       - $CI_COMMIT_BRANCH == "nf-pcie"
   timeout: 1 hours
   artifacts:
-    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$CI_COMMIT_SHORT_SHA"
     paths:
       - fpga/vivado_out/**/*.rpt
       - fpga/vivado_out/**/pcie_ep.dcp
@@ -60,7 +60,7 @@ fpga_shell_syn:
       - $CI_COMMIT_BRANCH == "nf-pcie"
   timeout: 3 hours
   artifacts:
-    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$CI_COMMIT_SHORT_SHA"
     paths:
       - fpga/vivado_prj/*
       - fpga/vivado_out/**/synth.dcp
@@ -79,7 +79,7 @@ fpga_shell_gen:
       - $CI_COMMIT_BRANCH == "nf-pcie"
   timeout: 10 hours
   artifacts:
-    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$CI_COMMIT_SHORT_SHA"
     paths:
       - fpga/vivado_out/**/*.dcp
       - fpga/vivado_out/**/post_route*.rpt
@@ -100,7 +100,7 @@ boot_bin_gen:
       - $CI_COMMIT_BRANCH == "nf-pcie"
   timeout: 2 hours
   artifacts:
-    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$CI_COMMIT_SHORT_SHA"
     paths:
       - ready_for_download/*
 
@@ -116,6 +116,6 @@ linux_compile:
       - $CI_COMMIT_BRANCH == "nf-pcie"
   timeout: 2 hours
   artifacts:
-    name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$CI_COMMIT_SHORT_SHA"
     paths:
       - ready_for_download/*
