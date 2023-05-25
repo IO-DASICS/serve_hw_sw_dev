@@ -603,13 +603,25 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set block_cell_name u_axis_tvalid_gating
   if { [catch {set u_axis_tvalid_gating [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
         catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
+        return  1
   } elseif { $u_axis_tvalid_gating eq "" } {
         catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
   }
 
-  set block_name xdma_rp_axi_bridge 
+  if { $mpsoc_bd_val::r_bridge_en eq "1" } {
+      set block_name axis_tdest_width_converter 
+      set block_cell_name u_axis_tdest_width_converter
+      if { [catch {set u_axis_tdest_width_converter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+            catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      } elseif { $u_axis_tdest_width_converter eq "" } {
+            catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      }
+  }
+
+  set block_name xdma_rp_axi_bridge
   set block_cell_name u_xdma_rp_axi_bridge
   if { [catch {set u_xdma_rp_axi_bridge [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
         catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
@@ -836,14 +848,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins u_axis_tvalid_gating/s_axib_aclk] \
       [get_bd_pins axis_dwidth_converter_0/aclk] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aclk] \
-      [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK]
+      [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net -net pl_clk1_out [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK]
-}
-
-if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
-      connect_bd_net -net pl_clk1_out [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 }
 
   # PCIe EP BAR to PCIe RP BARs interfaces
@@ -1252,7 +1261,12 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
 
   # H2C bypass in interface of QDMA
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
       connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS] \
+            [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
+
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/M_AXIS]
+      connect_bd_intf_net [get_bd_intf_pins u_axis_tdest_width_converter/M_AXIS] \
             [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
 
       connect_bd_net [get_bd_pins const_ar_req_tdest/dout] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
