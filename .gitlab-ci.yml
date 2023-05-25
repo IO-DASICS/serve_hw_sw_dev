@@ -1,3 +1,23 @@
-include:
-  - local: '.flow_$CI_COMMIT_REF_NAME.yml'
+stages:
+  - build_pipelines
+
+# Idea from https://dnsmichi.at/2021/09/23/efficient-pipelines-gitlab-ci-cd-parallel-matrix-builds-reference/
+
+.parallel:
+  parallel:
+    matrix:
+      - BUILD_NAME: with-h2c-bridge
+        AR_BRIDGE_EN: 1
+        R_BRIDGE_EN: 1
+      - BUILD_NAME: no-h2c-bridge
+        AR_BRIDGE_EN: 0
+        R_BRIDGE_EN: 0
+
+build_pipelines:
+  stage: build_pipelines
+  trigger:
+    include:
+      - local: '.flow_nf-pcie.yml'
+  parallel: !reference [.parallel,parallel]
+
 

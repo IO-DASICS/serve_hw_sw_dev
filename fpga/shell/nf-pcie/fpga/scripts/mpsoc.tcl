@@ -10,9 +10,11 @@ namespace eval mpsoc_bd_val {
 	set bd_prefix ${mpsoc_bd_val::design_name}_
 	set nvme_qe_dma_num 2
 	set axis_ic_channels 8
-      set ar_bridge_en 1
-      set r_bridge_en 1
+      set ar_bridge_en ${::env(AR_BRIDGE_EN)}
+      set r_bridge_en ${::env(R_BRIDGE_EN)}
 }
+
+puts "ar_bridge_en ${mpsoc_bd_val::ar_bridge_en} r_bridge_en ${mpsoc_bd_val::r_bridge_en}"
 
 # If you do not already have an existing IP Integrator design open,
 # you can create a design using the following command:
@@ -1258,6 +1260,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
             [get_bd_intf_pins axis_ic_qdma_c2h/M02_AXIS]
 } else {
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req]
       connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
             [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS]
 }
