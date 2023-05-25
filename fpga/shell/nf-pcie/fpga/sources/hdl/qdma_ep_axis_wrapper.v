@@ -154,7 +154,7 @@ module qdma_ep_axis_wrapper(
   assign is_admin_queue = (m_axis_c2h_0_ctrl_qid < 11'd16);
   assign h2c_is_data_queue = (s_axis_h2c_0_qid >= 11'h16) && (s_axis_h2c_0_qid <= 11'h1D);
 
-  assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'hFF : s_axis_h2c_0_qid[7:0]; 
+  assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'h26 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
   assign m_axis_h2c_tlast  = s_axis_h2c_0_tlast;
   assign m_axis_h2c_tvalid = s_axis_h2c_0_tvalid;
