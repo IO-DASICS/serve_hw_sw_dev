@@ -1237,7 +1237,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_intf_pins axis_ic_h2c_req_in/S00_AXIS]
   
   # H2C Data to XDMA
-if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
+if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS] \
             [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
 } else {
