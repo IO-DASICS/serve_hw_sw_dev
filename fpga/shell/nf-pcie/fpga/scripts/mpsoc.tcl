@@ -1159,7 +1159,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 #==============================================
 
   set i 0
-  while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
     # H2C interface of QDMA
     connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
           [get_bd_pins tdest_cmp_$i/tdest] \
@@ -1201,7 +1201,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tcrc]
 
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/h2c_is_data_queue] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/h2c_is_data_queue]
+        [get_bd_pins u_qdma_ep_axis_wrapper/h2c_is_data_queue] \
+        [get_bd_pins tdest_cmp_7/tdest]
 
   connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/m_axis_h2c] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S00_AXIS]
@@ -1600,7 +1601,7 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
 validate_bd_design
 
 set i 0
-while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
       connect_bd_net [get_bd_pins axis_ic_h2c_req_out/S0${i}_AXIS_tready] \
             [get_bd_pins u_axis_ic_connector${i}/m_axis_ic_tready] \
             [get_bd_pins tdest_cmp_$i/tready]
@@ -1618,15 +1619,21 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
   
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tready] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tready] \
+      [get_bd_pins tdest_cmp_7/tready] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tvalid] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tvalid] \
+      [get_bd_pins tdest_cmp_7/tvalid] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
+      [get_bd_pins tdest_cmp_7/tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
+
+connect_bd_net [get_bd_pins const_vcc/dout] \
+      [get_bd_pins tdest_cmp_7/target]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tuser] \
