@@ -1628,6 +1628,10 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
+connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \
+      [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tuser] \
+      [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tuser]
+
 connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
                [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tlast]
 
