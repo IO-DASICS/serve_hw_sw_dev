@@ -96,7 +96,7 @@ module axis_tvalid_gating (
     always @ (posedge s_axib_aclk)
     begin
         if (s_axib_aresetn == 1'b0)
-            axib_ar_req_gating <= 8'd0;
+            axib_ar_req_gating <= 8'b10000000;
 
         // Gating on when one AR transaction is drained from the request FIFO
         else if(m_axis_ic_in_req_submitted)
