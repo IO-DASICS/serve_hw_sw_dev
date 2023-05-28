@@ -1433,7 +1433,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins packet_counter_0/out] [get_bd_pins axi_gpio_0/gpio_io_i]
   connect_bd_net [get_bd_pins packet_counter_1/out] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
-  connect_bd_net [get_bd_pins u_axis_tvalid_gating/axib_ar_req_gating] [get_bd_pins axi_gpio_1/gpio_io_i]
+  connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
 
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M04_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]

@@ -40,9 +40,10 @@ module axis_tvalid_gating (
     output 					            s_axis_ic_out_tvalid5,
     output 					            s_axis_ic_out_tvalid6,
     output 					            s_axis_ic_out_tvalid7,
-    output reg [7:0]                    axib_ar_req_gating
+    output [23:0]                       ar_req_gating_regs
 );
 
+    reg     [7:0]                       axib_ar_req_gating;
     wire 	[7:0]						m_axis_ic_in_tvalid;
     wire 	[7:0]						m_axis_ic_in_tready;
     wire 	[7:0]						m_axis_ic_in_tlast;
@@ -82,6 +83,23 @@ module axis_tvalid_gating (
         m_axis_ic_in_tlast2,
         m_axis_ic_in_tlast1,
         m_axis_ic_in_tlast0
+    };
+    
+    assign s_axis_ic_out_tvalid = {
+        s_axis_ic_out_tvalid7,
+        s_axis_ic_out_tvalid6,
+        s_axis_ic_out_tvalid5,
+        s_axis_ic_out_tvalid4,
+        s_axis_ic_out_tvalid3,
+        s_axis_ic_out_tvalid2,
+        s_axis_ic_out_tvalid1,
+        s_axis_ic_out_tvalid0
+    };
+
+    assign ar_req_gating_regs = {
+        m_axis_ic_in_tvalid,
+        s_axis_ic_out_tvalid,
+        axib_ar_req_gating
     };
     
     assign s_axis_ic_out_tvalid0 = m_axis_ic_in_tvalid[0] & ~axib_ar_req_gating[0];
