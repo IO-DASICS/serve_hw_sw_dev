@@ -16,7 +16,7 @@ module axis_ic_connector (
 	input           m_axis_ic_tready,
 
     output          tvalid_in,
-    input           tvalid_out,
+    input           ar_req_gating,
     output          tready,
     output          tlast
 );
@@ -25,8 +25,8 @@ module axis_ic_connector (
     assign m_axis_ic_tlast = s_axis_ic_tlast;
     assign m_axis_ic_tdest = m_axis_ic_tdest;
     assign m_axis_ic_tkeep = s_axis_ic_tkeep;
-    assign m_axis_ic_tvalid = tvalid_out;
-    assign s_axis_ic_tready = m_axis_ic_tready;
+    assign m_axis_ic_tvalid = s_axis_ic_tvalid & ~ar_req_gating;
+    assign s_axis_ic_tready = m_axis_ic_tready & ~ar_req_gating;
 
     assign tvalid_in = s_axis_ic_tvalid;
     assign tready = s_axis_ic_tready;

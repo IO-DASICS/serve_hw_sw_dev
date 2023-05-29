@@ -1598,8 +1598,8 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_in] \
           [get_bd_pins u_axis_tvalid_gating/m_axis_ic_in_tvalid${i}]
       
-    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tvalid_out] \
-          [get_bd_pins u_axis_tvalid_gating/s_axis_ic_out_tvalid${i}]
+    connect_bd_net [get_bd_pins u_axis_ic_connector${i}/ar_req_gating] \
+          [get_bd_pins u_axis_tvalid_gating/ar_req_gating${i}]
       
     connect_bd_net [get_bd_pins u_axis_ic_connector${i}/tready] \
           [get_bd_pins u_axis_tvalid_gating/m_axis_ic_in_tready${i}]

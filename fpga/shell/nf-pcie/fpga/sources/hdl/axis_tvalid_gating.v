@@ -32,15 +32,15 @@ module axis_tvalid_gating (
     input                               s_axis_h2c_tvalid,
     input                               s_axis_h2c_tready,
     input                               s_axis_h2c_tlast,
-    output 					            s_axis_ic_out_tvalid0,
-    output 					            s_axis_ic_out_tvalid1,
-    output 					            s_axis_ic_out_tvalid2,
-    output 					            s_axis_ic_out_tvalid3,
-    output 					            s_axis_ic_out_tvalid4,
-    output 					            s_axis_ic_out_tvalid5,
-    output 					            s_axis_ic_out_tvalid6,
-    output 					            s_axis_ic_out_tvalid7,
-    output [23:0]                       ar_req_gating_regs
+    output 					            ar_req_gating0,
+    output 					            ar_req_gating1,
+    output 					            ar_req_gating2,
+    output 					            ar_req_gating3,
+    output 					            ar_req_gating4,
+    output 					            ar_req_gating5,
+    output 					            ar_req_gating6,
+    output 					            ar_req_gating7,
+    output [7:0]                        ar_req_gating_regs
 );
 
     reg     [7:0]                       axib_ar_req_gating;
@@ -84,32 +84,19 @@ module axis_tvalid_gating (
         m_axis_ic_in_tlast1,
         m_axis_ic_in_tlast0
     };
-    
-    assign s_axis_ic_out_tvalid = {
-        s_axis_ic_out_tvalid7,
-        s_axis_ic_out_tvalid6,
-        s_axis_ic_out_tvalid5,
-        s_axis_ic_out_tvalid4,
-        s_axis_ic_out_tvalid3,
-        s_axis_ic_out_tvalid2,
-        s_axis_ic_out_tvalid1,
-        s_axis_ic_out_tvalid0
-    };
 
     assign ar_req_gating_regs = {
-        m_axis_ic_in_tvalid,
-        s_axis_ic_out_tvalid,
         axib_ar_req_gating
     };
     
-    assign s_axis_ic_out_tvalid0 = m_axis_ic_in_tvalid[0] & ~axib_ar_req_gating[0];
-    assign s_axis_ic_out_tvalid1 = m_axis_ic_in_tvalid[1] & ~axib_ar_req_gating[1];
-    assign s_axis_ic_out_tvalid2 = m_axis_ic_in_tvalid[2] & ~axib_ar_req_gating[2];
-    assign s_axis_ic_out_tvalid3 = m_axis_ic_in_tvalid[3] & ~axib_ar_req_gating[3];
-    assign s_axis_ic_out_tvalid4 = m_axis_ic_in_tvalid[4] & ~axib_ar_req_gating[4];
-    assign s_axis_ic_out_tvalid5 = m_axis_ic_in_tvalid[5] & ~axib_ar_req_gating[5];
-    assign s_axis_ic_out_tvalid6 = m_axis_ic_in_tvalid[6] & ~axib_ar_req_gating[6];
-    assign s_axis_ic_out_tvalid7 = m_axis_ic_in_tvalid[7] & ~axib_ar_req_gating[7];
+    assign s_ar_req_gating0 = axib_ar_req_gating[0];
+    assign s_ar_req_gating1 = axib_ar_req_gating[1];
+    assign s_ar_req_gating2 = axib_ar_req_gating[2];
+    assign s_ar_req_gating3 = axib_ar_req_gating[3];
+    assign s_ar_req_gating4 = axib_ar_req_gating[4];
+    assign s_ar_req_gating5 = axib_ar_req_gating[5];
+    assign s_ar_req_gating6 = axib_ar_req_gating[6];
+    assign s_ar_req_gating7 = axib_ar_req_gating[7];
 
     always @ (posedge s_axib_aclk)
     begin
