@@ -1,6 +1,6 @@
 module onehot_encoder (
     input  [2:0] in,
-    output reg [7:0] out
+    output [7:0] out
 );
     parameter ZERO  = 8'b00000001,
               ONE   = 8'b00000010,
@@ -11,8 +11,5 @@ module onehot_encoder (
               SIX   = 8'b01000000,
               SEVEN = 8'b10000000;
     
-    always @(*)
-    begin
-        out = 8'b1 << in;
-    end
+    assign out = 8'b1 << in;
 endmodule
