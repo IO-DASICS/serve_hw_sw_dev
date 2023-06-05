@@ -48,6 +48,12 @@ module axis_tvalid_gating (
     wire 	[7:0]						m_axis_ic_in_tready;
     wire 	[7:0]						m_axis_ic_in_tlast;
     wire 	[7:0]						m_axis_ic_in_req_submitted;
+    wire    [7:0]                       arid_onehot;
+
+    onehot_encoder enc(
+        .in(s_axis_h2c_tuser),
+        .out(arid_onehot)
+    );
 
     assign m_axis_ic_in_req_submitted = m_axis_ic_in_tready & m_axis_ic_in_tvalid & m_axis_ic_in_tlast;
     assign s_axis_ic_req_cmpled = s_axis_h2c_tready & s_axis_h2c_tvalid & s_axis_h2c_tlast;
@@ -109,7 +115,7 @@ module axis_tvalid_gating (
 
         // Gating off when the entire R packets are received
         else if (h2c_is_data_queue & s_axis_ic_req_cmpled)
-            axib_ar_req_gating[s_axis_h2c_tuser] <= 1'b0;
+            axib_ar_req_gating <= axib_ar_req_gating & ~arid_onehot; // One-hot encoding
     end
 
 endmodule
