@@ -50,11 +50,10 @@ module axis_tvalid_gating (
     wire 	[7:0]						m_axis_ic_in_req_submitted;
     wire    [7:0]                       arid_onehot;
 
-    // onehot_encoder enc(
-    //     .in(s_axis_h2c_tuser),
-    //     .out(arid_onehot)
-    // );
-    assign arid_onehot = 8'b00000001;
+    onehot_encoder enc(
+        .in(s_axis_h2c_tuser),
+        .out(arid_onehot)
+    );
 
     assign m_axis_ic_in_req_submitted = m_axis_ic_in_tready & m_axis_ic_in_tvalid & m_axis_ic_in_tlast;
     assign s_axis_ic_req_cmpled = s_axis_h2c_tready & s_axis_h2c_tvalid & s_axis_h2c_tlast;
