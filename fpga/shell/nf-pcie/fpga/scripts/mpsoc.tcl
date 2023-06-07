@@ -948,6 +948,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_gpio_*/s_axi_aresetn] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
+      [get_bd_pins packet_counter_*/resetn] \
         [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aresetn] \
         [get_bd_pins axi_mcdma_intr/s_axi_aresetn] \
         [get_bd_pins axis_ic_qdma_h2c/M*_AXIS_ARESETN] \
