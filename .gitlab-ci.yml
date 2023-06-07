@@ -6,11 +6,11 @@ stages:
 .parallel:
   parallel:
     matrix:
-      - BUILD_NAME: with-h2c-bridge
-        AR_BRIDGE_EN: 1
-        R_BRIDGE_EN: 1
-      - BUILD_NAME: no-h2c-bridge
+      - BUILD_NAME: r-bridge
         AR_BRIDGE_EN: 0
+        R_BRIDGE_EN: 1
+      - BUILD_NAME: ar-bridge
+        AR_BRIDGE_EN: 1
         R_BRIDGE_EN: 0
 
 build_pipelines:
