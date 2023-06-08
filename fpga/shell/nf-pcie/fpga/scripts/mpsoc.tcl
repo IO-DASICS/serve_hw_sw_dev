@@ -613,7 +613,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
-  if { $mpsoc_bd_val::r_bridge_en eq "1" } {
+  if { $mpsoc_bd_val::ar_bridge_en eq "1" } {
       set block_name axis_tdest_width_converter 
       set block_cell_name u_axis_tdest_width_converter
       if { [catch {set u_axis_tdest_width_converter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
