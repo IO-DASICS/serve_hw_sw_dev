@@ -1337,6 +1337,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins tdest_cmp_7/tready] \
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready]
 
+  connect_bd_net [get_bd_pins const_vcc/dout] \
+        [get_bd_pins tdest_cmp_7/tlast]
+
   #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
   #set_property -dict [ list CONFIG.DIN_WIDTH {11} \
   #      CONFIG.DIN_FROM {6} \
