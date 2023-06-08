@@ -159,7 +159,7 @@ assign m_axis_ar_req_tdata[74:67]  = s_axib_arlen;
 assign m_axis_ar_req_tdata[78:75]  = s_axib_arid;
 assign m_axis_ar_req_tlast  = s_axib_arvalid;
 assign m_axis_ar_req_tdest  = {5'b0, s_axib_arid[2:0]};
-assign m_axis_ar_req_tkeep  = 16'hFFFF;
+assign m_axis_ar_req_tkeep  = 12'hFFF;
 assign m_axis_ar_req_tvalid = s_axib_arvalid;
 assign s_axib_arready       = m_axis_ar_req_tready;
 
