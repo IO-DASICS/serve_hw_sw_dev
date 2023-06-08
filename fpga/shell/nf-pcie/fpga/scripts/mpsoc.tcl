@@ -1330,9 +1330,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_port_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_valid] \
+        [get_bd_pins tdest_cmp_7/tvalid] \
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_valid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_in_st_0_ready] \
+        [get_bd_pins tdest_cmp_7/tready] \
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_in_st_0_ready]
 
   #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
@@ -1633,19 +1635,17 @@ while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
   
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tready] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tready] \
-      [get_bd_pins tdest_cmp_7/tready] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tvalid] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tvalid] \
-      [get_bd_pins tdest_cmp_7/tvalid] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
-connect_bd_net [get_bd_pins util_vector_logic_0/Res] \
+connect_bd_net [get_bd_pins const_vcc/dout] \
       [get_bd_pins tdest_cmp_7/tlast]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \
