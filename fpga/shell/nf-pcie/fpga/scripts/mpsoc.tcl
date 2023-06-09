@@ -549,25 +549,24 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0
   set_property -dict [list CONFIG.C_SIZE {1}] [get_bd_cells util_vector_logic_0]
 
-  set block_name counter 
-  set block_cell_name packet_counter_0
-  if { [catch {set u_packet_counter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  } elseif { $u_packet_counter eq "" } {
-        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
+  set i 0
+  while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+      set block_name counter 
+      set block_cell_name packet_counter_$i
+      if { [catch {set u_packet_counter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+            catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      } elseif { $u_packet_counter eq "" } {
+            catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      }
+      incr i 1
   }
 
-  set block_name counter 
-  set block_cell_name packet_counter_1
-  if { [catch {set u_packet_counter [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  } elseif { $u_packet_counter eq "" } {
-        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  }
+  set counter_concat_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 counter_concat_0 ]
+  set counter_concat_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 counter_concat_1 ]
+  set_property -dict [ list CONFIG.NUM_PORTS {4} ] $counter_concat_0
+  set_property -dict [ list CONFIG.NUM_PORTS {4} ] $counter_concat_1
 
   set i 0
   while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
@@ -822,7 +821,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_mm2s_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_s2mm_aclk] \
-      [get_bd_pins packet_counter_*/clk] \
       [get_bd_pins axi_gpio_*/s_axi_aclk] \
       [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aclk] \
       [get_bd_pins axi_ic_mcdma/*ACLK] \
@@ -856,6 +854,12 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
+  set i 0
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+      connect_bd_net -net pl_clk1_out [get_bd_pins packet_counter_$i/clk]
+      incr i 1
+  }
+
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net -net pl_clk1_out [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK]
 }
@@ -867,7 +871,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ACLK] \
-      [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ACLK]
+      [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ACLK] \
+      [get_bd_pins packet_counter_6/clk] \
+      [get_bd_pins packet_counter_7/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ACLK]
@@ -948,7 +954,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_gpio_*/s_axi_aresetn] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
-      [get_bd_pins packet_counter_*/resetn] \
         [get_bd_pins axi_nvme_qe_dma_intc_*/s_axi_aresetn] \
         [get_bd_pins axi_mcdma_intr/s_axi_aresetn] \
         [get_bd_pins axis_ic_qdma_h2c/M*_AXIS_ARESETN] \
@@ -966,6 +971,13 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN]
+
+  set i 0
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+      connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
+            [get_bd_pins packet_counter_$i/resetn]
+      incr i 1
+  }
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN]
@@ -1006,7 +1018,9 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ARESETN] \
-      [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ARESETN]
+      [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ARESETN] \
+      [get_bd_pins packet_counter_6/resetn] \
+      [get_bd_pins packet_counter_7/resetn]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ARESETN]
@@ -1436,8 +1450,17 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         incr j 1
   }
 
-  connect_bd_net [get_bd_pins packet_counter_0/out] [get_bd_pins axi_gpio_0/gpio_io_i]
-  connect_bd_net [get_bd_pins packet_counter_1/out] [get_bd_pins axi_gpio_0/gpio2_io_i]
+  connect_bd_net [get_bd_pins packet_counter_0/out] [get_bd_pins counter_concat_0/In0]
+  connect_bd_net [get_bd_pins packet_counter_1/out] [get_bd_pins counter_concat_0/In1]
+  connect_bd_net [get_bd_pins packet_counter_2/out] [get_bd_pins counter_concat_0/In2]
+  connect_bd_net [get_bd_pins packet_counter_3/out] [get_bd_pins counter_concat_0/In3]
+  connect_bd_net [get_bd_pins packet_counter_4/out] [get_bd_pins counter_concat_1/In0]
+  connect_bd_net [get_bd_pins packet_counter_5/out] [get_bd_pins counter_concat_1/In1]
+  connect_bd_net [get_bd_pins packet_counter_6/out] [get_bd_pins counter_concat_1/In2]
+  connect_bd_net [get_bd_pins packet_counter_7/out] [get_bd_pins counter_concat_1/In3]
+
+  connect_bd_net [get_bd_pins counter_concat_0/dout] [get_bd_pins axi_gpio_0/gpio_io_i]
+  connect_bd_net [get_bd_pins counter_concat_1/dout] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
 
@@ -1665,10 +1688,7 @@ connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tvalid] \
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
-      set idx [expr {$i / 4}]
-      set offset [expr {$i % 4}]
-      puts packet_counter_${idx}/sig${offset}
-      connect_bd_net [get_bd_pins tdest_cmp_$i/out] [get_bd_pins packet_counter_${idx}/sig${offset}]
+      connect_bd_net [get_bd_pins tdest_cmp_$i/out] [get_bd_pins packet_counter_${i}/sig]
       incr i 1
 }
 
