@@ -41,7 +41,9 @@ module qdma_h2c_byp_ctrl (
     input         m_axis_h2c_byp_out_tready,
     output        m_axis_h2c_byp_out_tvalid,
     output [63:0] m_axis_h2c_byp_out_tkeep,
-    output [ 7:0] m_axis_h2c_byp_out_tid
+    output [ 7:0] m_axis_h2c_byp_out_tid,
+
+    output [31:0] cidx_regs
 );
     wire has_avilable_bd;
     reg count;
@@ -159,5 +161,8 @@ module qdma_h2c_byp_ctrl (
     assign m_axis_h2c_byp_out_tdata[303:288] = h2c_byp_out_0_cidx;
     assign m_axis_h2c_byp_out_tdata[311:304] = h2c_byp_out_0_func;
     assign m_axis_h2c_byp_out_tdata[321:312] = used_cidx[h2c_byp_out_0_qid];
+
+    assign cidx_regs[15:0] = {6'b0, used_cidx[22]};
+    assign cidx_regs[31:16] = {6'b0, cidx[22]};
 
 endmodule
