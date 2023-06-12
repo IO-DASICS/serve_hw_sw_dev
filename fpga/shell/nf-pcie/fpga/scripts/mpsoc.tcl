@@ -8,7 +8,7 @@
 namespace eval mpsoc_bd_val {
 	set design_name mpsoc
 	set bd_prefix ${mpsoc_bd_val::design_name}_
-	set nvme_qe_dma_num 2
+	set nvme_qe_dma_num 1
 	set axis_ic_channels 8
       set ar_bridge_en ${::env(AR_BRIDGE_EN)}
       set r_bridge_en ${::env(R_BRIDGE_EN)}
@@ -214,8 +214,8 @@ proc create_root_design { parentCell } {
 	  set nvme_qe_dma_ctrl \
 	      [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_mcdma:1.1 $nvme_qe_dma_name ]
 	  set_property -dict [ list CONFIG.c_prmry_is_aclk_async {1} \
-	      CONFIG.c_num_mm2s_channels {16} \
-	      CONFIG.c_num_s2mm_channels {16} \
+	      CONFIG.c_num_mm2s_channels {4} \
+	      CONFIG.c_num_s2mm_channels {4} \
 	      CONFIG.c_include_mm2s_dre {1} \
 	      CONFIG.c_m_axi_mm2s_data_width {128} \
 	      CONFIG.c_m_axis_mm2s_tdata_width {128} \
@@ -343,10 +343,10 @@ proc create_root_design { parentCell } {
   #     * NVMe I/O   Completion Queues (QE):   C2H queue  16  - 63 (From QE MCDMA)
   #==================================================
 
-  set axis_ic_qdma_h2c_num_out 3
+  set axis_ic_qdma_h2c_num_out 2
   set axis_ic_qdma_h2c_num_in 2
   set axis_ic_qdma_c2h_num_out 2
-  set axis_ic_qdma_c2h_num_in 2
+  set axis_ic_qdma_c2h_num_in 1
 
   if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         incr axis_ic_qdma_c2h_num_out 1
@@ -374,22 +374,18 @@ proc create_root_design { parentCell } {
         CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
         CONFIG.XBAR_TDATA_NUM_BYTES {64} \
         CONFIG.M00_FIFO_MODE {1} \
-        CONFIG.M00_FIFO_DEPTH {4096} \
-        CONFIG.M01_FIFO_MODE {1} \
-        CONFIG.M01_FIFO_DEPTH {4096} ] $axis_ic_qdma_h2c 
+        CONFIG.M00_FIFO_DEPTH {4096} ] $axis_ic_qdma_h2c 
 
   if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
-            CONFIG.M01_AXIS_BASETDEST {0x00000010} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
+            CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
   } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
             CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
             CONFIG.M01_AXIS_BASETDEST {0x00000010} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000001F} \
-            CONFIG.M02_AXIS_BASETDEST {0x00000020} \
-            CONFIG.M02_AXIS_HIGHTDEST {0x0000002F} ] $axis_ic_qdma_h2c 
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000002F} \
+            CONFIG.M01_FIFO_MODE {1} \
+            CONFIG.M01_FIFO_DEPTH {4096} ] $axis_ic_qdma_h2c 
   }
 
   #==================================================
@@ -415,9 +411,7 @@ proc create_root_design { parentCell } {
         CONFIG.M01_FIFO_MODE {1} \
         CONFIG.M01_FIFO_DEPTH {4096} \
         CONFIG.S00_FIFO_MODE {1} \
-        CONFIG.S00_FIFO_DEPTH {4096} \
-        CONFIG.S01_FIFO_MODE {1} \
-        CONFIG.S01_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
+        CONFIG.S00_FIFO_DEPTH {4096} ] $axis_ic_qdma_c2h 
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
@@ -1273,10 +1267,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   # H2C Data to XDMA
 if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
-      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS] \
+      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS] \
             [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
 } else {
-      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M02_AXIS] \
+      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M01_AXIS] \
             [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
 }
 
@@ -1512,7 +1506,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         set intr_concat_ctrl [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 $intr_concat_name ]
         set_property -dict [ list CONFIG.NUM_PORTS {32} ] $intr_concat_ctrl
 
-        while {$j <= 16} {
+        while {$j <= 4} {
             connect_bd_net [get_bd_pins axi_nvme_qe_dma_$i/mm2s_ch${j}_introut] \
                 [get_bd_pins axi_nvme_qe_dma_intr_concat_$i/In${k}]
 
@@ -1521,7 +1515,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         }
 
         set j 1
-        while {$j <= 16} {
+        while {$j <= 4} {
             connect_bd_net [get_bd_pins axi_nvme_qe_dma_$i/s2mm_ch${j}_introut] \
                 [get_bd_pins axi_nvme_qe_dma_intr_concat_$i/In${k}]
 
