@@ -246,15 +246,15 @@ proc create_root_design { parentCell } {
         CONFIG.C_IRQ_IS_LEVEL {0} ] $axi_mcdma_intr
 
   # Create instance: DDR4 MIG leveraged by ROLE
-  set ddr4_mig [ create_bd_cell -type ip -vlnv xilinx.com:ip:ddr4:2.2 ddr4_mig ]
-  set_property -dict [ list CONFIG.C0.DDR4_isCustom {false} \
-        CONFIG.C0.DDR4_TimePeriod {938} \
-	CONFIG.C0.DDR4_InputClockPeriod {10005} \
-	CONFIG.C0.DDR4_MemoryType {SODIMMs} \
-	CONFIG.C0.DDR4_MemoryPart {MTA16ATF2G64HZ-2G3} \
-	CONFIG.C0.DDR4_CasLatency {15} \
-	CONFIG.C0.DDR4_AxiDataWidth {512} \
-	CONFIG.System_Clock {No_Buffer} ] $ddr4_mig
+#   set ddr4_mig [ create_bd_cell -type ip -vlnv xilinx.com:ip:ddr4:2.2 ddr4_mig ]
+#   set_property -dict [ list CONFIG.C0.DDR4_isCustom {false} \
+#         CONFIG.C0.DDR4_TimePeriod {938} \
+# 	CONFIG.C0.DDR4_InputClockPeriod {10005} \
+# 	CONFIG.C0.DDR4_MemoryType {SODIMMs} \
+# 	CONFIG.C0.DDR4_MemoryPart {MTA16ATF2G64HZ-2G3} \
+# 	CONFIG.C0.DDR4_CasLatency {15} \
+# 	CONFIG.C0.DDR4_AxiDataWidth {512} \
+# 	CONFIG.System_Clock {No_Buffer} ] $ddr4_mig
 
   # Create instance: Address Concat for MMIO port of PCIe RP #1
   set xlconcat_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_0 ]
@@ -308,7 +308,7 @@ proc create_root_design { parentCell } {
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_mcdma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {5} \
+  set_property -dict [ list CONFIG.NUM_MI {4} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
@@ -527,11 +527,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set_property CONFIG.C_BUF_TYPE {IBUFDSGTE} $pcie_ep_ref_clk_buf
 
   # Create instance: IBUFDS and BUFG for DDR4 MIG reference clock
-  set ddr4_mig_sys_clk_ibuf [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 ddr4_mig_sys_clk_ibuf ]
-  set_property CONFIG.C_BUF_TYPE {IBUFDS} $ddr4_mig_sys_clk_ibuf
+#   set ddr4_mig_sys_clk_ibuf [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 ddr4_mig_sys_clk_ibuf ]
+#   set_property CONFIG.C_BUF_TYPE {IBUFDS} $ddr4_mig_sys_clk_ibuf
 
-  set ddr4_mig_sys_clk_bufg [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 ddr4_mig_sys_clk_bufg ]
-  set_property CONFIG.C_BUF_TYPE {BUFG} $ddr4_mig_sys_clk_bufg
+#   set ddr4_mig_sys_clk_bufg [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 ddr4_mig_sys_clk_bufg ]
+#   set_property CONFIG.C_BUF_TYPE {BUFG} $ddr4_mig_sys_clk_bufg
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_0
   set_property -dict [list CONFIG.C_ALL_INPUTS {1}] [get_bd_cells axi_gpio_0]
@@ -647,8 +647,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set_property -dict [ list config.freq_hz {100000000} ] $pcie_ep_gt_ref_clk
 
   # Differential system clock for DDR4 MIG
-  set ddr4_mig_sys_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 ddr4_mig_sys_clk ]
-  set_property -dict [ list CONFIG.FREQ_HZ {100000000} ] $ddr4_mig_sys_clk
+#   set ddr4_mig_sys_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 ddr4_mig_sys_clk ]
+#   set_property -dict [ list CONFIG.FREQ_HZ {100000000} ] $ddr4_mig_sys_clk
 
 #=============================================
 # Reset ports
@@ -676,7 +676,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 pcie_rc_sync_reset
 
   # Create instance: PL DDR MIG AXI sync. reset generation
-  create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 ddr4_mig_sync_reset
+#   create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 ddr4_mig_sync_reset
 
 #=============================================
 # GT ports
@@ -755,17 +755,17 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins u_qdma_ep/sys_clk_gt]
 
   # DDR4 memory controller reference clock (100MHz)
-  connect_bd_intf_net -intf_net ddr4_mig_sys_clk_in \
-      [get_bd_intf_pins ddr4_mig_sys_clk] \
-      [get_bd_intf_pins ddr4_mig_sys_clk_ibuf/CLK_IN_D]
+#   connect_bd_intf_net -intf_net ddr4_mig_sys_clk_in \
+#       [get_bd_intf_pins ddr4_mig_sys_clk] \
+#       [get_bd_intf_pins ddr4_mig_sys_clk_ibuf/CLK_IN_D]
 
-  connect_bd_net -net ddr4_mig_sys_clk_ibuf_out \
-      [get_bd_pins ddr4_mig_sys_clk_ibuf/IBUF_OUT] \
-      [get_bd_pins ddr4_mig_sys_clk_bufg/BUFG_I]
+#   connect_bd_net -net ddr4_mig_sys_clk_ibuf_out \
+#       [get_bd_pins ddr4_mig_sys_clk_ibuf/IBUF_OUT] \
+#       [get_bd_pins ddr4_mig_sys_clk_bufg/BUFG_I]
 
-  connect_bd_net -net ddr4_mig_sys_clk_bufg_out \
-      [get_bd_pins ddr4_mig_sys_clk_bufg/BUFG_O] \
-      [get_bd_pins ddr4_mig/C0_sys_clk_i]
+#   connect_bd_net -net ddr4_mig_sys_clk_bufg_out \
+#       [get_bd_pins ddr4_mig_sys_clk_bufg/BUFG_O] \
+#       [get_bd_pins ddr4_mig/C0_sys_clk_i]
 
   # PCIe RP #0 AXI clock (250MHz)
   connect_bd_net -net pcie_axi_clk [get_bd_pins xdma_rp_0/axi_aclk] \
@@ -785,9 +785,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       # [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
 
   # DDR4 controller ui clock (200MHz) for AXI IC and AXI interface
-  connect_bd_net [get_bd_pins ddr4_mig/c0_ddr4_ui_clk] \
-      [get_bd_pins axi_ic_mcdma_mmio/M00_ACLK] \
-      [get_bd_pins ddr4_mig_sync_reset/slowest_sync_clk]
+#   connect_bd_net [get_bd_pins ddr4_mig/c0_ddr4_ui_clk] \
+#       [get_bd_pins axi_ic_mcdma_mmio/M00_ACLK] \
+#       [get_bd_pins ddr4_mig_sync_reset/slowest_sync_clk]
 
   # MPSoC pl_clk1 (250MHz) for PCIe RC S_AXI and M_AXI related interfaces
   connect_bd_net -net pl_clk1_out [get_bd_pins zynq_mpsoc/pl_clk1] \
@@ -805,10 +805,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_nvme_qe_dma/*ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/S00_ACLK] \
+      [get_bd_pins axi_ic_mcdma_mmio/M00_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M01_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M02_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M03_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M04_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/*ACLK] \
       [get_bd_pins axi_nvme_qe_dma_*/s_axi_lite_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
@@ -884,14 +884,14 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net -net pl_resetn0 [get_bd_pins zynq_mpsoc/pl_resetn0] \
       [get_bd_pins xdma_rp_0/sys_rst_n] \
       [get_bd_pins xdma_rp_1/sys_rst_n] \
-      [get_bd_pins pcie_rc_sync_reset/ext_reset_in] \
-      [get_bd_pins ddr4_mig_sync_reset/ext_reset_in]
+      [get_bd_pins pcie_rc_sync_reset/ext_reset_in]
+      # [get_bd_pins ddr4_mig_sync_reset/ext_reset_in]
 
   # System reset for PL DDR4 MIG (opposite polarity of processing system reset, active high)
   connect_bd_net -net pl_resetn0 [get_bd_pins pl_reset_gen/Op1]
 
-  connect_bd_net -net pl_reset [get_bd_pins pl_reset_gen/Res] \
-          [get_bd_pins ddr4_mig/sys_rst]
+#   connect_bd_net -net pl_reset [get_bd_pins pl_reset_gen/Res] \
+#           [get_bd_pins ddr4_mig/sys_rst]
 
   # Reset for AXI interface of PCIe RP #0
   ## AXI interface reset
@@ -940,10 +940,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins axi_ic_mcdma/*_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma/*_ARESETN] \
 	[get_bd_pins axi_ic_mcdma_mmio/S00_ARESETN] \
+	[get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN] \
 	[get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] \
-	[get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] \
+      [get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] \
       [get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] \
-      [get_bd_pins axi_ic_mcdma_mmio/M04_ARESETN] \
       [get_bd_pins axi_gpio_*/s_axi_aresetn] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
@@ -994,12 +994,12 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_ic_h2c_req_out/ARESETN]
 
   # Reset signals for DDR4 MIG related AXI interfaces in MIG ui clock domain
-  connect_bd_net -net mig_calib_done [get_bd_pins ddr4_mig/c0_init_calib_complete] \
-        [get_bd_pins ddr4_mig_sync_reset/dcm_locked]
+#   connect_bd_net -net mig_calib_done [get_bd_pins ddr4_mig/c0_init_calib_complete] \
+#         [get_bd_pins ddr4_mig_sync_reset/dcm_locked]
 
-  connect_bd_net [get_bd_pins ddr4_mig_sync_reset/peripheral_aresetn] \
-        [get_bd_pins ddr4_mig/c0_ddr4_aresetn] \
-	[get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN]
+#   connect_bd_net [get_bd_pins ddr4_mig_sync_reset/peripheral_aresetn] \
+#         [get_bd_pins ddr4_mig/c0_ddr4_aresetn] \
+# 	[get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN]
 
   # PCIe EP reset
   connect_bd_net [get_bd_pins u_qdma_ep/sys_rst_n] \
@@ -1095,8 +1095,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins const_axprot/dout]
 
   # DDR4 MIG
-  connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4_S_AXI] \
-        [get_bd_intf_pins axi_ic_mcdma_mmio/M00_AXI]
+#   connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4_S_AXI] \
+#         [get_bd_intf_pins axi_ic_mcdma_mmio/M00_AXI]
 
   # AXI DMA of NVMe Queue elements
   connect_bd_intf_net [get_bd_intf_pins zynq_mpsoc/S_AXI_HPC1_FPD] \
@@ -1163,10 +1163,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_intf_pins axi_ic_mcdma_mmio/S00_AXI]
 
   connect_bd_intf_net [get_bd_intf_pins axi_ic_nvme_qe_dma_mmio/S00_AXI] \
-        [get_bd_intf_pins axi_ic_mcdma_mmio/M01_AXI]
+        [get_bd_intf_pins axi_ic_mcdma_mmio/M00_AXI]
 
   connect_bd_intf_net [get_bd_intf_pins axi_mcdma_intr/s_axi] \
-        [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI]
+        [get_bd_intf_pins axi_ic_mcdma_mmio/M01_AXI]
 
 #==============================================
 # AXI-STREAM connection
@@ -1458,8 +1458,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
   connect_bd_net [get_bd_pins u_qdma_h2c_byp_ctrl/cidx_regs] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
-  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
-  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M04_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
 
 #==============================================
 # GT Port connection
@@ -1487,7 +1487,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 # DDR4 memory connection
 #==============================================
 
-  connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4] [get_bd_intf_ports c0_ddr4]
+#   connect_bd_intf_net [get_bd_intf_pins ddr4_mig/C0_DDR4] [get_bd_intf_ports c0_ddr4]
 
 #=============================================
 # Interrupt signal connection
