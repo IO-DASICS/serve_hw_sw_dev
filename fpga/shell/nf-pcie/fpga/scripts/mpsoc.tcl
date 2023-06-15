@@ -359,13 +359,13 @@ proc create_root_design { parentCell } {
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the H2C port of QDMA
-  # M00 port: to QE MCDMAs (H2C QID: 0 - 15)
-  # M01 port: to QE MCDMAs (H2C QID: 16 - 31)
-  # M02 port: to QE MCDMAs (H2C QID: 32 - 47)
-  # M03 port: to QE MCDMAs (H2C QID: 48 - 63)
-  # M04 port: to PCIe RP #0 (H2C QID: 64 - 79)
-  # M05 port: to PCIe RP #1 (H2C QID: 80 - 95)
-  # QID[7:4] is leveraged as the TDEST value of each transaction 
+  # S00 port: QDMA H2C data
+  # S01 port: QDMA bypass out, for debug
+  # S02 port: XDMA ar_req input, when ar_bridge_en is true
+  # M00 port: (QE) to QE MCDMA
+  # M01 port (tdest=0x26): (Data) to XDMA AXIB_R input, when r_bridge_en is false
+  # When R bridge is enabled, data is also routed to QE MCDMA, thus only 1 M port
+  # QID[1:0] is leveraged as the TDEST value of each transaction 
   #==================================================
   set axis_ic_qdma_h2c [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_h2c ]
   set_property -dict [ list CONFIG.NUM_SI ${axis_ic_qdma_h2c_num_in} \
@@ -382,7 +382,7 @@ proc create_root_design { parentCell } {
   } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
             CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
-            CONFIG.M01_AXIS_BASETDEST {0x00000010} \
+            CONFIG.M01_AXIS_BASETDEST {0x00000020} \
             CONFIG.M01_AXIS_HIGHTDEST {0x0000002F} \
             CONFIG.M01_FIFO_MODE {1} \
             CONFIG.M01_FIFO_DEPTH {4096} ] $axis_ic_qdma_h2c 
@@ -390,12 +390,10 @@ proc create_root_design { parentCell } {
 
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the C2H port of QDMA
-  # S00 port: from QE MCDMA           (C2H QID: 0 - 15)
-  # S01 port: from QE MCDMA           (C2H QID: 16 - 31)
-  # S02 port: from QE MCDMA           (C2H QID: 32 - 47)
-  # S03 port: from QE MCDMA           (C2H QID: 48 - 63)
-  # S04 port: from admin data MCDMA   (C2H QID: 112 - 127)
-  # S05 port: from PCIe RP            (C2H QID: 128 - 223)
+  # S00 port: from QE MCDMA
+  # M00 port (tdest<0x1e): to QDMA data
+  # M01 port (tdest=0x1e): to XDMA AXIB_R input, when r_bridge_en is true
+  # M02 port (tdest=0x1f): to QDMA bypass in, when ar_bridge_en is true
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
@@ -417,16 +415,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
             CONFIG.M02_FIFO_MODE {1} \
             CONFIG.M02_FIFO_DEPTH {4096} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
-            CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000000E} \
-            CONFIG.M02_AXIS_BASETDEST {0x0000000F} \
-            CONFIG.M02_AXIS_HIGHTDEST {0x0000000F} ] $axis_ic_qdma_c2h 
+            CONFIG.M00_AXIS_HIGHTDEST {0x0000001D} \
+            CONFIG.M01_AXIS_BASETDEST {0x0000001E} \
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000001E} \
+            CONFIG.M02_AXIS_BASETDEST {0x0000001F} \
+            CONFIG.M02_AXIS_HIGHTDEST {0x0000001F} ] $axis_ic_qdma_c2h 
 } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000000D} \
-            CONFIG.M01_AXIS_BASETDEST {0x0000000E} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000000E} ] $axis_ic_qdma_c2h 
+            CONFIG.M00_AXIS_HIGHTDEST {0x0000001D} \
+            CONFIG.M01_AXIS_BASETDEST {0x0000001E} \
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000001E} ] $axis_ic_qdma_c2h 
 }
 
   set axis_ic_h2c_req_in [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_in ]
@@ -625,6 +623,24 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   } elseif { $u_xdma_rp_axi_bridge eq "" } {
         catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
+  }
+
+  set i 0
+  while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
+      set block_name axis_tid_as_tdest 
+      set block_cell_name u_axis_tid_as_tdest_$i
+      if { [catch {set u_axis_tid_as_tdest [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+            catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      } elseif { $u_axis_tid_as_tdest eq "" } {
+            catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+            return 1
+      }
+
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tid_as_tdest_${i}/s_axis]
+      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tid_as_tdest_${i}/m_axis]
+
+      incr i 1
   }
 
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/s_axis_h2c]
@@ -1267,7 +1283,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   # H2C Data to XDMA
 if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
-      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS] \
+      connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS] \
             [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
 } else {
       connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M01_AXIS] \
@@ -1431,6 +1447,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             [get_bd_intf_pins axis_ic_qdma_h2c/M0${j}_AXIS]
 
         connect_bd_intf_net [get_bd_intf_pins axi_nvme_qe_dma_${i}/M_AXIS_MM2S] \
+            [get_bd_intf_pins u_axis_tid_as_tdest_${i}/S_AXIS]
+
+        connect_bd_intf_net [get_bd_intf_pins u_axis_tid_as_tdest_${i}/M_AXIS] \
             [get_bd_intf_pins axis_ic_qdma_c2h/S0${j}_AXIS]
 
         incr i 1
