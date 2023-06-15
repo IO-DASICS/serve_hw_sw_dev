@@ -12,6 +12,12 @@ stages:
       - BUILD_NAME: r-bridge
         AR_BRIDGE_EN: 0
         R_BRIDGE_EN: 1
+      - BUILD_NAME: ar-bridge
+        AR_BRIDGE_EN: 1
+        R_BRIDGE_EN: 0
+      - BUILD_NAME: both-bridge
+        AR_BRIDGE_EN: 1
+        R_BRIDGE_EN: 1
 
 build_pipelines:
   stage: build_pipelines
