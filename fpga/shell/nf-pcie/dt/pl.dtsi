@@ -87,7 +87,7 @@
 			interrupt-names = "irq";
 			interrupt-parent = <&gic>;
 			interrupts = <0 95 4>;
-			reg = <0x0 0xB1002000 0x0 0x1000>;
+			reg = <0x0 0xB1001000 0x0 0x1000>;
 			xlnx,kind-of-intr = <0x0>;
 			xlnx,num-intr-inputs = <10>;
 		};
