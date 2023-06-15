@@ -18,7 +18,7 @@ module axis_tdest_width_converter (
 
     assign m_axis_tdata = s_axis_tdata;
     assign m_axis_tlast = s_axis_tlast;
-    assign m_axis_tdest = m_axis_tdest;
+    assign m_axis_tdest = s_axis_tdest;
     assign m_axis_tkeep = s_axis_tkeep;
     assign m_axis_tvalid = s_axis_tvalid;
     assign s_axis_tready = m_axis_tready;
