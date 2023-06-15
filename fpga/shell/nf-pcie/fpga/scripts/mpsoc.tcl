@@ -1347,17 +1347,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins const_vcc/dout] \
         [get_bd_pins tdest_cmp_7/tlast]
 
-  #set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
-  #set_property -dict [ list CONFIG.DIN_WIDTH {11} \
-  #      CONFIG.DIN_FROM {6} \
-  #      CONFIG.DIN_TO {3} \
-  #      CONFIG.DOUT_WIDTH {4} ] $qid_slice_to_tdest
-
-  #connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
-  #      [get_bd_pins qid_slice_to_tdest/Din]
-        
-  #connect_bd_net [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tdest] \
-  #      [get_bd_pins qid_slice_to_tdest/Dout]
+  set qid_slice_to_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 qid_slice_to_tdest ]
+  set_property -dict [ list CONFIG.DIN_WIDTH {8} \
+       CONFIG.DIN_FROM {1} \
+       CONFIG.DIN_TO {0} \
+       CONFIG.DOUT_WIDTH {2} ] $qid_slice_to_tdest
   
   # C2H interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_qid] \
@@ -1674,11 +1668,11 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tuser] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tuser]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tlast] \
-               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tlast]
-
-connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tvalid] \
-               [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tvalid]
+connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tdest] \
+      [get_bd_pins qid_slice_to_tdest/Din]
+      
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tdest] \
+      [get_bd_pins qid_slice_to_tdest/Dout]
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
