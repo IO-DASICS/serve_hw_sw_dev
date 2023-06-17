@@ -1303,7 +1303,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_intf_net [get_bd_intf_pins u_axis_tdest_width_converter/M_AXIS] \
             [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
 
-      connect_bd_net [get_bd_pins const_ar_req_tdest/dout] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
+      connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
+            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest] \
+            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tid]
 
       connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
             [get_bd_intf_pins axis_ic_qdma_c2h/M02_AXIS]
