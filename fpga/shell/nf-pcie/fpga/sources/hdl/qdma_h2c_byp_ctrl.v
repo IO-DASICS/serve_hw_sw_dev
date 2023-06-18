@@ -146,7 +146,7 @@ module qdma_h2c_byp_ctrl (
     assign h2c_byp_in_st_0_error = 1'b0;
     assign h2c_byp_in_st_0_sdi = used_cidx[h2c_byp_in_st_0_qid] % 10'd64 == 0; // TODO: Should be 0 in the future
 
-    assign m_axis_h2c_byp_out_tdest = 8'h1F;
+    assign m_axis_h2c_byp_out_tdest = 8'h1E;
     assign m_axis_h2c_byp_out_tid = m_axis_h2c_byp_out_tdest;
     assign m_axis_h2c_byp_out_tvalid = h2c_byp_out_0_valid;
     assign h2c_byp_out_0_ready = m_axis_h2c_byp_out_tready;

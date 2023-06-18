@@ -510,7 +510,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   set const_ar_req_tdest [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_ar_req_tdest ]
   set_property -dict [list CONFIG.CONST_WIDTH {8} \
-        CONFIG.CONST_VAL {0x1e} ] $const_ar_req_tdest
+        CONFIG.CONST_VAL {0x1f} ] $const_ar_req_tdest
 
   # Create instance: IBUFDS_GTE for PCIe RP #0 reference clock
   set pcie_rc_ref_clk_buf_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 pcie_rc_ref_clk_buf_0 ]
