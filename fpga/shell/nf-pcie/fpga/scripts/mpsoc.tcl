@@ -381,7 +381,7 @@ proc create_root_design { parentCell } {
             CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
   } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000000F} \
+            CONFIG.M00_AXIS_HIGHTDEST {0x0000001F} \
             CONFIG.M01_AXIS_BASETDEST {0x00000020} \
             CONFIG.M01_AXIS_HIGHTDEST {0x0000002F} \
             CONFIG.M01_FIFO_MODE {1} \
