@@ -493,8 +493,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             return 1
       }
 
-      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/s_axis_ic]
-      set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
+      # set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/s_axis_ic]
+      # set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_ic_connector${i}/m_axis_ic]
 
       incr i 1
   }
@@ -849,15 +849,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_c2h/S*_ACLK] \
       [get_bd_pins axis_ic_h2c_req_in/ACLK] \
       [get_bd_pins axis_ic_h2c_req_in/S*_ACLK] \
-      [get_bd_pins axis_ic_h2c_req_in/M*_ACLK] \
       [get_bd_pins axis_ic_h2c_req_out/ACLK] \
-      [get_bd_pins axis_ic_h2c_req_out/S*_ACLK] \
-      [get_bd_pins axis_ic_h2c_req_out/M*_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ACLK] \
-      [get_bd_pins u_axis_tvalid_gating/s_axib_aclk] \
       [get_bd_pins axis_dwidth_converter_0/aclk] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aclk] \
       [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
@@ -870,7 +866,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   }
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
-      connect_bd_net -net pl_clk1_out [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK]
+      connect_bd_net -net pl_clk1_out \
+            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK] \
+            [get_bd_pins axis_ic_h2c_req_in/M*_ACLK] \
+            [get_bd_pins axis_ic_h2c_req_out/S*_ACLK] \
+            [get_bd_pins axis_ic_h2c_req_out/M*_ACLK]
+} else {
+      connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] \
+            [get_bd_pins axis_ic_h2c_req_in/M*_ACLK] \
+            [get_bd_pins axis_ic_h2c_req_out/S*_ACLK] \
+            [get_bd_pins axis_ic_h2c_req_out/M*_ACLK]
 }
 
   # PCIe EP BAR to PCIe RP BARs interfaces
@@ -881,6 +886,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ACLK] \
+      [get_bd_pins u_axis_tvalid_gating/s_axib_aclk] \
       [get_bd_pins packet_counter_6/clk] \
       [get_bd_pins packet_counter_7/clk]
 
@@ -968,14 +974,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins axis_ic_qdma_h2c/M*_AXIS_ARESETN] \
         [get_bd_pins axis_ic_qdma_c2h/S*_ARESETN] \
       [get_bd_pins axis_ic_h2c_req_in/S*_ARESETN] \
-      [get_bd_pins axis_ic_h2c_req_in/M*_ARESETN] \
-      [get_bd_pins axis_ic_h2c_req_out/S*_ARESETN] \
-      [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ARESETN] \
-      [get_bd_pins u_axis_tvalid_gating/s_axib_aresetn] \
       [get_bd_pins axis_dwidth_converter_0/aresetn] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
@@ -989,7 +991,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   }
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
-      connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN]
+      connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
+            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN] \
+            [get_bd_pins axis_ic_h2c_req_in/M*_ARESETN] \
+            [get_bd_pins axis_ic_h2c_req_out/S*_ARESETN] \
+            [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN]
+} else {
+      connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] \
+            [get_bd_pins axis_ic_h2c_req_in/M*_ARESETN] \
+            [get_bd_pins axis_ic_h2c_req_out/S*_ARESETN] \
+            [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN]
 }
 
 if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
@@ -1028,6 +1039,7 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ARESETN] \
+      [get_bd_pins u_axis_tvalid_gating/s_axib_aresetn] \
       [get_bd_pins packet_counter_6/resetn] \
       [get_bd_pins packet_counter_7/resetn]
 
@@ -1294,7 +1306,7 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
         [get_bd_intf_pins axis_dwidth_converter_0/M_AXIS]
 
   # H2C bypass in interface of QDMA
-  set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
+#   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
   connect_bd_intf_net [get_bd_intf_pins axis_ic_h2c_req_out/M00_AXIS] \
         [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
 
