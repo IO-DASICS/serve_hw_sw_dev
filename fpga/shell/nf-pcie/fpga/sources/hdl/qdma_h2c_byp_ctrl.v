@@ -128,7 +128,7 @@ module qdma_h2c_byp_ctrl (
     assign h2c_byp_in_st_0_mrkr_req = 1'b0;
     assign h2c_byp_in_st_0_no_dma = 1'b0;
     assign h2c_byp_in_st_0_error = 1'b0;
-    assign h2c_byp_in_st_0_sdi = 1'b1;
+    assign h2c_byp_in_st_0_sdi = |(used_cidx[in_data_qid] & 7'd63);
 
     assign m_axis_h2c_byp_out_tdest = 8'h1E;
     assign m_axis_h2c_byp_out_tid = m_axis_h2c_byp_out_tdest;
