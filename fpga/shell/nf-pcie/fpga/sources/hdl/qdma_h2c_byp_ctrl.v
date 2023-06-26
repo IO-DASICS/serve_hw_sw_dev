@@ -110,7 +110,7 @@ module qdma_h2c_byp_ctrl (
      * 13:11  3-bit bypass port ID (i.e., ARID)
      * 10: 0  11-bit bypass BD qid 
      */
-    assign next_used_cidx = (used_cidx[in_data_qid] + 1) % 7'd128;
+    assign next_used_cidx = used_cidx[in_data_qid] + 1;
     assign has_avilable_bd = used_cidx[in_data_qid] != cidx[in_data_qid];
     assign h2c_byp_in_st_0_addr = {16'b0, s_axis_h2c_byp_in_tdata[47:0]};
     assign h2c_byp_in_st_0_qid = s_axis_h2c_byp_in_tdata[74:64];
