@@ -53,7 +53,23 @@ module xdma_rp_axi_bridge (
 	m_axis_ar_req_tdest,
 	m_axis_ar_req_tkeep,
 	m_axis_ar_req_tvalid,
-	m_axis_ar_req_tready
+	m_axis_ar_req_tready,
+
+	m_axis_aw_req_tdata,
+	m_axis_aw_req_tlast,
+	m_axis_aw_req_tdest,
+	m_axis_aw_req_tid,
+	m_axis_aw_req_tkeep,
+	m_axis_aw_req_tvalid,
+	m_axis_aw_req_tready,
+
+	m_axis_w_tdata,
+	m_axis_w_tlast,
+	m_axis_w_tdest,
+	m_axis_w_tid,
+	m_axis_w_tkeep,
+	m_axis_w_tvalid,
+	m_axis_w_tready
 
 );
 
@@ -113,6 +129,22 @@ output  [ 11 : 0]                   m_axis_ar_req_tkeep;
 output                              m_axis_ar_req_tvalid;
 input                               m_axis_ar_req_tready;
 
+output [95:0] 						m_axis_aw_req_tdata;
+output 								m_axis_aw_req_tlast;
+output [7:0] 						m_axis_aw_req_tdest;
+output [7:0] 						m_axis_aw_req_tid;
+output [11:0] 						m_axis_aw_req_tkeep;
+output 								m_axis_aw_req_tvalid;
+input 								m_axis_aw_req_tready;
+
+output [127:0] 						m_axis_w_tdata;
+output 								m_axis_w_tlast;
+output [7:0] 						m_axis_w_tdest;
+output [7:0] 						m_axis_w_tid;
+output [15:0] 						m_axis_w_tkeep;
+output 								m_axis_w_tvalid;
+input 								m_axis_w_tready;
+
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
 wire    [127 : 0]                   s_axis_h2c_tdata_mask;
@@ -162,5 +194,24 @@ assign m_axis_ar_req_tdest  = {5'b0, s_axib_arid[2:0]};
 assign m_axis_ar_req_tkeep  = 12'hFFF;
 assign m_axis_ar_req_tvalid = s_axib_arvalid;
 assign s_axib_arready       = m_axis_ar_req_tready;
+
+assign m_axis_aw_req_tdata[63:0]  = s_axib_awaddr;
+assign m_axis_aw_req_tdata[66:64]  = s_axib_awsize;
+assign m_axis_aw_req_tdata[74:67]  = s_axib_awlen;
+assign m_axis_aw_req_tdata[78:75]  = s_axib_awid;
+assign m_axis_aw_req_tlast  = s_axib_awvalid;
+assign m_axis_aw_req_tdest  = 8'h1F;
+assign m_axis_aw_req_tid  = 8'h21;
+assign m_axis_aw_req_tkeep  = 12'hFFF;
+assign m_axis_aw_req_tvalid = s_axib_awvalid;
+assign s_axib_awready       = m_axis_aw_req_tready;
+
+assign m_axis_w_tdata  = s_axib_wdata;
+assign m_axis_w_tlast  = s_axib_wlast;
+assign m_axis_w_tdest  = 8'h1F;
+assign m_axis_w_tid    = 8'h20;
+assign m_axis_w_tkeep  = s_axib_wstrb;
+assign m_axis_w_tvalid = s_axib_wvalid;
+assign s_axib_wready   = m_axis_w_tready;
 
 endmodule

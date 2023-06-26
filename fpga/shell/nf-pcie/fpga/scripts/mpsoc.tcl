@@ -344,7 +344,7 @@ proc create_root_design { parentCell } {
   #==================================================
 
   set axis_ic_qdma_h2c_num_out 2
-  set axis_ic_qdma_h2c_num_in 2
+  set axis_ic_qdma_h2c_num_in 4
   set axis_ic_qdma_c2h_num_out 2
   set axis_ic_qdma_c2h_num_in 1
 
@@ -499,9 +499,13 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       incr i 1
   }
 
-  set axi_dwidth_converter_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 axis_dwidth_converter_0 ]
-  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES.VALUE_SRC USER CONFIG.TUSER_BITS_PER_BYTE.VALUE_SRC USER CONFIG.HAS_TLAST.VALUE_SRC USER CONFIG.HAS_TKEEP.VALUE_SRC USER] [get_bd_cells axis_dwidth_converter_0]
-  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {64} CONFIG.M_TDATA_NUM_BYTES {16} CONFIG.TUSER_BITS_PER_BYTE {1} CONFIG.HAS_TLAST {1} CONFIG.HAS_TKEEP {1} CONFIG.HAS_MI_TKEEP {1}] [get_bd_cells axis_dwidth_converter_0]
+  set axis_dwidth_converter_w [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 axis_dwidth_converter_w ]
+  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES.VALUE_SRC USER CONFIG.TUSER_BITS_PER_BYTE.VALUE_SRC USER CONFIG.HAS_TLAST.VALUE_SRC USER CONFIG.HAS_TKEEP.VALUE_SRC USER] [get_bd_cells axis_dwidth_converter_w]
+  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {64} CONFIG.M_TDATA_NUM_BYTES {16} CONFIG.TUSER_BITS_PER_BYTE {1} CONFIG.HAS_TLAST {1} CONFIG.HAS_TKEEP {1} CONFIG.HAS_MI_TKEEP {1}] [get_bd_cells axis_dwidth_converter_w]
+
+  set axis_dwidth_converter_r [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_dwidth_converter:1.1 axis_dwidth_converter_r ]
+  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES.VALUE_SRC USER CONFIG.TUSER_BITS_PER_BYTE.VALUE_SRC USER CONFIG.HAS_TLAST.VALUE_SRC USER CONFIG.HAS_TKEEP.VALUE_SRC USER] [get_bd_cells axis_dwidth_converter_r]
+  set_property -dict [list CONFIG.S_TDATA_NUM_BYTES {16} CONFIG.M_TDATA_NUM_BYTES {64} CONFIG.TUSER_BITS_PER_BYTE {1} CONFIG.HAS_TLAST {1} CONFIG.HAS_TKEEP {1} CONFIG.HAS_MI_TKEEP {1}] [get_bd_cells axis_dwidth_converter_r]
 
   # constant for ready signal
   set const_vcc [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_vcc ]
@@ -644,6 +648,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   }
 
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/s_axis_h2c]
+  set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_aw_req]
+  set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_w]
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_ar_req]
 
 #=============================================
@@ -854,7 +860,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ACLK] \
-      [get_bd_pins axis_dwidth_converter_0/aclk] \
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_h2c/S03_AXIS_ACLK] \
+      [get_bd_pins axis_dwidth_converter_w/aclk] \
+      [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aclk] \
       [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
@@ -867,7 +876,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net -net pl_clk1_out \
-            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ACLK] \
+            [get_bd_pins axis_ic_qdma_h2c/s04_AXIS_ACLK] \
             [get_bd_pins axis_ic_h2c_req_in/M*_ACLK] \
             [get_bd_pins axis_ic_h2c_req_out/S*_ACLK] \
             [get_bd_pins axis_ic_h2c_req_out/M*_ACLK]
@@ -978,7 +987,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ARESETN] \
-      [get_bd_pins axis_dwidth_converter_0/aresetn] \
+      [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_h2c/S03_AXIS_ARESETN] \
+      [get_bd_pins axis_dwidth_converter_w/aresetn] \
+      [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN]
@@ -992,7 +1004,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
-            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_ARESETN] \
+            [get_bd_pins axis_ic_qdma_h2c/s04_AXIS_ARESETN] \
             [get_bd_pins axis_ic_h2c_req_in/M*_ARESETN] \
             [get_bd_pins axis_ic_h2c_req_out/S*_ARESETN] \
             [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN]
@@ -1296,14 +1308,14 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   # H2C Data to XDMA
 if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M01_AXIS] \
-            [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
+            [get_bd_intf_pins axis_dwidth_converter_w/S_AXIS]
 } else {
       connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/M01_AXIS] \
-            [get_bd_intf_pins axis_dwidth_converter_0/S_AXIS]
+            [get_bd_intf_pins axis_dwidth_converter_w/S_AXIS]
 }
 
   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/s_axis_h2c] \
-        [get_bd_intf_pins axis_dwidth_converter_0/M_AXIS]
+        [get_bd_intf_pins axis_dwidth_converter_w/M_AXIS]
 
   # H2C bypass in interface of QDMA
 #   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/S_AXIS]
@@ -1313,10 +1325,10 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_axis_tdest_width_converter/M_AXIS]
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_intf_net [get_bd_intf_pins u_axis_tdest_width_converter/M_AXIS] \
-            [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
+            [get_bd_intf_pins axis_ic_qdma_h2c/s04_AXIS]
 
       connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
-            [get_bd_pins axis_ic_qdma_h2c/S02_AXIS_tdest]
+            [get_bd_pins axis_ic_qdma_h2c/s04_AXIS_tdest]
 
       connect_bd_intf_net [get_bd_intf_pins u_ar_to_bd_pktizer/s_axis_ar_req] \
             [get_bd_intf_pins axis_ic_qdma_c2h/M02_AXIS]
@@ -1418,6 +1430,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ecc] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
+  
+  # C2H bypass in interface of QDMA
+  connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_aw_req] \
+        [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
+  
+  connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_w] \
+        [get_bd_intf_pins axis_dwidth_converter_r/S_AXIS]
+  
+  connect_bd_intf_net [get_bd_intf_pins axis_dwidth_converter_r/M_AXIS] \
+        [get_bd_intf_pins axis_ic_qdma_h2c/S03_AXIS]
   
   # CMPT interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_data] \
