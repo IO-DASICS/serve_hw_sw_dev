@@ -308,7 +308,7 @@ proc create_root_design { parentCell } {
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_mcdma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {4} \
+  set_property -dict [ list CONFIG.NUM_MI {5} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
@@ -344,8 +344,8 @@ proc create_root_design { parentCell } {
   #==================================================
 
   set axis_ic_qdma_h2c_num_out 2
-  set axis_ic_qdma_h2c_num_in 4
-  set axis_ic_qdma_c2h_num_out 2
+  set axis_ic_qdma_h2c_num_in 5
+  set axis_ic_qdma_c2h_num_out 4
   set axis_ic_qdma_c2h_num_in 1
 
   if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -361,7 +361,9 @@ proc create_root_design { parentCell } {
   # AXI-Stream IC (AXIS-IC) of the H2C port of QDMA
   # S00 port: QDMA H2C data
   # S01 port: QDMA bypass out, for debug
-  # S02 port: XDMA ar_req input, when ar_bridge_en is true
+  # S02 port: XDMA w input
+  # S03 port: XDMA aw_req input
+  # S04 port: XDMA ar_req input, when ar_bridge_en is true
   # M00 port: (QE) to QE MCDMA
   # M01 port (tdest=0x26): (Data) to XDMA AXIB_R input, when r_bridge_en is false
   # When R bridge is enabled, data is also routed to QE MCDMA, thus only 1 M port
@@ -422,10 +424,29 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             CONFIG.M02_AXIS_HIGHTDEST {0x0000001F} ] $axis_ic_qdma_c2h 
 } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000001D} \
+            CONFIG.M00_AXIS_HIGHTDEST {0x00000015} \
             CONFIG.M01_AXIS_BASETDEST {0x0000001E} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000001E} ] $axis_ic_qdma_c2h 
+            CONFIG.M01_AXIS_HIGHTDEST {0x0000001E} \
+            CONFIG.M02_AXIS_BASETDEST {0x00000016} \
+            CONFIG.M02_AXIS_HIGHTDEST {0x0000001D} \
+            CONFIG.M03_AXIS_BASETDEST {0x00000021} \
+            CONFIG.M03_AXIS_HIGHTDEST {0x00000021} ] $axis_ic_qdma_c2h 
 }
+
+  set axis_ic_qdma_c2h_data [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h_data ]
+  set_property -dict [ list CONFIG.NUM_SI {2} \
+        CONFIG.NUM_MI {1} \
+        CONFIG.ENABLE_ADVANCED_OPTIONS {1} \
+        CONFIG.XBAR_TDATA_NUM_BYTES.VALUE_SRC {USER} \
+        CONFIG.XBAR_TDATA_NUM_BYTES {64} \
+        CONFIG.ARB_ON_TLAST {1} \
+        CONFIG.ARB_ON_MAX_XFERS {0} \
+        CONFIG.M00_FIFO_MODE {1} \
+        CONFIG.M00_FIFO_DEPTH {64} \
+        CONFIG.M01_FIFO_MODE {1} \
+        CONFIG.M01_FIFO_DEPTH {64} \
+        CONFIG.S00_FIFO_MODE {1} \
+        CONFIG.S00_FIFO_DEPTH {64} ] $axis_ic_qdma_c2h_data 
 
   set axis_ic_h2c_req_in [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_in ]
   set_property -dict [ list CONFIG.NUM_SI {1} \
@@ -543,6 +564,14 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set_property -dict [list CONFIG.C_ALL_INPUTS {1}] [get_bd_cells axi_gpio_1]
   set_property -dict [list CONFIG.C_IS_DUAL {1} CONFIG.C_ALL_INPUTS_2 {1}] [get_bd_cells axi_gpio_1]
 
+  create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_pfch_tag
+  set_property -dict [list CONFIG.C_ALL_INPUTS {1}] [get_bd_cells axi_gpio_pfch_tag]
+  set_property -dict [list CONFIG.C_IS_DUAL {1} \
+      CONFIG.C_ALL_INPUTS {0} \
+      CONFIG.C_ALL_INPUTS_2 {0} \
+      CONFIG.C_ALL_OUTPUTS {1} \
+      CONFIG.C_ALL_OUTPUTS_2 {1} ] [get_bd_cells axi_gpio_pfch_tag]
+
   create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0
   set_property -dict [list CONFIG.C_SIZE {1}] [get_bd_cells util_vector_logic_0]
 
@@ -599,6 +628,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
+  set block_name ar_to_bd_pktizer 
+  set block_cell_name u_aw_to_bd_pktizer
+  if { [catch {set u_aw_to_bd_pktizer [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_aw_to_bd_pktizer eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
   set block_name axis_tvalid_gating 
   set block_cell_name u_axis_tvalid_gating
   if { [catch {set u_axis_tvalid_gating [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
@@ -625,6 +664,36 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
   } elseif { $u_xdma_rp_axi_bridge eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
+  set block_name qdma_c2h_byp_ctrl
+  set block_cell_name u_qdma_c2h_byp_ctrl
+  if { [catch {set u_qdma_c2h_byp_ctrl [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_qdma_c2h_byp_ctrl eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
+  set block_name qdma_c2h_byp_gating
+  set block_cell_name u_qdma_c2h_byp_gating
+  if { [catch {set u_qdma_c2h_byp_gating [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_qdma_c2h_byp_gating eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
+  set block_name w_data_connector
+  set block_cell_name u_w_data_connector
+  if { [catch {set u_w_data_connector [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_w_data_connector eq "" } {
         catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
         return 1
   }
@@ -831,6 +900,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_mcdma_mmio/M01_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M02_ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/M03_ACLK] \
+      [get_bd_pins axi_ic_mcdma_mmio/M04_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/*ACLK] \
       [get_bd_pins axi_nvme_qe_dma_*/s_axi_lite_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
@@ -891,10 +961,18 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] \
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aclk] \
       [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aclk] \
+      [get_bd_pins u_qdma_c2h_byp_ctrl/axi_aclk] \
+      [get_bd_pins u_qdma_c2h_byp_gating/axi_aclk] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_h2c/S04_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h/M03_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h_data/ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M*_AXIS_ACLK] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S*_AXIS_ACLK] \
       [get_bd_pins u_axis_tvalid_gating/s_axib_aclk] \
       [get_bd_pins packet_counter_6/clk] \
       [get_bd_pins packet_counter_7/clk]
@@ -975,6 +1053,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 	[get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] \
       [get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] \
       [get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] \
+      [get_bd_pins axi_ic_mcdma_mmio/M04_ARESETN] \
       [get_bd_pins axi_gpio_*/s_axi_aresetn] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
@@ -1047,10 +1126,18 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] \
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aresetn] \
       [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aresetn] \
+      [get_bd_pins u_qdma_c2h_byp_ctrl/axi_aresetn] \
+      [get_bd_pins u_qdma_c2h_byp_gating/axi_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S01_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_h2c/s04_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_c2h/M03_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_c2h_data/ARESETN] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M*_AXIS_ARESETN] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S*_AXIS_ARESETN] \
       [get_bd_pins u_axis_tvalid_gating/s_axib_aresetn] \
       [get_bd_pins packet_counter_6/resetn] \
       [get_bd_pins packet_counter_7/resetn]
@@ -1431,6 +1518,46 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ecc] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
   
+  # C2H bypass out interfacce of QDMA
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_c2h_byp_ctrl/m_axis_c2h_byp_out] \
+        [get_bd_intf_pins axis_ic_qdma_h2c/S04_AXIS]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_dsc] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_dsc]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_st_mm] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_st_mm]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_dsc_sz] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_dsc_sz]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_qid] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_qid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_error] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_error]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_func] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_func]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_cidx] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_cidx]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_port_id] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_port_id]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_pfch_tag] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_pfch_tag]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_fmt] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_fmt]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_valid] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_valid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_ready] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_ready]
+  
   # C2H bypass in interface of QDMA
   connect_bd_intf_net [get_bd_intf_pins u_xdma_rp_axi_bridge/m_axis_aw_req] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
@@ -1440,6 +1567,58 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   connect_bd_intf_net [get_bd_intf_pins axis_dwidth_converter_r/M_AXIS] \
         [get_bd_intf_pins axis_ic_qdma_h2c/S03_AXIS]
+
+  connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h/M03_AXIS] \
+        [get_bd_intf_pins u_aw_to_bd_pktizer/s_axis_ar_req]
+
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_c2h_byp_ctrl/s_axis_c2h_byp_in] \
+        [get_bd_intf_pins u_aw_to_bd_pktizer/m_axis_h2c_byp_st]
+
+#   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_w_data_connector/s_axis]
+#   set_property CONFIG.FREQ_HZ 250000000 [get_bd_intf_pins u_w_data_connector/m_axis]
+
+  connect_bd_intf_net [get_bd_intf_pins u_w_data_connector/s_axis] \
+        [get_bd_intf_pins axis_ic_qdma_c2h/M02_AXIS]
+
+  connect_bd_intf_net [get_bd_intf_pins u_w_data_connector/m_axis] \
+        [get_bd_intf_pins axis_ic_qdma_c2h_data/S00_AXIS]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_addr] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_addr]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_qid] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_qid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_error] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_error]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_func] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_func]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_port_id] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_port_id]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_pfch_tag] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_pfch_tag]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_valid] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_valid]
+
+  connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_ready] \
+        [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_ready]
+
+  # C2H bypass gating
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_should_send] \
+        [get_bd_pins u_qdma_c2h_byp_gating/aw_req_should_send]
+  
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_sent] \
+        [get_bd_pins u_qdma_c2h_byp_gating/aw_req_sent]
+  
+  connect_bd_net [get_bd_pins u_w_data_connector/w_should_send] \
+        [get_bd_pins u_qdma_c2h_byp_gating/w_should_send]
+  
+  connect_bd_net [get_bd_pins u_w_data_connector/w_sent] \
+        [get_bd_pins u_qdma_c2h_byp_gating/w_sent]
   
   # CMPT interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_data] \
@@ -1472,8 +1651,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tready] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tready]
 
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/s_axis_c2h] \
+  connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h_data/S01_AXIS] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS]
+
+  connect_bd_intf_net [get_bd_intf_pins u_qdma_ep_axis_wrapper/s_axis_c2h] \
+        [get_bd_intf_pins axis_ic_qdma_c2h_data/M00_AXIS]
   # AXI MCDMA for NVMe QE delivery
   set i 0
   set j 0
@@ -1506,8 +1688,12 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
   connect_bd_net [get_bd_pins u_qdma_h2c_byp_ctrl/cidx_regs] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_lsb] [get_bd_pins axi_gpio_pfch_tag/gpio_io_o]
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_msb] [get_bd_pins axi_gpio_pfch_tag/gpio2_io_o]
+
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M04_AXI] [get_bd_intf_pins axi_gpio_pfch_tag/S_AXI]
 
 #==============================================
 # GT Port connection
@@ -1657,6 +1843,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_1/S_AXI/Reg] -force
+assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_pfch_tag/S_AXI/Reg] -force
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
