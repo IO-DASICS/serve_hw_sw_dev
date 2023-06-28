@@ -6,7 +6,9 @@ module qdma_c2h_byp_gating (
     output aw_req_should_send,
 
     input w_sent,
-    output w_should_send
+    output w_should_send,
+
+    output [31:0] idxs
 );
 
     reg [9:0] aw_idx;
@@ -25,5 +27,8 @@ module qdma_c2h_byp_gating (
 
     assign aw_req_should_send = (aw_idx + 1) != w_idx;
     assign w_should_send = aw_idx != w_idx;
+
+    assign idxs[9:0] = w_idx;
+    assign idxs[25:16] = aw_idx;
 
 endmodule
