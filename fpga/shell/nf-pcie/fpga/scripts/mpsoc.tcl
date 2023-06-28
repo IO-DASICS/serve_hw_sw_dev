@@ -360,10 +360,11 @@ proc create_root_design { parentCell } {
   #==================================================
   # AXI-Stream IC (AXIS-IC) of the H2C port of QDMA
   # S00 port: QDMA H2C data
-  # S01 port: QDMA bypass out, for debug
-  # S02 port: XDMA w input
-  # S03 port: XDMA aw_req input
-  # S04 port: XDMA ar_req input, when ar_bridge_en is true
+  # S01 port: QDMA H2C bypass out, for debug (tdest 0x1F, tid 0x1F)
+  # S02 port: XDMA aw_req input (tdest 0x1F, tid 0x21)
+  # S03 port: XDMA w input (tdest 0x1F, tid 0x20)
+  # S04 port: QDMA C2H bypass out, for debug (tdest 0x1E, tid 0x22)
+  # S05 port: XDMA ar_req input, when ar_bridge_en is true
   # M00 port: (QE) to QE MCDMA
   # M01 port (tdest=0x26): (Data) to XDMA AXIB_R input, when r_bridge_en is false
   # When R bridge is enabled, data is also routed to QE MCDMA, thus only 1 M port

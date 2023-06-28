@@ -125,8 +125,8 @@ module qdma_c2h_byp_ctrl (
 
     assign c2h_byp_in_st_0_error = 1'b0;
 
-    assign m_axis_c2h_byp_out_tdest = 8'h22;
-    assign m_axis_c2h_byp_out_tid = m_axis_c2h_byp_out_tdest;
+    assign m_axis_c2h_byp_out_tdest = 8'h1E;
+    assign m_axis_c2h_byp_out_tid = 8'h22;
     assign m_axis_c2h_byp_out_tvalid = c2h_byp_out_0_valid;
     assign c2h_byp_out_0_ready = m_axis_c2h_byp_out_tready;
     assign m_axis_c2h_byp_out_tkeep = 64'hFFFFFFFFFFFFFFFF;
