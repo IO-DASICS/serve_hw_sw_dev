@@ -396,7 +396,9 @@ proc create_root_design { parentCell } {
   # S00 port: from QE MCDMA
   # M00 port (tdest<0x1e): to QDMA data
   # M01 port (tdest=0x1e): to XDMA AXIB_R input, when r_bridge_en is true
-  # M02 port (tdest=0x1f): to QDMA bypass in, when ar_bridge_en is true
+  # M02 port (tdest=0x1f): to QDMA H2C bypass in, when ar_bridge_en is true
+  #    (0x16<=tdest<0x1e): to QDMA C2H data input, when w bridge is enabled
+  # M03 port (tdest=0x21): to QDMA C2H bypass in, when aw_bridge is enabled
   #==================================================
 
   set axis_ic_qdma_c2h [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h ]
