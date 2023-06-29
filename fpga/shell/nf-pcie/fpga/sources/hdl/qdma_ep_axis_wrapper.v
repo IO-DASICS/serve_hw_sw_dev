@@ -133,6 +133,7 @@ module qdma_ep_axis_wrapper(
 
   wire end_of_packet;
   wire is_admin_queue;
+  wire c2h_is_data_queue;
 
   always @ (posedge axi_aclk)
   begin
@@ -153,6 +154,7 @@ module qdma_ep_axis_wrapper(
   assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
   assign is_admin_queue = (m_axis_c2h_0_ctrl_qid < 11'd16);
   assign h2c_is_data_queue = (s_axis_h2c_0_qid >= 11'h16) && (s_axis_h2c_0_qid <= 11'h1D);
+  assign c2h_is_data_queue = (s_axis_c2h_tid >= 8'h16) && (s_axis_c2h_tid <= 8'h1D);
 
   assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'h26 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
@@ -171,8 +173,8 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ecc           = 7'd0;
   assign m_axis_c2h_0_tcrc          = 32'd0;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
-  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : 16'd16);
-  assign m_axis_c2h_0_mty = (is_admin_queue ? 6'b0 : 6'd48);
+  assign m_axis_c2h_0_ctrl_len = ((is_admin_queue | c2h_is_data_queue) ? 16'd4160 : 16'd16);
+  assign m_axis_c2h_0_mty = ((is_admin_queue | c2h_is_data_queue) ? 6'b0 : 6'd48);
   assign m_axis_c2h_0_ctrl_marker   = 1'b0;
   assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
 
