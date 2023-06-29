@@ -29,6 +29,6 @@ module w_data_connector (
     assign m_axis_tvalid = s_axis_tvalid & w_should_send;
     assign s_axis_tready = m_axis_tready & w_should_send;
 
-    assign w_sent = m_axis_tvalid & s_axis_tready;
+    assign w_sent = m_axis_tvalid & s_axis_tready & m_axis_tlast;
 
 endmodule
