@@ -446,10 +446,12 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         CONFIG.ARB_ON_MAX_XFERS {0} \
         CONFIG.M00_FIFO_MODE {1} \
         CONFIG.M00_FIFO_DEPTH {64} \
-        CONFIG.M01_FIFO_MODE {1} \
-        CONFIG.M01_FIFO_DEPTH {64} \
+        CONFIG.M00_AXIS_BASETDEST {0x00000000} \
+        CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} \
         CONFIG.S00_FIFO_MODE {1} \
-        CONFIG.S00_FIFO_DEPTH {64} ] $axis_ic_qdma_c2h_data 
+        CONFIG.S00_FIFO_DEPTH {64} \
+        CONFIG.S01_FIFO_MODE {1} \
+        CONFIG.S01_FIFO_DEPTH {64} ] $axis_ic_qdma_c2h_data 
 
   set axis_ic_h2c_req_in [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_in ]
   set_property -dict [ list CONFIG.NUM_SI {1} \
@@ -488,6 +490,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         CONFIG.ARB_ON_MAX_XFERS {0} \
         CONFIG.M00_FIFO_MODE {1} \
         CONFIG.M00_FIFO_DEPTH {64} \
+        CONFIG.M00_AXIS_BASETDEST {0x00000000} \
+        CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} \
         CONFIG.S00_FIFO_MODE {1} \
         CONFIG.S00_FIFO_DEPTH {64} \
         CONFIG.S01_FIFO_MODE {1} \
