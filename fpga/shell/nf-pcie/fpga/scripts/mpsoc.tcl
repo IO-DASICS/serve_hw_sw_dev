@@ -1897,19 +1897,26 @@ while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
   
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tready] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tready] \
-      [get_bd_pins tdest_cmp_6/tready] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tvalid] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tvalid] \
-      [get_bd_pins tdest_cmp_6/tvalid] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tvalid]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
-connect_bd_net [get_bd_pins util_vector_logic_0/Res] \
+connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tready] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tready] \
+      [get_bd_pins tdest_cmp_6/tready]
+
+connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tvalid] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tvalid] \
+      [get_bd_pins tdest_cmp_6/tvalid]
+
+connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tlast] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tlast] \
       [get_bd_pins tdest_cmp_6/tlast]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \

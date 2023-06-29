@@ -2,7 +2,7 @@ module w_data_connector (
     // From W data
 	input [511:0]    s_axis_tdata,
 	input           s_axis_tlast,
-	input [ 3:0]    s_axis_tdest,
+	input [ 7:0]    s_axis_tdest,
 	input [ 7:0]   	s_axis_tid,
 	input [63:0]    s_axis_tkeep,
 	input           s_axis_tvalid,
@@ -11,7 +11,7 @@ module w_data_connector (
     // To C2H data AXIS IC
 	output [511:0]  m_axis_tdata,
 	output          m_axis_tlast,
-	output [ 3:0]   m_axis_tdest,
+	output [ 7:0]   m_axis_tdest,
 	output [ 7:0]   m_axis_tid,
 	output [63:0]   m_axis_tkeep,
 	output          m_axis_tvalid,
