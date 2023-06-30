@@ -175,7 +175,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ecc           = 7'd0;
   assign m_axis_c2h_0_tcrc          = 32'd0;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
-  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : (c2h_is_data_queue ? 16'd512 : 16'd16));
+  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : (c2h_is_data_queue ? s_axis_c2h_tuser : 16'd16));
   assign m_axis_c2h_0_mty = ~m_axis_c2h_0_ctrl_len[5:0] + 1;
   assign m_axis_c2h_0_ctrl_marker   = 1'b0;
   assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
