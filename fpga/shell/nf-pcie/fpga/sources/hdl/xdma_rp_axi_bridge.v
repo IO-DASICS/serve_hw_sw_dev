@@ -67,6 +67,7 @@ module xdma_rp_axi_bridge (
 	m_axis_w_tlast,
 	m_axis_w_tdest,
 	m_axis_w_tid,
+	m_axis_w_tuser,
 	m_axis_w_tkeep,
 	m_axis_w_tvalid,
 	m_axis_w_tready
@@ -142,12 +143,16 @@ output 								m_axis_w_tlast;
 output [7:0] 						m_axis_w_tdest;
 output [7:0] 						m_axis_w_tid;
 output [15:0] 						m_axis_w_tkeep;
+output [15:0] 						m_axis_w_tuser;
 output 								m_axis_w_tvalid;
 input 								m_axis_w_tready;
 
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
 wire    [127 : 0]                   s_axis_h2c_tdata_mask;
+wire    [  8 : 0]   				c2h_burst_len;
+
+assign c2h_burst_len = {1'b0, s_axib_awlen} + 9'd1;
 
 assign s_axis_h2c_tdata_mask = {{8{s_axis_h2c_tkeep[15]}}, 
                                 {8{s_axis_h2c_tkeep[14]}},
@@ -210,6 +215,7 @@ assign m_axis_w_tdata  = s_axib_wdata;
 assign m_axis_w_tlast  = s_axib_wlast;
 assign m_axis_w_tdest  = 8'h1F;
 assign m_axis_w_tid    = {3'b0, s_axib_awaddr[62:58]} + 11'h15;
+assign m_axis_w_tuser  = {3'b0, c2h_burst_len, 4'b0};
 assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid;
 assign s_axib_wready   = m_axis_w_tready;
