@@ -25,9 +25,9 @@ module w_data_connector (
 
     assign m_axis_tdata = s_axis_tdata;
     assign m_axis_tlast = s_axis_tlast;
-    assign m_axis_tdest = m_axis_tdest;
-    assign m_axis_tid = m_axis_tid;
-    assign m_axis_tuser = m_axis_tuser;
+    assign m_axis_tdest = s_axis_tdest;
+    assign m_axis_tid = s_axis_tid;
+    assign m_axis_tuser = s_axis_tuser;
     assign m_axis_tkeep = s_axis_tkeep;
     assign m_axis_tvalid = s_axis_tvalid & w_should_send;
     assign s_axis_tready = m_axis_tready & w_should_send;
