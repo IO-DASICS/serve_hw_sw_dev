@@ -149,12 +149,12 @@ module qdma_c2h_byp_ctrl (
     assign c2h_byp_in_sent = c2h_byp_in_st_0_valid & c2h_byp_in_st_0_ready;
 
     assign pfch_tag[0] = pfch_tag_lsb[6:0];
-    assign pfch_tag[1] = pfch_tag_lsb[13:7];
-    assign pfch_tag[2] = pfch_tag_lsb[20:14];
-    assign pfch_tag[3] = pfch_tag_lsb[27:21];
-    assign pfch_tag[4] = {pfch_tag_msb[2:0], pfch_tag_lsb[31:28]};
-    assign pfch_tag[5] = pfch_tag_msb[9:3];
-    assign pfch_tag[6] = pfch_tag_msb[16:10];
-    assign pfch_tag[7] = pfch_tag_msb[23:17];
+    assign pfch_tag[1] = pfch_tag_lsb[13:8];
+    assign pfch_tag[2] = pfch_tag_lsb[22:16];
+    assign pfch_tag[3] = pfch_tag_lsb[30:24];
+    assign pfch_tag[4] = pfch_tag_msb[6:0];
+    assign pfch_tag[5] = pfch_tag_msb[13:8];
+    assign pfch_tag[6] = pfch_tag_msb[22:16];
+    assign pfch_tag[7] = pfch_tag_msb[30:24];
 
 endmodule
