@@ -180,7 +180,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ctrl_marker   = 1'b0;
   assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
 
-  assign m_axis_c2h_cmpt_tdata = {496'b0, 16'd512};
+  assign m_axis_c2h_cmpt_tdata = {496'b0, m_axis_c2h_0_ctrl_len};
   assign m_axis_c2h_cmpt_size = 2'b0;
   assign m_axis_c2h_cmpt_dpar[0] = ^m_axis_c2h_cmpt_tdata[31:0];
   assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
