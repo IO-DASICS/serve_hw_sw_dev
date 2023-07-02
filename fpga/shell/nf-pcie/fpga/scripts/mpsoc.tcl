@@ -545,8 +545,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         CONFIG.CONST_VAL {0x1f} ] $const_ar_req_tdest
 
   set const_w_data_tid [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_w_data_tid ]
-  set_property -dict [list CONFIG.CONST_WIDTH {8} \
-        CONFIG.CONST_VAL {0x16} ] $const_w_data_tid
+  set_property -dict [list CONFIG.CONST_WIDTH {16} \
+        CONFIG.CONST_VAL {0x200} ] $const_w_data_tid
 
   # Create instance: IBUFDS_GTE for PCIe RP #0 reference clock
   set pcie_rc_ref_clk_buf_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_ds_buf:2.1 pcie_rc_ref_clk_buf_0 ]
@@ -1918,8 +1918,8 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tlast] \
       [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tlast] \
       [get_bd_pins tdest_cmp_6/tlast]
 
-connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tid] \
-      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tid] \
+connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tuser] \
+      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tuser] \
       [get_bd_pins tdest_cmp_6/tdest]
 
 connect_bd_net [get_bd_pins const_w_data_tid/dout] \
@@ -1937,8 +1937,8 @@ connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M02_axis_tlast] \
       [get_bd_pins u_w_data_connector/s_axis_tlast] \
       [get_bd_pins tdest_cmp_7/tlast]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M02_axis_tid] \
-      [get_bd_pins u_w_data_connector/s_axis_tid] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M02_axis_tuser] \
+      [get_bd_pins u_w_data_connector/s_axis_tuser] \
       [get_bd_pins tdest_cmp_7/tdest]
 
 connect_bd_net [get_bd_pins const_w_data_tid/dout] \

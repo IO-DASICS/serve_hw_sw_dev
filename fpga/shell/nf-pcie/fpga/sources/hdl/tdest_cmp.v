@@ -2,8 +2,8 @@ module tdest_cmp (
     input tlast,
     input tvalid,
     input tready,
-    input [3:0] tdest,
-    input [3:0] target,
+    input [15:0] tdest,
+    input [15:0] target,
     output out
 );
     wire dst_match;
