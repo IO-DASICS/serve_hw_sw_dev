@@ -25,7 +25,7 @@ module axis_tid_as_tdest (
     assign m_axis_tdest = s_axis_tid;
     assign m_axis_tid = s_axis_tid;
     assign m_axis_tkeep = s_axis_tkeep;
-    assign m_axis_tuser = s_axis_tuser;
+    assign m_axis_tuser = 16'd512;
     assign m_axis_tvalid = s_axis_tvalid;
     assign s_axis_tready = m_axis_tready;
 

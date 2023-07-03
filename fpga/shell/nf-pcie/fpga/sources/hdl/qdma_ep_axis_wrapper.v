@@ -126,7 +126,7 @@ module qdma_ep_axis_wrapper(
   input         s_axis_c2h_tvalid;
   input [63:0]  s_axis_c2h_tkeep;
   input [7:0]   s_axis_c2h_tid;
-  input [15:0]  s_axis_c2h_tuser;
+  input [63:0]  s_axis_c2h_tuser;
 
   output        h2c_is_data_queue;
 
@@ -175,15 +175,16 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ecc           = 7'd0;
   assign m_axis_c2h_0_tcrc          = 32'd0;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
-  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : (c2h_is_data_queue ? s_axis_c2h_tuser : 16'd16));
+  assign m_axis_c2h_0_ctrl_len = (is_admin_queue ? 16'd4160 : (c2h_is_data_queue ? s_axis_c2h_tuser[15:0] : 16'd16));
   assign m_axis_c2h_0_mty = ~m_axis_c2h_0_ctrl_len[5:0] + 1;
   assign m_axis_c2h_0_ctrl_marker   = 1'b0;
   assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
 
-  assign m_axis_c2h_cmpt_tdata = {496'b0, m_axis_c2h_0_ctrl_len};
+  assign m_axis_c2h_cmpt_tdata = {448'b0, s_axis_c2h_tuser};
   assign m_axis_c2h_cmpt_size = 2'b0;
   assign m_axis_c2h_cmpt_dpar[0] = ^m_axis_c2h_cmpt_tdata[31:0];
-  assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
+  assign m_axis_c2h_cmpt_dpar[1] = ^m_axis_c2h_cmpt_tdata[63:32];
+  assign m_axis_c2h_cmpt_dpar[15:2] = 14'h3FFF;
   assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
   assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
   assign m_axis_c2h_cmpt_ctrl_user_trig = 1'b0;
