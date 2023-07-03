@@ -941,7 +941,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
       connect_bd_net -net pl_clk1_out [get_bd_pins packet_counter_$i/clk]
       incr i 1
   }
@@ -986,7 +986,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ACLK] \
       [get_bd_pins axis_dwidth_converter_w/aclk] \
       [get_bd_pins axis_dwidth_converter_r/aclk] \
-      [get_bd_pins packet_counter_6/clk] \
       [get_bd_pins packet_counter_7/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1080,7 +1079,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN]
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
       connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
             [get_bd_pins packet_counter_$i/resetn]
       incr i 1
@@ -1152,7 +1151,6 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ARESETN] \
       [get_bd_pins axis_dwidth_converter_w/aresetn] \
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
-      [get_bd_pins packet_counter_6/resetn] \
       [get_bd_pins packet_counter_7/resetn]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1313,7 +1311,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 #==============================================
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 3}]} {
     # H2C interface of QDMA
     connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
           [get_bd_pins tdest_cmp_$i/tdest] \
@@ -1880,7 +1878,7 @@ while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
 validate_bd_design
 
 set i 0
-while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
+while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 3}]} {
       connect_bd_net [get_bd_pins axis_ic_h2c_req_in/M0${i}_AXIS_tready] \
             [get_bd_pins u_axis_ic_connector${i}/s_axis_ic_tready] \
             [get_bd_pins tdest_cmp_$i/tready]
@@ -1908,20 +1906,39 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
-connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tready] \
-      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tready] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_tready] \
+      [get_bd_pins u_axis_tid_as_tdest_0/M_AXIS_tready] \
+      [get_bd_pins tdest_cmp_5/tready]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_tvalid] \
+      [get_bd_pins u_axis_tid_as_tdest_0/M_AXIS_tvalid] \
+      [get_bd_pins tdest_cmp_5/tvalid]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_tlast] \
+      [get_bd_pins u_axis_tid_as_tdest_0/M_AXIS_tlast] \
+      [get_bd_pins tdest_cmp_5/tlast]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_tuser] \
+      [get_bd_pins u_axis_tid_as_tdest_0/M_AXIS_tuser] \
+      [get_bd_pins tdest_cmp_5/tdest]
+
+connect_bd_net [get_bd_pins const_w_data_tid/dout] \
+      [get_bd_pins tdest_cmp_5/target]
+
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/M_AXIS_MM2S_tready] \
+      [get_bd_pins u_axis_tid_as_tdest_0/S_AXIS_tready] \
       [get_bd_pins tdest_cmp_6/tready]
 
-connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tvalid] \
-      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tvalid] \
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/M_AXIS_MM2S_tvalid] \
+      [get_bd_pins u_axis_tid_as_tdest_0/S_AXIS_tvalid] \
       [get_bd_pins tdest_cmp_6/tvalid]
 
-connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tlast] \
-      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tlast] \
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/M_AXIS_MM2S_tlast] \
+      [get_bd_pins u_axis_tid_as_tdest_0/S_AXIS_tlast] \
       [get_bd_pins tdest_cmp_6/tlast]
 
-connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_c2h_tuser] \
-      [get_bd_pins axis_ic_qdma_c2h_data/M00_AXIS_tuser] \
+connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/M_AXIS_MM2S_tuser] \
+      [get_bd_pins u_axis_tid_as_tdest_0/S_AXIS_tuser] \
       [get_bd_pins tdest_cmp_6/tdest]
 
 connect_bd_net [get_bd_pins const_w_data_tid/dout] \
