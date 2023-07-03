@@ -258,27 +258,23 @@ assign len_fifo_wr_data  = {3'b0, c2h_burst_len, 4'b0};
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
 		next_aw_pkt_is_new <= 1'b1;
-	end else if (s_axib_awready & m_axis_aw_req_tvalid & m_axis_aw_req_tlast) begin
-		next_aw_pkt_is_new <= 1'b1;
 	end else if (s_axib_awready & m_axis_aw_req_tvalid) begin
-		next_aw_pkt_is_new <= 1'b0;
+		next_aw_pkt_is_new <= m_axis_aw_req_tlast;
 	end
 end
 
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
 		next_w_pkt_is_new <= 1'b1;
-	end else if (s_axib_wready & m_axis_w_tvalid & m_axis_w_tlast) begin
-		next_w_pkt_is_new <= 1'b1;
 	end else if (s_axib_wready & m_axis_w_tvalid) begin
-		next_w_pkt_is_new <= 1'b0;
+		next_w_pkt_is_new <= m_axis_w_tlast;
 	end
 end
 
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
 		cur_w_len <= 16'b0;
-	end else if (len_fifo_rd_en) begin
+	end else if (new_w_pkt) begin
 		cur_w_len <= len_fifo_rd_data;
 	end
 end
