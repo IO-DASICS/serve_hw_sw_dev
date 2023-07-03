@@ -70,7 +70,14 @@ module xdma_rp_axi_bridge (
 	m_axis_w_tuser,
 	m_axis_w_tkeep,
 	m_axis_w_tvalid,
-	m_axis_w_tready
+	m_axis_w_tready,
+
+	len_fifo_rd_en,
+	len_fifo_rd_data,
+	len_fifo_wr_en,
+	len_fifo_wr_data,
+	len_fifo_full,
+	len_fifo_empty
 
 );
 
@@ -147,10 +154,28 @@ output [15:0] 						m_axis_w_tuser;
 output 								m_axis_w_tvalid;
 input 								m_axis_w_tready;
 
+output								len_fifo_rd_en;
+input [15:0]						len_fifo_rd_data;
+output								len_fifo_wr_en;
+output  [15:0]						len_fifo_wr_data;
+input								len_fifo_full;
+input								len_fifo_empty;
+
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
 wire    [127 : 0]                   s_axis_h2c_tdata_mask;
 wire    [  8 : 0]   				c2h_burst_len;
+
+reg									next_aw_pkt_is_new;
+reg									next_w_pkt_is_new;
+
+wire								new_aw_pkt;
+wire								new_w_pkt;
+
+wire								aw_pkt_should_send;
+wire								w_pkt_should_send;
+
+reg	 [15:0]							cur_w_len;
 
 assign c2h_burst_len = {1'b0, s_axib_awlen} + 9'd1;
 
@@ -208,16 +233,54 @@ assign m_axis_aw_req_tlast  = s_axib_awvalid;
 assign m_axis_aw_req_tdest  = 8'h1F;
 assign m_axis_aw_req_tid  = 8'h21;
 assign m_axis_aw_req_tkeep  = 12'hFFF;
-assign m_axis_aw_req_tvalid = s_axib_awvalid;
-assign s_axib_awready       = m_axis_aw_req_tready;
+assign m_axis_aw_req_tvalid = s_axib_awvalid & aw_pkt_should_send;
+assign s_axib_awready       = m_axis_aw_req_tready & aw_pkt_should_send;
 
 assign m_axis_w_tdata  = s_axib_wdata;
 assign m_axis_w_tlast  = s_axib_wlast;
 assign m_axis_w_tdest  = 8'h1F;
 assign m_axis_w_tid    = {3'b0, s_axib_awaddr[62:58]} + 11'h15;
-assign m_axis_w_tuser  = {3'b0, c2h_burst_len, 4'b0};
+assign m_axis_w_tuser  = new_w_pkt ? len_fifo_rd_data : cur_w_len;
 assign m_axis_w_tkeep  = s_axib_wstrb;
-assign m_axis_w_tvalid = s_axib_wvalid;
-assign s_axib_wready   = m_axis_w_tready;
+assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
+assign s_axib_wready   = m_axis_w_tready & w_pkt_should_send;
+
+assign aw_pkt_should_send = ~(next_aw_pkt_is_new & len_fifo_full);
+assign w_pkt_should_send = ~(next_w_pkt_is_new & len_fifo_empty);
+
+assign new_aw_pkt = next_aw_pkt_is_new & s_axib_awready & m_axis_aw_req_tvalid;
+assign new_w_pkt = next_w_pkt_is_new & s_axib_wready & m_axis_w_tvalid;
+
+assign len_fifo_rd_en = new_w_pkt;
+assign len_fifo_wr_en = new_aw_pkt;
+assign len_fifo_wr_data  = {3'b0, c2h_burst_len, 4'b0};
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		next_aw_pkt_is_new <= 1'b1;
+	end else if (s_axib_awready & m_axis_aw_req_tvalid & m_axis_aw_req_tlast) begin
+		next_aw_pkt_is_new <= 1'b1;
+	end else if (s_axib_awready & m_axis_aw_req_tvalid) begin
+		next_aw_pkt_is_new <= 1'b0;
+	end
+end
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		next_w_pkt_is_new <= 1'b1;
+	end else if (s_axib_wready & m_axis_w_tvalid & m_axis_w_tlast) begin
+		next_w_pkt_is_new <= 1'b1;
+	end else if (s_axib_wready & m_axis_w_tvalid) begin
+		next_w_pkt_is_new <= 1'b0;
+	end
+end
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		cur_w_len <= 16'b0;
+	end else if (len_fifo_rd_en) begin
+		cur_w_len <= len_fifo_rd_data;
+	end
+end
 
 endmodule
