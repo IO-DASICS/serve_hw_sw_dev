@@ -604,6 +604,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 len_fifo
   set_property -dict [list CONFIG.Input_Data_Width {16} CONFIG.Output_Data_Width {16}] [get_bd_cells len_fifo]
 
+  create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 wid_fifo
+  set_property -dict [list CONFIG.Input_Data_Width {4} CONFIG.Output_Data_Width {4}] [get_bd_cells wid_fifo]
+
   set i 0
   while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
       set block_name tdest_cmp 
@@ -980,6 +983,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_w/aclk] \
       [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins len_fifo/clk] \
+      [get_bd_pins wid_fifo/clk] \
       [get_bd_pins packet_counter_7/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1140,6 +1144,7 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_w/aresetn] \
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins len_fifo/srst] \
+      [get_bd_pins wid_fifo/srst] \
       [get_bd_pins packet_counter_7/resetn]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1589,6 +1594,24 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   connect_bd_net [get_bd_pins len_fifo/rd_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_en]
+
+  connect_bd_net [get_bd_pins wid_fifo/full] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_full]
+  
+  connect_bd_net [get_bd_pins wid_fifo/empty] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_empty]
+  
+  connect_bd_net [get_bd_pins wid_fifo/din] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_wr_data]
+  
+  connect_bd_net [get_bd_pins wid_fifo/wr_en] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_wr_en]
+  
+  connect_bd_net [get_bd_pins wid_fifo/dout] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_rd_data]
+  
+  connect_bd_net [get_bd_pins wid_fifo/rd_en] \
+        [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_rd_en]
   
   connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_addr] \
         [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_addr]

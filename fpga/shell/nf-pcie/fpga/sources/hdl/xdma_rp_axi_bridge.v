@@ -77,7 +77,14 @@ module xdma_rp_axi_bridge (
 	len_fifo_wr_en,
 	len_fifo_wr_data,
 	len_fifo_full,
-	len_fifo_empty
+	len_fifo_empty,
+
+	wid_fifo_rd_en,
+	wid_fifo_rd_data,
+	wid_fifo_wr_en,
+	wid_fifo_wr_data,
+	wid_fifo_full,
+	wid_fifo_empty
 
 );
 
@@ -160,6 +167,13 @@ output								len_fifo_wr_en;
 output  [15:0]						len_fifo_wr_data;
 input								len_fifo_full;
 input								len_fifo_empty;
+
+output								wid_fifo_rd_en;
+input [3:0]							wid_fifo_rd_data;
+output								wid_fifo_wr_en;
+output  [3:0]						wid_fifo_wr_data;
+input								wid_fifo_full;
+input								wid_fifo_empty;
 
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
@@ -245,7 +259,7 @@ assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
 assign s_axib_wready   = m_axis_w_tready & w_pkt_should_send;
 
-assign aw_pkt_should_send = ~(next_aw_pkt_is_new & len_fifo_full);
+assign aw_pkt_should_send = ~(next_aw_pkt_is_new & (len_fifo_full | wid_fifo_full));
 assign w_pkt_should_send = ~(next_w_pkt_is_new & len_fifo_empty);
 
 assign new_aw_pkt = next_aw_pkt_is_new & s_axib_awready & m_axis_aw_req_tvalid;
@@ -279,8 +293,11 @@ always @ (posedge s_axib_aclk) begin
 	end
 end
 
-assign s_axib_bid = 4'b0;
-assign s_axib_bvalid = 1'b1;
+assign s_axib_bid = wid_fifo_rd_data;
+assign s_axib_bvalid = wid_fifo_rd_en;
 assign s_axib_bresp = 2'b0;
+assign wid_fifo_wr_en = m_axis_aw_req_tready & m_axis_aw_req_tvalid & m_axis_aw_req_tlast & ~wid_fifo_full;
+assign wid_fifo_wr_data = s_axib_awid;
+assign wid_fifo_rd_en = s_axib_bready & ~wid_fifo_empty;
 
 endmodule
