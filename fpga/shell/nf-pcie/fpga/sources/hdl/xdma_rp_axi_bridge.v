@@ -279,4 +279,8 @@ always @ (posedge s_axib_aclk) begin
 	end
 end
 
+assign s_axib_bid = 4'b0;
+assign s_axib_bvalid = 1'b1;
+assign s_axib_bresp = 2'b0;
+
 endmodule
