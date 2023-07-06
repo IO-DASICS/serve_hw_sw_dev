@@ -602,7 +602,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set_property -dict [ list CONFIG.NUM_PORTS {4} ] $counter_concat_1
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 len_fifo
-  set_property -dict [list CONFIG.Input_Data_Width {16} CONFIG.Output_Data_Width {16}] [get_bd_cells len_fifo]
+  set_property -dict [list CONFIG.Input_Data_Width {20} CONFIG.Output_Data_Width {20}] [get_bd_cells len_fifo]
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 wid_fifo
   set_property -dict [list CONFIG.Input_Data_Width {4} CONFIG.Output_Data_Width {4}] [get_bd_cells wid_fifo]
