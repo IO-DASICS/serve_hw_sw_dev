@@ -1946,11 +1946,11 @@ connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tready] \
       [get_bd_pins u_w_data_connector/m_axis_tready] \
       [get_bd_pins tdest_cmp_7/tready]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_axis_tvalid] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tvalid] \
       [get_bd_pins u_w_data_connector/m_axis_tvalid] \
       [get_bd_pins tdest_cmp_7/tvalid]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/S00_axis_tlast] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tlast] \
       [get_bd_pins u_w_data_connector/m_axis_tlast] \
       [get_bd_pins tdest_cmp_7/tlast]
 
