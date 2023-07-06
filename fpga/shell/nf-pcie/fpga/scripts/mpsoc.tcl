@@ -943,7 +943,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 4}]} {
       connect_bd_net -net pl_clk1_out [get_bd_pins packet_counter_$i/clk]
       incr i 1
   }
@@ -984,6 +984,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins len_fifo/clk] \
       [get_bd_pins wid_fifo/clk] \
+      [get_bd_pins packet_counter_4/clk] \
+      [get_bd_pins packet_counter_5/clk] \
+      [get_bd_pins packet_counter_6/clk] \
       [get_bd_pins packet_counter_7/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1077,7 +1080,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN]
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 1}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 4}]} {
       connect_bd_net [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] \
             [get_bd_pins packet_counter_$i/resetn]
       incr i 1
@@ -1145,6 +1148,9 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins len_fifo/srst] \
       [get_bd_pins wid_fifo/srst] \
+      [get_bd_pins packet_counter_4/resetn] \
+      [get_bd_pins packet_counter_5/resetn] \
+      [get_bd_pins packet_counter_6/resetn] \
       [get_bd_pins packet_counter_7/resetn]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
@@ -1964,11 +1970,18 @@ connect_bd_net [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tdest] \
 connect_bd_net [get_bd_pins axi_nvme_qe_dma_0/s_axis_s2mm_tdest] \
       [get_bd_pins qid_slice_to_tdest/Dout]
 
-set i 0
-while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
-      connect_bd_net [get_bd_pins tdest_cmp_$i/out] [get_bd_pins packet_counter_${i}/sig]
-      incr i 1
-}
+# set i 0
+# while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
+connect_bd_net [get_bd_pins tdest_cmp_0/out] [get_bd_pins packet_counter_0/sig]
+connect_bd_net [get_bd_pins tdest_cmp_1/out] [get_bd_pins packet_counter_1/sig]
+connect_bd_net [get_bd_pins tdest_cmp_2/out] [get_bd_pins packet_counter_2/sig]
+connect_bd_net [get_bd_pins tdest_cmp_3/out] [get_bd_pins packet_counter_3/sig]
+connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_wr_en] [get_bd_pins packet_counter_4/sig]
+connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_en] [get_bd_pins packet_counter_5/sig]
+connect_bd_net [get_bd_pins tdest_cmp_6/out] [get_bd_pins packet_counter_6/sig]
+connect_bd_net [get_bd_pins tdest_cmp_7/out] [get_bd_pins packet_counter_7/sig]
+      # incr i 1
+# }
 
 #=============================================
 # Finish BD creation 
