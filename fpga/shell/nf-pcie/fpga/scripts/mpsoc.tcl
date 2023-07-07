@@ -711,6 +711,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
+  set block_name fifo
+  set block_cell_name u_len_fifo
+  if { [catch {set u_len_fifo [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_len_fifo eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
   set i 0
   while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
       set block_name axis_tid_as_tdest 
@@ -982,6 +992,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ACLK] \
       [get_bd_pins axis_dwidth_converter_w/aclk] \
       [get_bd_pins axis_dwidth_converter_r/aclk] \
+      [get_bd_pins u_len_fifo/clk] \
       [get_bd_pins len_fifo/clk] \
       [get_bd_pins wid_fifo/clk] \
       [get_bd_pins packet_counter_4/clk] \
@@ -1146,7 +1157,7 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ARESETN] \
       [get_bd_pins axis_dwidth_converter_w/aresetn] \
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
-      [get_bd_pins len_fifo/srst] \
+      [get_bd_pins u_len_fifo/resetn] \
       [get_bd_pins wid_fifo/srst] \
       [get_bd_pins packet_counter_4/resetn] \
       [get_bd_pins packet_counter_5/resetn] \
@@ -1583,22 +1594,22 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_intf_net [get_bd_intf_pins u_w_data_connector/m_axis] \
         [get_bd_intf_pins axis_ic_qdma_c2h_data/S00_AXIS]
   
-  connect_bd_net [get_bd_pins len_fifo/full] \
+  connect_bd_net [get_bd_pins u_len_fifo/full] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_full]
   
-  connect_bd_net [get_bd_pins len_fifo/empty] \
+  connect_bd_net [get_bd_pins u_len_fifo/empty] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_empty]
   
-  connect_bd_net [get_bd_pins len_fifo/din] \
+  connect_bd_net [get_bd_pins u_len_fifo/din] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_wr_data]
   
-  connect_bd_net [get_bd_pins len_fifo/wr_en] \
+  connect_bd_net [get_bd_pins u_len_fifo/wr_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_wr_en]
   
-  connect_bd_net [get_bd_pins len_fifo/dout] \
+  connect_bd_net [get_bd_pins u_len_fifo/dout] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_data]
   
-  connect_bd_net [get_bd_pins len_fifo/rd_en] \
+  connect_bd_net [get_bd_pins u_len_fifo/rd_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_en]
 
 #   connect_bd_net [get_bd_pins wid_fifo/full] \
@@ -1719,7 +1730,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins packet_counter_7/out] [get_bd_pins counter_concat_1/In3]
 
 #   connect_bd_net [get_bd_pins counter_concat_0/dout] [get_bd_pins axi_gpio_0/gpio_io_i]
-  connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/empty_gpio] [get_bd_pins axi_gpio_0/gpio_io_i]
+  connect_bd_net [get_bd_pins u_len_fifo/fifo_count] [get_bd_pins axi_gpio_0/gpio_io_i]
   connect_bd_net [get_bd_pins counter_concat_1/dout] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
