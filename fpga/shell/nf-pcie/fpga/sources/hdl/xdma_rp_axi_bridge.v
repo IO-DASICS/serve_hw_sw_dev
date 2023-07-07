@@ -77,7 +77,9 @@ module xdma_rp_axi_bridge (
 	len_fifo_wr_en,
 	len_fifo_wr_data,
 	len_fifo_full,
-	len_fifo_empty
+	len_fifo_empty,
+
+	empty_gpio
 
 );
 
@@ -160,6 +162,8 @@ output								len_fifo_wr_en;
 output  [15:0]						len_fifo_wr_data;
 input								len_fifo_full;
 input								len_fifo_empty;
+
+output [31:0]						empty_gpio;
 
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
@@ -278,5 +282,8 @@ always @ (posedge s_axib_aclk) begin
 		cur_w_len <= len_fifo_rd_data;
 	end
 end
+
+assign empty_gpio[0] = len_fifo_empty;
+assign empty_gpio[31:1] = 31'b0;
 
 endmodule
