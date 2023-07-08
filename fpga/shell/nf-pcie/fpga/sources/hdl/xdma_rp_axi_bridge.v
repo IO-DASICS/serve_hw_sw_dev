@@ -77,7 +77,14 @@ module xdma_rp_axi_bridge (
 	len_fifo_wr_en,
 	len_fifo_wr_data,
 	len_fifo_full,
-	len_fifo_empty
+	len_fifo_empty,
+
+	wid_fifo_rd_en,
+	wid_fifo_rd_data,
+	wid_fifo_wr_en,
+	wid_fifo_wr_data,
+	wid_fifo_full,
+	wid_fifo_empty
 
 );
 
@@ -155,11 +162,18 @@ output 								m_axis_w_tvalid;
 input 								m_axis_w_tready;
 
 output								len_fifo_rd_en;
-input [15:0]						len_fifo_rd_data;
+input [19:0]						len_fifo_rd_data;
 output								len_fifo_wr_en;
-output  [15:0]						len_fifo_wr_data;
+output  [19:0]						len_fifo_wr_data;
 input								len_fifo_full;
 input								len_fifo_empty;
+
+output								wid_fifo_rd_en;
+input [3:0]							wid_fifo_rd_data;
+output								wid_fifo_wr_en;
+output  [3:0]						wid_fifo_wr_data;
+input								wid_fifo_full;
+input								wid_fifo_empty;
 
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
@@ -175,7 +189,8 @@ wire								new_w_pkt;
 wire								aw_pkt_should_send;
 wire								w_pkt_should_send;
 
-reg	 [15:0]							cur_w_len;
+reg	 [19:0]							cur_w_len;
+wire [19:0]							len_and_awid;
 
 assign c2h_burst_len = {1'b0, s_axib_awlen} + 9'd1;
 
@@ -236,11 +251,13 @@ assign m_axis_aw_req_tkeep  = 12'hFFF;
 assign m_axis_aw_req_tvalid = s_axib_awvalid & aw_pkt_should_send;
 assign s_axib_awready       = m_axis_aw_req_tready & aw_pkt_should_send;
 
+assign len_and_awid = new_w_pkt ? len_fifo_rd_data : cur_w_len;
+
 assign m_axis_w_tdata  = s_axib_wdata;
 assign m_axis_w_tlast  = s_axib_wlast;
 assign m_axis_w_tdest  = 8'h1F;
 assign m_axis_w_tid    = {3'b0, s_axib_awaddr[62:58]} + 11'h15;
-assign m_axis_w_tuser  = new_w_pkt ? len_fifo_rd_data : cur_w_len;
+assign m_axis_w_tuser  = len_and_awid[15:0];
 assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
 assign s_axib_wready   = m_axis_w_tready & w_pkt_should_send;
@@ -253,7 +270,8 @@ assign new_w_pkt = next_w_pkt_is_new & s_axib_wready & m_axis_w_tvalid;
 
 assign len_fifo_rd_en = new_w_pkt;
 assign len_fifo_wr_en = new_aw_pkt;
-assign len_fifo_wr_data  = {3'b0, c2h_burst_len, 4'b0};
+assign len_fifo_wr_data[15:0] = {3'b0, c2h_burst_len, 4'b0};
+assign len_fifo_wr_data[19:16] = s_axib_awid;
 
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
@@ -278,5 +296,12 @@ always @ (posedge s_axib_aclk) begin
 		cur_w_len <= len_fifo_rd_data;
 	end
 end
+
+assign s_axib_bid = wid_fifo_rd_data;
+assign s_axib_bvalid = wid_fifo_rd_en;
+assign s_axib_bresp = 2'b0;
+assign wid_fifo_wr_en = m_axis_w_tready & m_axis_w_tvalid & m_axis_w_tlast & ~wid_fifo_full;
+assign wid_fifo_wr_data = len_and_awid[19:16];
+assign wid_fifo_rd_en = s_axib_bready & ~wid_fifo_empty;
 
 endmodule
