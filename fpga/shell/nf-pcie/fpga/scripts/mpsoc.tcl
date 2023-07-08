@@ -721,6 +721,16 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
+  set block_name fifo
+  set block_cell_name u_wid_fifo
+  if { [catch {set u_wid_fifo [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_wid_fifo eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
   set i 0
   while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
       set block_name axis_tid_as_tdest 
@@ -995,6 +1005,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins u_len_fifo/clk] \
       [get_bd_pins len_fifo/clk] \
       [get_bd_pins wid_fifo/clk] \
+      [get_bd_pins u_wid_fifo/clk] \
       [get_bd_pins packet_counter_4/clk] \
       [get_bd_pins packet_counter_5/clk] \
       [get_bd_pins packet_counter_6/clk] \
@@ -1158,7 +1169,7 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_w/aresetn] \
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins u_len_fifo/resetn] \
-      [get_bd_pins wid_fifo/srst] \
+      [get_bd_pins u_wid_fifo/resetn] \
       [get_bd_pins packet_counter_4/resetn] \
       [get_bd_pins packet_counter_5/resetn] \
       [get_bd_pins packet_counter_6/resetn] \
@@ -1612,22 +1623,22 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_len_fifo/rd_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_en]
 
-  connect_bd_net [get_bd_pins wid_fifo/full] \
+  connect_bd_net [get_bd_pins u_wid_fifo/full] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_full]
   
-  connect_bd_net [get_bd_pins wid_fifo/empty] \
+  connect_bd_net [get_bd_pins u_wid_fifo/empty] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_empty]
   
-  connect_bd_net [get_bd_pins wid_fifo/din] \
+  connect_bd_net [get_bd_pins u_wid_fifo/din] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_wr_data]
   
-  connect_bd_net [get_bd_pins wid_fifo/wr_en] \
+  connect_bd_net [get_bd_pins u_wid_fifo/wr_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_wr_en]
   
-  connect_bd_net [get_bd_pins wid_fifo/dout] \
+  connect_bd_net [get_bd_pins u_wid_fifo/dout] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_rd_data]
   
-  connect_bd_net [get_bd_pins wid_fifo/rd_en] \
+  connect_bd_net [get_bd_pins u_wid_fifo/rd_en] \
         [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_rd_en]
   
   connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_addr] \
