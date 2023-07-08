@@ -54,8 +54,8 @@ module qdma_h2c_byp_ctrl (
     wire [3:0] out_data_qid;
     wire [3:0] in_data_qid;
 
-    assign out_data_qid = h2c_byp_out_0_qid - 11'd22;
-    assign in_data_qid = h2c_byp_in_st_0_qid - 11'd22;
+    assign out_data_qid = h2c_byp_out_0_qid - 11'd9;
+    assign in_data_qid = h2c_byp_in_st_0_qid - 11'd9;
 
     always @ (posedge axi_aclk)
     begin
@@ -147,7 +147,7 @@ module qdma_h2c_byp_ctrl (
     assign m_axis_h2c_byp_out_tdata[311:304] = h2c_byp_out_0_func;
     assign m_axis_h2c_byp_out_tdata[321:312] = used_cidx[out_data_qid];
 
-    assign cidx_regs[15:0] = {6'b0, used_cidx[22]};
-    assign cidx_regs[31:16] = {6'b0, cidx[22]};
+    assign cidx_regs[15:0] = {6'b0, used_cidx[0]};
+    assign cidx_regs[31:16] = {6'b0, cidx[0]};
 
 endmodule

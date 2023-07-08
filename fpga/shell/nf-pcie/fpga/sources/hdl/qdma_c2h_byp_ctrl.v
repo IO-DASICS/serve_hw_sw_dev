@@ -56,8 +56,8 @@ module qdma_c2h_byp_ctrl (
     wire [3:0] out_data_qid;
     wire [3:0] in_data_qid;
 
-    assign out_data_qid = c2h_byp_out_0_qid - 11'd22;
-    assign in_data_qid = c2h_byp_in_st_0_qid - 11'd22;
+    assign out_data_qid = c2h_byp_out_0_qid - 11'd9;
+    assign in_data_qid = c2h_byp_in_st_0_qid - 11'd9;
 
     always @ (posedge axi_aclk)
     begin
