@@ -263,7 +263,7 @@ assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
 assign s_axib_wready   = m_axis_w_tready & w_pkt_should_send;
 
 assign aw_pkt_should_send = ~(next_aw_pkt_is_new & len_fifo_full);
-assign w_pkt_should_send = ~(next_w_pkt_is_new & len_fifo_empty);
+assign w_pkt_should_send = ~(next_w_pkt_is_new & (len_fifo_empty | wid_fifo_full));
 
 assign new_aw_pkt = next_aw_pkt_is_new & s_axib_awready & m_axis_aw_req_tvalid;
 assign new_w_pkt = next_w_pkt_is_new & s_axib_wready & m_axis_w_tvalid;
