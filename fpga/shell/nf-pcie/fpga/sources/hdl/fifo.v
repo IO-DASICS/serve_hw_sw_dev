@@ -37,7 +37,7 @@ end
 
 always @ (posedge clk)
 begin : FIFO_COUNTER
-	if (resetn)
+	if (~resetn)
 		fifo_count <= 0;
 	
 	else if (wr_en && (!rd_en||rd_en&&empty) && !full)
