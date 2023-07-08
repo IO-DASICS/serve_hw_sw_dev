@@ -601,12 +601,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   set_property -dict [ list CONFIG.NUM_PORTS {4} ] $counter_concat_0
   set_property -dict [ list CONFIG.NUM_PORTS {4} ] $counter_concat_1
 
-  create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 len_fifo
-  set_property -dict [list CONFIG.Input_Data_Width {20} CONFIG.Output_Data_Width {20}] [get_bd_cells len_fifo]
-
-  create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 wid_fifo
-  set_property -dict [list CONFIG.Input_Data_Width {4} CONFIG.Output_Data_Width {4}] [get_bd_cells wid_fifo]
-
   set i 0
   while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
       set block_name tdest_cmp 
@@ -1003,8 +997,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_w/aclk] \
       [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins u_len_fifo/clk] \
-      [get_bd_pins len_fifo/clk] \
-      [get_bd_pins wid_fifo/clk] \
       [get_bd_pins u_wid_fifo/clk] \
       [get_bd_pins packet_counter_4/clk] \
       [get_bd_pins packet_counter_5/clk] \
