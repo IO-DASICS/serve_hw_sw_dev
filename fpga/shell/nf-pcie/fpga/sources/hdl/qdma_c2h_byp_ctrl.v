@@ -44,12 +44,16 @@ module qdma_c2h_byp_ctrl (
     input [31:0] pfch_tag_lsb,
     input [31:0] pfch_tag_msb,
 
-    output [31:0] cidx_regs
+    output [31:0] cidx_regs,
+
+    output [31:0] byp_out_count_lsb,
+    output [31:0] byp_out_count_msb
 );
     wire has_avilable_bd;
     reg count;
     reg [6:0] cidx[7:0];
     reg [6:0] used_cidx[7:0];
+    reg [15:0] byp_out_count[3:0];
     wire [6:0] pfch_tag[7:0];
     wire [6:0] next_used_cidx;
 
@@ -58,6 +62,11 @@ module qdma_c2h_byp_ctrl (
 
     assign out_data_qid = c2h_byp_out_0_qid - 11'd9;
     assign in_data_qid = c2h_byp_in_st_0_qid - 11'd9;
+
+    assign byp_out_count_msb[31:16] = byp_out_count[3];
+    assign byp_out_count_msb[15:0] = byp_out_count[2];
+    assign byp_out_count_lsb[31:16] = byp_out_count[1];
+    assign byp_out_count_lsb[15:0] = byp_out_count[0];
 
     always @ (posedge axi_aclk)
     begin
@@ -75,6 +84,18 @@ module qdma_c2h_byp_ctrl (
         begin
             m_axis_c2h_byp_out_tlast <= 1'b1;
             count <= 1'b0;
+        end
+    end
+
+    always @ (posedge axi_aclk)
+    begin
+        if (~axi_aresetn)
+        begin
+            byp_out_count[0] <= 15'b0; byp_out_count[1] <= 15'b0; byp_out_count[2] <= 15'b0; byp_out_count[3] <= 15'b0;
+        end
+        else if (c2h_byp_out_0_ready & c2h_byp_out_0_valid)
+        begin
+            byp_out_count[out_data_qid] <= byp_out_count[out_data_qid] + 1;
         end
     end
 

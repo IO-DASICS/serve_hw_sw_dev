@@ -579,6 +579,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       CONFIG.C_ALL_OUTPUTS {1} \
       CONFIG.C_ALL_OUTPUTS_2 {1} ] [get_bd_cells axi_gpio_pfch_tag]
 
+  create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_byp
+  set_property -dict [list CONFIG.C_ALL_INPUTS {1}] [get_bd_cells axi_gpio_byp]
+  set_property -dict [list CONFIG.C_IS_DUAL {1} CONFIG.C_ALL_INPUTS_2 {1}] [get_bd_cells axi_gpio_byp]
+
   create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0
   set_property -dict [list CONFIG.C_SIZE {1}] [get_bd_cells util_vector_logic_0]
 
@@ -1739,11 +1743,14 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_gating/idxs] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_lsb] [get_bd_pins axi_gpio_byp/gpio_io_i]
+  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_msb] [get_bd_pins axi_gpio_byp/gpio2_io_i]
+
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_lsb] [get_bd_pins axi_gpio_pfch_tag/gpio_io_o]
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_msb] [get_bd_pins axi_gpio_pfch_tag/gpio2_io_o]
 
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
-  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_byp/S_AXI]
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M04_AXI] [get_bd_intf_pins axi_gpio_pfch_tag/S_AXI]
 
 #==============================================
@@ -1893,7 +1900,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_addr_segs axi_mcdma_intr/s_axi/Reg] MCDMA_INTR
 
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
-assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_1/S_AXI/Reg] -force
+assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_byp/S_AXI/Reg] -force
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_pfch_tag/S_AXI/Reg] -force
 
 set i 0
