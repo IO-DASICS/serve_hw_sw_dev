@@ -1381,9 +1381,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_intf_pins axis_ic_qdma_h2c/S00_AXIS]
 
   # H2C bypass out interface of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_h2c_byp_ctrl/m_axis_h2c_byp_out] \
-        [get_bd_intf_pins axis_ic_qdma_h2c/S01_AXIS]
-
   connect_bd_net [get_bd_pins u_qdma_ep/h2c_byp_out_0_dsc] \
         [get_bd_pins u_qdma_h2c_byp_ctrl/h2c_byp_out_0_dsc]
 
@@ -1543,9 +1540,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
   
   # C2H bypass out interfacce of QDMA
-  connect_bd_intf_net [get_bd_intf_pins u_qdma_c2h_byp_ctrl/m_axis_c2h_byp_out] \
-        [get_bd_intf_pins axis_ic_qdma_h2c/S02_AXIS]
-
   connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_dsc] \
         [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_out_0_dsc]
 

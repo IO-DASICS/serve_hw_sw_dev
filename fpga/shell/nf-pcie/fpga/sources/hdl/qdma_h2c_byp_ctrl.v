@@ -35,18 +35,9 @@ module qdma_h2c_byp_ctrl (
     input h2c_byp_out_0_valid,
     output h2c_byp_out_0_ready,
 
-    output [7:0]  m_axis_h2c_byp_out_tdest,
-    output [511:0]m_axis_h2c_byp_out_tdata,
-    output reg    m_axis_h2c_byp_out_tlast,
-    input         m_axis_h2c_byp_out_tready,
-    output        m_axis_h2c_byp_out_tvalid,
-    output [63:0] m_axis_h2c_byp_out_tkeep,
-    output [ 7:0] m_axis_h2c_byp_out_tid,
-
     output [31:0] cidx_regs
 );
     wire has_avilable_bd;
-    reg count;
     reg [6:0] cidx[7:0];
     reg [6:0] used_cidx[7:0];
     wire [6:0] next_used_cidx;
@@ -56,25 +47,6 @@ module qdma_h2c_byp_ctrl (
 
     assign out_data_qid = h2c_byp_out_0_qid - 11'd9;
     assign in_data_qid = h2c_byp_in_st_0_qid - 11'd9;
-
-    always @ (posedge axi_aclk)
-    begin
-        if (~axi_aresetn) 
-        begin
-            m_axis_h2c_byp_out_tlast <= 1'b0;
-            count <= 1'b0;
-        end
-        else if (h2c_byp_out_0_dsc_sz == 2'd3 && count == 2'd0) 
-        begin
-            m_axis_h2c_byp_out_tlast <= 1'b0;
-            count <= 1'b1;
-        end
-        else
-        begin
-            m_axis_h2c_byp_out_tlast <= 1'b1;
-            count <= 1'b0;
-        end
-    end
 
     always @ (posedge axi_aclk)
     begin
@@ -130,22 +102,7 @@ module qdma_h2c_byp_ctrl (
     assign h2c_byp_in_st_0_error = 1'b0;
     assign h2c_byp_in_st_0_sdi = |(used_cidx[in_data_qid] & 7'd63);
 
-    assign m_axis_h2c_byp_out_tdest = 8'h1E;
-    assign m_axis_h2c_byp_out_tid = m_axis_h2c_byp_out_tdest;
-    assign m_axis_h2c_byp_out_tvalid = h2c_byp_out_0_valid;
-    assign h2c_byp_out_0_ready = m_axis_h2c_byp_out_tready;
-    assign m_axis_h2c_byp_out_tkeep = 64'hFFFFFFFFFFFFFFFF;
-
-    assign m_axis_h2c_byp_out_tdata[255:0] = h2c_byp_out_0_dsc;
-    assign m_axis_h2c_byp_out_tdata[256] = h2c_byp_out_0_st_mm;
-    assign m_axis_h2c_byp_out_tdata[257] = h2c_byp_out_0_error;
-    assign m_axis_h2c_byp_out_tdata[260:258] = h2c_byp_out_0_port_id;
-    assign m_axis_h2c_byp_out_tdata[263:261] = h2c_byp_out_0_fmt;
-    assign m_axis_h2c_byp_out_tdata[274:264] = out_data_qid;
-    assign m_axis_h2c_byp_out_tdata[276:275] = h2c_byp_out_0_dsc_sz;
-    assign m_axis_h2c_byp_out_tdata[303:288] = h2c_byp_out_0_cidx;
-    assign m_axis_h2c_byp_out_tdata[311:304] = h2c_byp_out_0_func;
-    assign m_axis_h2c_byp_out_tdata[321:312] = used_cidx[out_data_qid];
+    assign h2c_byp_out_0_ready = 1'b1;
 
     assign cidx_regs[15:0] = {6'b0, used_cidx[0]};
     assign cidx_regs[31:16] = {6'b0, cidx[0]};
