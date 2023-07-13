@@ -1738,7 +1738,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_gating/idxs] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_lsb] [get_bd_pins axi_gpio_byp/gpio_io_i]
-  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_msb] [get_bd_pins axi_gpio_byp/gpio2_io_i]
+  connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/c2h_pkt_cnt_regs] [get_bd_pins axi_gpio_byp/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_lsb] [get_bd_pins axi_gpio_pfch_tag/gpio_io_o]
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_msb] [get_bd_pins axi_gpio_pfch_tag/gpio2_io_o]

@@ -65,7 +65,9 @@ module qdma_ep_axis_wrapper(
     s_axis_c2h_tuser,
     s_axis_c2h_tkeep,
 
-    h2c_is_data_queue
+    h2c_is_data_queue,
+
+    c2h_pkt_cnt_regs
 );
   input         axi_aclk;
   input         axi_aresetn;
@@ -129,6 +131,7 @@ module qdma_ep_axis_wrapper(
   input [63:0]  s_axis_c2h_tuser;
 
   output        h2c_is_data_queue;
+  output [31:0] c2h_pkt_cnt_regs;
 
   reg [15:0]    pkt_pld_id;
   reg [15:0]    prev_pkt_pld_id;
@@ -161,7 +164,7 @@ module qdma_ep_axis_wrapper(
     if (~axi_aresetn) begin
       c2h_pkt_cnt[0] <= 0; c2h_pkt_cnt[1] <= 0; c2h_pkt_cnt[2] <= 0; c2h_pkt_cnt[3] <= 0;
       c2h_pkt_cnt[4] <= 0; c2h_pkt_cnt[5] <= 0; c2h_pkt_cnt[6] <= 0; c2h_pkt_cnt[7] <= 0;
-    end else if (end_of_packet) begin
+    end else if (end_of_packet & c2h_is_data_queue) begin
       c2h_pkt_cnt[c2h_data_qid] <= c2h_pkt_cnt[c2h_data_qid] + 1;
     end
   end
@@ -204,5 +207,10 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue & c2h_data_q_should_send_irq & end_of_packet;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
+
+  assign c2h_pkt_cnt_regs[6:0] = c2h_pkt_cnt[0];
+  assign c2h_pkt_cnt_regs[14:8] = c2h_pkt_cnt[1];
+  assign c2h_pkt_cnt_regs[22:16] = c2h_pkt_cnt[2];
+  assign c2h_pkt_cnt_regs[30:24] = c2h_pkt_cnt[3];
 
 endmodule
