@@ -133,6 +133,9 @@ module qdma_ep_axis_wrapper(
   reg [15:0]    pkt_pld_id;
   reg [15:0]    prev_pkt_pld_id;
 
+  reg [5:0]     c2h_pkt_cnt[7:0];
+
+  wire [2:0]    c2h_data_qid;
   wire end_of_packet;
   wire is_admin_queue;
   wire c2h_is_data_queue;
@@ -153,10 +156,22 @@ module qdma_ep_axis_wrapper(
       m_axis_c2h_cmpt_tvalid <= 1'b0;
   end
 
+  always @ (posedge axi_aclk)
+  begin
+    if (~axi_aresetn) begin
+      c2h_pkt_cnt[0] <= 0; c2h_pkt_cnt[1] <= 0; c2h_pkt_cnt[2] <= 0; c2h_pkt_cnt[3] <= 0;
+      c2h_pkt_cnt[4] <= 0; c2h_pkt_cnt[5] <= 0; c2h_pkt_cnt[6] <= 0; c2h_pkt_cnt[7] <= 0;
+    end else if (end_of_packet) begin
+      c2h_pkt_cnt[c2h_data_qid] <= c2h_pkt_cnt[c2h_data_qid] + 1;
+    end
+  end
+
   assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
   assign is_admin_queue = (m_axis_c2h_0_ctrl_qid == 11'd0);
   assign h2c_is_data_queue = (s_axis_h2c_0_qid >= 11'd9) && (s_axis_h2c_0_qid <= 11'd16);
   assign c2h_is_data_queue = (s_axis_c2h_tid >= 8'd9) && (s_axis_c2h_tid <= 8'd16);
+  assign c2h_data_qid = s_axis_c2h_tid[2:0] - 1;
+  assign c2h_data_q_should_send_irq = c2h_pkt_cnt[c2h_data_qid] == 6'd0;
 
   assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'h26 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
@@ -186,7 +201,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
   assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
   assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
-  assign m_axis_c2h_cmpt_ctrl_user_trig = 1'b0;
+  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue & c2h_data_q_should_send_irq & end_of_packet;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
 
