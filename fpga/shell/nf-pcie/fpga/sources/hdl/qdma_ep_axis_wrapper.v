@@ -142,6 +142,7 @@ module qdma_ep_axis_wrapper(
   wire end_of_packet;
   wire is_admin_queue;
   wire c2h_is_data_queue;
+  wire c2h_data_q_should_send_irq;
 
   always @ (posedge axi_aclk)
   begin
@@ -204,7 +205,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
   assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
   assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
-  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue;
+  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue & c2h_data_q_should_send_irq;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
 
