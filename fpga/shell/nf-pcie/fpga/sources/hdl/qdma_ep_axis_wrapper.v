@@ -204,7 +204,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
   assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
   assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
-  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue & c2h_data_q_should_send_irq & end_of_packet;
+  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
 
