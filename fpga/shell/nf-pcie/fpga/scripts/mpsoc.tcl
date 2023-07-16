@@ -729,6 +729,26 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
+  set block_name fifo
+  set block_cell_name u_crdt_fifo
+  if { [catch {set u_crdt_fifo [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_crdt_fifo eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
+  set block_name credit_manager
+  set block_cell_name u_credit_manager
+  if { [catch {set u_credit_manager [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  } elseif { $u_credit_manager eq "" } {
+        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+        return 1
+  }
+
   set i 0
   while {$i < ${mpsoc_bd_val::nvme_qe_dma_num}} {
       set block_name axis_tid_as_tdest 
@@ -1002,6 +1022,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins u_len_fifo/clk] \
       [get_bd_pins u_wid_fifo/clk] \
+      [get_bd_pins u_crdt_fifo/clk] \
+      [get_bd_pins u_credit_manager/axi_aclk] \
       [get_bd_pins packet_counter_4/clk] \
       [get_bd_pins packet_counter_5/clk] \
       [get_bd_pins packet_counter_6/clk] \
@@ -1166,6 +1188,8 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins u_len_fifo/resetn] \
       [get_bd_pins u_wid_fifo/resetn] \
+      [get_bd_pins u_crdt_fifo/resetn] \
+      [get_bd_pins u_credit_manager/axi_aresetn] \
       [get_bd_pins packet_counter_4/resetn] \
       [get_bd_pins packet_counter_5/resetn] \
       [get_bd_pins packet_counter_6/resetn] \
@@ -1538,6 +1562,84 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ecc] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
+  
+  # Traffic manager out interface of QDMA
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_valid] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_vld]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_ready] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_rdy]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_byp] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_byp]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_dir] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_dir]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_mm] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_mm]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qid] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_qid]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_avl] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_avl]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qinv] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_qinv]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qen] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_qen]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_irq_arm] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_irq_arm]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_error] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_error]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_pidx] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_pidx]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_port_id] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_port_id]
+  
+  # Desc credit input interface of QDMA
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_valid] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_vld]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_ready] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_rdy]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_dir] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_dir]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_fence] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_fence]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_qid] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_qid]
+  
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_crdt] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_crdt]
+  
+  # Credit manager FIFO
+  connect_bd_net [get_bd_pins u_crdt_fifo/wr_en] \
+        [get_bd_pins u_credit_manager/crdt_fifo_wr_en]
+  
+  connect_bd_net [get_bd_pins u_crdt_fifo/din] \
+        [get_bd_pins u_credit_manager/crdt_fifo_din]
+  
+  connect_bd_net [get_bd_pins u_crdt_fifo/rd_en] \
+        [get_bd_pins u_credit_manager/crdt_fifo_rd_en]
+  
+  connect_bd_net [get_bd_pins u_crdt_fifo/dout] \
+        [get_bd_pins u_credit_manager/crdt_fifo_dout]
+  
+  connect_bd_net [get_bd_pins u_crdt_fifo/empty] \
+        [get_bd_pins u_credit_manager/crdt_fifo_empty]
+  
+  connect_bd_net [get_bd_pins u_crdt_fifo/full] \
+        [get_bd_pins u_credit_manager/crdt_fifo_full]
   
   # C2H bypass out interfacce of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_out_0_dsc] \
