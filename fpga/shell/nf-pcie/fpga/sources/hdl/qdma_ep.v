@@ -135,25 +135,25 @@ module qdma_ep
     c2h_byp_out_0_fmt,
     c2h_byp_out_0_valid,
     c2h_byp_out_0_ready,
-    tm_dsc_sts_vld,
-    tm_dsc_sts_rdy,
-    tm_dsc_sts_byp,
-    tm_dsc_sts_dir,
-    tm_dsc_sts_mm,
-    tm_dsc_sts_qid,
-    tm_dsc_sts_avl,
-    tm_dsc_sts_qinv,
-    tm_dsc_sts_qen,
-    tm_dsc_sts_irq_arm,
-    tm_dsc_sts_error,
-    tm_dsc_sts_pidx,
-    tm_dsc_sts_port_id,
-    dsc_crdt_in_vld,
-    dsc_crdt_in_rdy,
-    dsc_crdt_in_dir,
-    dsc_crdt_in_fence,
-    dsc_crdt_in_qid,
-    dsc_crdt_in_crdt,
+    tm_dsc_sts_0_vld,
+    tm_dsc_sts_0_rdy,
+    tm_dsc_sts_0_byp,
+    tm_dsc_sts_0_dir,
+    tm_dsc_sts_0_mm,
+    tm_dsc_sts_0_qid,
+    tm_dsc_sts_0_avl,
+    tm_dsc_sts_0_qinv,
+    tm_dsc_sts_0_qen,
+    tm_dsc_sts_0_irq_arm,
+    tm_dsc_sts_0_error,
+    tm_dsc_sts_0_pidx,
+    tm_dsc_sts_0_port_id,
+    dsc_crdt_in_0_vld,
+    dsc_crdt_in_0_rdy,
+    dsc_crdt_in_0_dir,
+    dsc_crdt_in_0_fence,
+    dsc_crdt_in_0_qid,
+    dsc_crdt_in_0_crdt,
     sys_clk,
     sys_clk_gt,
     sys_rst_n);
@@ -285,25 +285,25 @@ module qdma_ep
   output [2:0]c2h_byp_out_0_fmt;
   output c2h_byp_out_0_valid;
   input c2h_byp_out_0_ready;
-  output           tm_dsc_sts_vld;
-  input          tm_dsc_sts_rdy;
-  output           tm_dsc_sts_byp;
-  output           tm_dsc_sts_dir;
-  output           tm_dsc_sts_mm;
-  output [10:0]    tm_dsc_sts_qid;
-  output [15:0]    tm_dsc_sts_avl;
-  output           tm_dsc_sts_qinv;
-  output           tm_dsc_sts_qen;
-  output           tm_dsc_sts_irq_arm;
-  output           tm_dsc_sts_error;
-  output [15:0]    tm_dsc_sts_pidx;
-  output [2:0]     tm_dsc_sts_port_id;
+  output           tm_dsc_sts_0_vld;
+  input          tm_dsc_sts_0_rdy;
+  output           tm_dsc_sts_0_byp;
+  output           tm_dsc_sts_0_dir;
+  output           tm_dsc_sts_0_mm;
+  output [10:0]    tm_dsc_sts_0_qid;
+  output [15:0]    tm_dsc_sts_0_avl;
+  output           tm_dsc_sts_0_qinv;
+  output           tm_dsc_sts_0_qen;
+  output           tm_dsc_sts_0_irq_arm;
+  output           tm_dsc_sts_0_error;
+  output [15:0]    tm_dsc_sts_0_pidx;
+  output [2:0]     tm_dsc_sts_0_port_id;
   
-  input          dsc_crdt_in_vld;
-  output           dsc_crdt_in_rdy;
-  input          dsc_crdt_in_dir;
-  input          dsc_crdt_in_fence;
-  input [10:0]   dsc_crdt_in_qid;
-  input [15:0]   dsc_crdt_in_crdt;
+  input          dsc_crdt_in_0_vld;
+  output           dsc_crdt_in_0_rdy;
+  input          dsc_crdt_in_0_dir;
+  input          dsc_crdt_in_0_fence;
+  input [10:0]   dsc_crdt_in_0_qid;
+  input [15:0]   dsc_crdt_in_0_crdt;
 
 endmodule

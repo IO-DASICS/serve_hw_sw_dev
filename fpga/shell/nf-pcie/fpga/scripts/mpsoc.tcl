@@ -1564,63 +1564,63 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
   
   # Traffic manager out interface of QDMA
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_vld] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_vld]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_vld] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_rdy] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_rdy]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_rdy] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_rdy]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_byp] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_byp]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_byp] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_byp]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_dir] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_dir]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_dir] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_dir]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_mm] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_mm]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_mm] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_mm]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qid] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_qid]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_qid] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_qid]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_avl] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_avl]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_avl] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_avl]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qinv] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_qinv]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_qinv] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_qinv]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_qen] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_qen]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_qen] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_qen]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_irq_arm] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_irq_arm]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_irq_arm] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_irq_arm]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_error] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_error]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_error] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_error]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_pidx] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_pidx]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_pidx] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_pidx]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_port_id] \
-        [get_bd_pins u_credit_manager/tm_dsc_sts_port_id]
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_port_id] \
+        [get_bd_pins u_credit_manager/tm_dsc_sts_0_port_id]
   
   # Desc credit input interface of QDMA
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_vld] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_vld]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_vld] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_rdy] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_rdy]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_rdy] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_rdy]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_dir] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_dir]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_dir] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_dir]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_fence] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_fence]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_fence] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_fence]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_qid] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_qid]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_qid] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_qid]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_crdt] \
-        [get_bd_pins u_credit_manager/dsc_crdt_in_crdt]
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_crdt] \
+        [get_bd_pins u_credit_manager/dsc_crdt_in_0_crdt]
   
   # Credit manager FIFO
   connect_bd_net [get_bd_pins u_crdt_fifo/wr_en] \
