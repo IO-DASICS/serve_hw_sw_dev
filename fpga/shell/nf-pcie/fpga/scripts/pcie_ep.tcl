@@ -253,7 +253,6 @@ proc create_root_design { parentCell } {
 #=============================================
 
   connect_bd_net [get_bd_pins ready_set/dout] \
-      [get_bd_pins qdma_ep/tm_dsc_sts_rdy] \
       [get_bd_pins qdma_ep/qsts_out_rdy]
 
 #=============================================

@@ -1567,7 +1567,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_valid] \
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_ready] \
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_rdy] \
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_rdy]
   
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_byp] \
@@ -1607,7 +1607,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_valid] \
         [get_bd_pins u_credit_manager/dsc_crdt_in_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_ready] \
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_rdy] \
         [get_bd_pins u_credit_manager/dsc_crdt_in_0_rdy]
   
   connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_dir] \

@@ -136,7 +136,7 @@ module qdma_ep
     c2h_byp_out_0_valid,
     c2h_byp_out_0_ready,
     tm_dsc_sts_0_valid,
-    tm_dsc_sts_0_ready,
+    tm_dsc_sts_0_rdy,
     tm_dsc_sts_0_byp,
     tm_dsc_sts_0_dir,
     tm_dsc_sts_0_mm,
@@ -149,7 +149,7 @@ module qdma_ep
     tm_dsc_sts_0_pidx,
     tm_dsc_sts_0_port_id,
     dsc_crdt_in_0_valid,
-    dsc_crdt_in_0_ready,
+    dsc_crdt_in_0_rdy,
     dsc_crdt_in_0_dir,
     dsc_crdt_in_0_fence,
     dsc_crdt_in_0_qid,
@@ -286,7 +286,7 @@ module qdma_ep
   output c2h_byp_out_0_valid;
   input c2h_byp_out_0_ready;
   output           tm_dsc_sts_0_valid;
-  input          tm_dsc_sts_0_ready;
+  input          tm_dsc_sts_0_rdy;
   output           tm_dsc_sts_0_byp;
   output           tm_dsc_sts_0_dir;
   output           tm_dsc_sts_0_mm;
@@ -300,7 +300,7 @@ module qdma_ep
   output [2:0]     tm_dsc_sts_0_port_id;
   
   input          dsc_crdt_in_0_valid;
-  output           dsc_crdt_in_0_ready;
+  output           dsc_crdt_in_0_rdy;
   input          dsc_crdt_in_0_dir;
   input          dsc_crdt_in_0_fence;
   input [10:0]   dsc_crdt_in_0_qid;
