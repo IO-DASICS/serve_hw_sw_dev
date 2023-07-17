@@ -28,7 +28,15 @@ module credit_manager (
     output          crdt_fifo_rd_en,
     input [16:0]    crdt_fifo_dout,
     input           crdt_fifo_empty,
-    input           crdt_fifo_full
+    input           crdt_fifo_full,
+
+    output [63:0]  m_axis_crdt_tdata,
+    output          m_axis_crdt_tlast,
+    input           m_axis_crdt_tready,
+    output          m_axis_crdt_tvalid,
+    output [7:0]    m_axis_crdt_tid,
+    output [3:0]    m_axis_crdt_tdest,
+    output [5:0]   m_axis_crdt_tkeep
 );
     wire [2:0]      tm_qid;
     wire [2:0]      crdt_qid;
@@ -46,7 +54,7 @@ module credit_manager (
     assign tm_qid = tm_dsc_sts_0_qid - 11'd9;
     assign crdt_qid = crdt_fifo_dout[16:14];
 
-    assign tm_dsc_sts_0_rdy = ~crdt_fifo_full;
+    assign tm_dsc_sts_0_rdy = ~crdt_fifo_full & m_axis_crdt_tready;
 
     assign dsc_crdt_in_0_vld = ~crdt_fifo_empty;
     assign dsc_crdt_in_0_dir = 1'b1; // C2H
@@ -58,4 +66,22 @@ module credit_manager (
     assign crdt_fifo_din[13:0] = tm_dsc_sts_0_pidx;
     assign crdt_fifo_din[16:14] = tm_qid;
     assign crdt_fifo_rd_en = dsc_crdt_in_0_vld & dsc_crdt_in_0_rdy;
+
+    assign m_axis_crdt_tvalid = ~crdt_fifo_full & tm_dsc_sts_0_vld;
+    assign m_axis_crdt_tlast = m_axis_crdt_tvalid;
+    assign m_axis_crdt_tkeep = 6'b111111;
+    assign m_axis_crdt_tid = 8'h32;
+    assign m_axis_crdt_tdest = 4'd2;
+
+    assign m_axis_crdt_tdata[10:0]     = tm_dsc_sts_0_qid;
+    assign m_axis_crdt_tdata[26:11]    = tm_dsc_sts_0_avl;
+    assign m_axis_crdt_tdata[40:27]    = tm_dsc_sts_0_pidx;
+    assign m_axis_crdt_tdata[43:41]    = tm_dsc_sts_0_port_id;
+    assign m_axis_crdt_tdata[44]       = tm_dsc_sts_0_byp;
+    assign m_axis_crdt_tdata[45]       = tm_dsc_sts_0_dir;
+    assign m_axis_crdt_tdata[46]       = tm_dsc_sts_0_mm;
+    assign m_axis_crdt_tdata[47]       = tm_dsc_sts_0_qinv;
+    assign m_axis_crdt_tdata[48]       = tm_dsc_sts_0_qen;
+    assign m_axis_crdt_tdata[49]       = tm_dsc_sts_0_irq_arm;
+    assign m_axis_crdt_tdata[50]       = tm_dsc_sts_0_error;
 endmodule
