@@ -1564,10 +1564,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ecc]
   
   # Traffic manager out interface of QDMA
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_vld] \
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_valid] \
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_rdy] \
+  connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_ready] \
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_rdy]
   
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_byp] \
@@ -1604,10 +1604,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_port_id]
   
   # Desc credit input interface of QDMA
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_vld] \
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_valid] \
         [get_bd_pins u_credit_manager/dsc_crdt_in_0_vld]
   
-  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_rdy] \
+  connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_ready] \
         [get_bd_pins u_credit_manager/dsc_crdt_in_0_rdy]
   
   connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_dir] \
