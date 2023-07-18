@@ -72,7 +72,7 @@ module credit_manager (
 
     assign dsc_crdt_in_0_vld = ~crdt_fifo_empty;
     assign dsc_crdt_in_0_dir = 1'b1; // C2H
-    assign dsc_crdt_in_0_fence = 1'b0;
+    assign dsc_crdt_in_0_fence = 1'b1;
     assign dsc_crdt_in_0_qid = {8'b0, crdt_qid} + 11'd9;
     assign dsc_crdt_in_0_crdt = crdt_fifo_dout[13:0] - prev_pidx[crdt_qid];
 
