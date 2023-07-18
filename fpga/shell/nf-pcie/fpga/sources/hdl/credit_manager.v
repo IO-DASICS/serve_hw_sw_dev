@@ -36,7 +36,9 @@ module credit_manager (
     output          m_axis_crdt_tvalid,
     output [7:0]    m_axis_crdt_tid,
     output [3:0]    m_axis_crdt_tdest,
-    output [5:0]   m_axis_crdt_tkeep
+    output [5:0]   m_axis_crdt_tkeep,
+
+    output reg [31:0]  total_crdt
 );
     wire [2:0]      tm_qid;
     wire [2:0]      crdt_qid;
@@ -50,6 +52,14 @@ module credit_manager (
             prev_pidx[4] <= 14'd0; prev_pidx[5] <= 14'd0; prev_pidx[6] <= 14'd0; prev_pidx[7] <= 14'd0;
         end else if (dsc_crdt_in_0_vld & dsc_crdt_in_0_rdy) begin
             prev_pidx[crdt_qid] <= crdt_fifo_dout[13:0];
+        end
+    end
+
+    always @ (posedge axi_aclk) begin
+        if (~axi_aresetn) begin
+            total_crdt <= 0;
+        end else if (dsc_crdt_in_0_vld & dsc_crdt_in_0_rdy & (dsc_crdt_in_0_qid == 11'd9)) begin
+            total_crdt <= total_crdt + dsc_crdt_in_0_crdt;
         end
     end
 
