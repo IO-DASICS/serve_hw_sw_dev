@@ -136,7 +136,7 @@ module qdma_ep_axis_wrapper(
   reg [15:0]    pkt_pld_id;
   reg [15:0]    prev_pkt_pld_id;
 
-  reg [5:0]     c2h_pkt_cnt[7:0];
+  reg [11:0]     c2h_pkt_cnt[7:0];
 
   wire [2:0]    c2h_data_qid;
   wire end_of_packet;
@@ -175,7 +175,7 @@ module qdma_ep_axis_wrapper(
   assign h2c_is_data_queue = (s_axis_h2c_0_qid >= 11'd9) && (s_axis_h2c_0_qid <= 11'd16);
   assign c2h_is_data_queue = (s_axis_c2h_tid >= 8'd9) && (s_axis_c2h_tid <= 8'd16);
   assign c2h_data_qid = s_axis_c2h_tid[2:0] - 1;
-  assign c2h_data_q_should_send_irq = c2h_pkt_cnt[c2h_data_qid] == 6'd0;
+  assign c2h_data_q_should_send_irq = c2h_pkt_cnt[c2h_data_qid] == 0;
 
   assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'h26 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
