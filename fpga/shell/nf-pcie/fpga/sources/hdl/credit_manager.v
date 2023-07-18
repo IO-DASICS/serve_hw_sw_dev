@@ -41,6 +41,7 @@ module credit_manager (
     wire [2:0]      tm_qid;
     wire [2:0]      crdt_qid;
     reg [13:0]      prev_pidx[7:0];
+    wire            qid_is_c2h_data;
 
     always @ (posedge axi_aclk) begin
         if (~axi_aresetn) begin
@@ -53,8 +54,9 @@ module credit_manager (
 
     assign tm_qid = tm_dsc_sts_0_qid - 11'd9;
     assign crdt_qid = crdt_fifo_dout[16:14];
+    assign qid_is_c2h_data = (tm_dsc_sts_0_qid >= 11'd9) && (tm_dsc_sts_0_qid <= 11'd16);
 
-    assign tm_dsc_sts_0_rdy = ~crdt_fifo_full & m_axis_crdt_tready;
+    assign tm_dsc_sts_0_rdy = qid_is_c2h_data ? (~crdt_fifo_full & m_axis_crdt_tready) : 1'b1;
 
     assign dsc_crdt_in_0_vld = ~crdt_fifo_empty;
     assign dsc_crdt_in_0_dir = 1'b1; // C2H
@@ -62,12 +64,12 @@ module credit_manager (
     assign dsc_crdt_in_0_qid = {8'b0, crdt_qid} + 11'd9;
     assign dsc_crdt_in_0_crdt = crdt_fifo_dout[13:0] - prev_pidx[crdt_qid];
 
-    assign crdt_fifo_wr_en = tm_dsc_sts_0_vld & tm_dsc_sts_0_rdy;
+    assign crdt_fifo_wr_en = qid_is_c2h_data & tm_dsc_sts_0_vld & tm_dsc_sts_0_rdy;
     assign crdt_fifo_din[13:0] = tm_dsc_sts_0_pidx;
     assign crdt_fifo_din[16:14] = tm_qid;
     assign crdt_fifo_rd_en = dsc_crdt_in_0_vld & dsc_crdt_in_0_rdy;
 
-    assign m_axis_crdt_tvalid = ~crdt_fifo_full & tm_dsc_sts_0_vld;
+    assign m_axis_crdt_tvalid = qid_is_c2h_data & ~crdt_fifo_full & tm_dsc_sts_0_vld;
     assign m_axis_crdt_tlast = m_axis_crdt_tvalid;
     assign m_axis_crdt_tkeep = 6'b111111;
     assign m_axis_crdt_tid = 8'h32;
