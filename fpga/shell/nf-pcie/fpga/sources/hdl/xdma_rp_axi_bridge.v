@@ -84,8 +84,11 @@ module xdma_rp_axi_bridge (
 	wid_fifo_wr_en,
 	wid_fifo_wr_data,
 	wid_fifo_full,
-	wid_fifo_empty
+	wid_fifo_empty,
 
+	aw_pkt_cnt,
+	w_pkt_cnt,
+	b_pkt_cnt
 );
 
 input s_axib_aclk;
@@ -174,6 +177,10 @@ output								wid_fifo_wr_en;
 output  [3:0]						wid_fifo_wr_data;
 input								wid_fifo_full;
 input								wid_fifo_empty;
+
+output reg [31:0]					aw_pkt_cnt;
+output reg [31:0]					w_pkt_cnt;
+output reg [31:0]					b_pkt_cnt;
 
 // AXI-Stream slave port to R channel of AXI slave port 
 // H2C-to-R de-packetizer
@@ -294,6 +301,30 @@ always @ (posedge s_axib_aclk) begin
 		cur_w_len <= 16'b0;
 	end else if (new_w_pkt) begin
 		cur_w_len <= len_fifo_rd_data;
+	end
+end
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		aw_pkt_cnt <= 0;
+	end else if (s_axib_awvalid & s_axib_awready) begin
+		aw_pkt_cnt <= aw_pkt_cnt + 1;
+	end
+end
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		w_pkt_cnt <= 0;
+	end else if (s_axib_wvalid & s_axib_wready & s_axib_wlast) begin
+		w_pkt_cnt <= w_pkt_cnt + 1;
+	end
+end
+
+always @ (posedge s_axib_aclk) begin
+	if (~s_axib_aresetn) begin
+		b_pkt_cnt <= 0;
+	end else if (s_axib_bvalid & s_axib_bready) begin
+		b_pkt_cnt <= b_pkt_cnt + 1;
 	end
 end
 

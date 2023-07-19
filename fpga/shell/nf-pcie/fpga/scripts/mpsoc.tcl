@@ -1836,11 +1836,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins packet_counter_7/out] [get_bd_pins counter_concat_1/In3]
 
 #   connect_bd_net [get_bd_pins counter_concat_0/dout] [get_bd_pins axi_gpio_0/gpio_io_i]
-  connect_bd_net [get_bd_pins u_wid_fifo/fifo_count] [get_bd_pins axi_gpio_0/gpio_io_i]
-  connect_bd_net [get_bd_pins counter_concat_1/dout] [get_bd_pins axi_gpio_0/gpio2_io_i]
+  connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/aw_pkt_cnt] [get_bd_pins axi_gpio_0/gpio_io_i]
+  connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/w_pkt_cnt] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
-  connect_bd_net [get_bd_pins u_qdma_c2h_byp_gating/idxs] [get_bd_pins axi_gpio_1/gpio2_io_i]
+  connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/b_pkt_cnt] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_lsb] [get_bd_pins axi_gpio_byp/gpio_io_i]
   connect_bd_net [get_bd_pins u_credit_manager/total_crdt] [get_bd_pins axi_gpio_byp/gpio2_io_i]
