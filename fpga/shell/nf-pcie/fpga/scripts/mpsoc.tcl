@@ -308,7 +308,7 @@ proc create_root_design { parentCell } {
 	CONFIG.S00_HAS_REGSLICE {3} ] $axi_ic_nvme_qe_dma_mmio
 
   set axi_ic_mcdma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_mcdma_mmio ]
-  set_property -dict [ list CONFIG.NUM_MI {5} \
+  set_property -dict [ list CONFIG.NUM_MI {6} \
 	CONFIG.NUM_SI {1} \
 	CONFIG.M00_HAS_REGSLICE {4} \
 	CONFIG.M01_HAS_REGSLICE {4} \
@@ -947,11 +947,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_nvme_qe_dma/*ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/ACLK] \
       [get_bd_pins axi_ic_mcdma_mmio/S00_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M00_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M01_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M02_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M03_ACLK] \
-      [get_bd_pins axi_ic_mcdma_mmio/M04_ACLK] \
+      [get_bd_pins axi_ic_mcdma_mmio/M*_ACLK] \
       [get_bd_pins axi_ic_nvme_qe_dma_mmio/*ACLK] \
       [get_bd_pins axi_nvme_qe_dma_*/s_axi_lite_aclk] \
       [get_bd_pins axi_nvme_qe_dma_*/m_axi_sg_aclk] \
@@ -1101,11 +1097,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins axi_ic_mcdma/*_ARESETN] \
 	[get_bd_pins axi_ic_nvme_qe_dma/*_ARESETN] \
 	[get_bd_pins axi_ic_mcdma_mmio/S00_ARESETN] \
-	[get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN] \
-	[get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] \
-      [get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] \
-      [get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] \
-      [get_bd_pins axi_ic_mcdma_mmio/M04_ARESETN] \
+	[get_bd_pins axi_ic_mcdma_mmio/M*_ARESETN] \
       [get_bd_pins axi_gpio_*/s_axi_aresetn] \
         [get_bd_pins axi_ic_nvme_qe_dma_mmio/*_ARESETN] \
 	[get_bd_pins axi_nvme_qe_dma_*/axi_resetn] \
@@ -1849,8 +1841,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/pfch_tag_msb] [get_bd_pins axi_gpio_pfch_tag/gpio2_io_o]
 
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M02_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
-  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_byp/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M03_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
   connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M04_AXI] [get_bd_intf_pins axi_gpio_pfch_tag/S_AXI]
+  connect_bd_intf_net -boundary_type upper [get_bd_intf_pins axi_ic_mcdma_mmio/M05_AXI] [get_bd_intf_pins axi_gpio_byp/S_AXI]
 
 #==============================================
 # GT Port connection
@@ -1999,8 +1992,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_addr_segs axi_mcdma_intr/s_axi/Reg] MCDMA_INTR
 
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
-assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_byp/S_AXI/Reg] -force
+assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_1/S_AXI/Reg] -force
 assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_pfch_tag/S_AXI/Reg] -force
+assign_bd_address -target_address_space /zynq_mpsoc/Data [get_bd_addr_segs axi_gpio_byp/S_AXI/Reg] -force
 
 set i 0
 while {$i < ${mpsoc_bd_val::axis_ic_channels}} {
