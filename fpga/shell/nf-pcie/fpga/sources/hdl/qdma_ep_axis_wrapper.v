@@ -168,7 +168,7 @@ module qdma_ep_axis_wrapper(
   begin
     if (~axi_aresetn)
       pkt_pld_id <= 1;
-    else if (end_of_packet)
+    else if (m_axis_c2h_cmpt_tready & m_axis_c2h_cmpt_tvalid)
       pkt_pld_id <= pkt_pld_id + 1;
   end
 
