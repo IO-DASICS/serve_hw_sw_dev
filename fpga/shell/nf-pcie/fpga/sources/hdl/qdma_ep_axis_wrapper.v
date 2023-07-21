@@ -65,6 +65,13 @@ module qdma_ep_axis_wrapper(
     s_axis_c2h_tuser,
     s_axis_c2h_tkeep,
 
+    cmpt_fifo_wr_en,
+    cmpt_fifo_din,
+    cmpt_fifo_rd_en,
+    cmpt_fifo_dout,
+    cmpt_fifo_empty,
+    cmpt_fifo_full,
+
     h2c_is_data_queue,
 
     c2h_pkt_cnt_regs
@@ -109,7 +116,7 @@ module qdma_ep_axis_wrapper(
   output [2:0]  m_axis_c2h_cmpt_ctrl_col_idx;
   output [2:0]  m_axis_c2h_cmpt_ctrl_err_idx;
   output        m_axis_c2h_cmpt_ctrl_no_wrb_marker;
-  output  reg   m_axis_c2h_cmpt_tvalid;
+  output        m_axis_c2h_cmpt_tvalid;
   input         m_axis_c2h_cmpt_tready;
 
   output [7:0]  m_axis_h2c_tdest;
@@ -133,16 +140,29 @@ module qdma_ep_axis_wrapper(
   output        h2c_is_data_queue;
   output [31:0] c2h_pkt_cnt_regs;
 
+  output          cmpt_fifo_wr_en;
+  output [20:0]   cmpt_fifo_din;
+  output          cmpt_fifo_rd_en;
+  input [20:0]    cmpt_fifo_dout;
+  input           cmpt_fifo_empty;
+  input           cmpt_fifo_full;
+
   reg [15:0]    pkt_pld_id;
   reg [15:0]    prev_pkt_pld_id;
 
   reg [11:0]     c2h_pkt_cnt[7:0];
+  reg           next_c2h_pkt_is_new;
 
+  wire [15:0]   cmpt_len;
+  wire [4:0]    cmpt_qid;
   wire [2:0]    c2h_data_qid;
+  wire [2:0]    cmpt_data_qid;
   wire end_of_packet;
   wire is_admin_queue;
   wire c2h_is_data_queue;
-  wire c2h_data_q_should_send_irq;
+  wire c2h_data_should_send;
+  wire cmpt_is_data_queue;
+  wire cmpt_data_q_should_send_irq;
 
   always @ (posedge axi_aclk)
   begin
@@ -150,14 +170,6 @@ module qdma_ep_axis_wrapper(
       pkt_pld_id <= 1;
     else if (end_of_packet)
       pkt_pld_id <= pkt_pld_id + 1;
-  end
-
-  always @ (posedge axi_aclk)
-  begin
-    if (~axi_aresetn || end_of_packet)
-      m_axis_c2h_cmpt_tvalid <= 1'b1;
-    else if (m_axis_c2h_cmpt_tready)
-      m_axis_c2h_cmpt_tvalid <= 1'b0;
   end
 
   always @ (posedge axi_aclk)
@@ -170,12 +182,21 @@ module qdma_ep_axis_wrapper(
     end
   end
 
+  always @ (posedge axi_aclk)
+  begin
+    if (~axi_aresetn) begin
+      next_c2h_pkt_is_new <= 1'b1;
+    end else if (m_axis_c2h_0_tready & m_axis_c2h_0_tvalid) begin
+      next_c2h_pkt_is_new <= m_axis_c2h_0_tlast;
+    end
+  end
+
   assign end_of_packet = m_axis_c2h_0_tvalid & m_axis_c2h_0_tready & m_axis_c2h_0_tlast;
   assign is_admin_queue = (m_axis_c2h_0_ctrl_qid == 11'd0);
   assign h2c_is_data_queue = (s_axis_h2c_0_qid >= 11'd9) && (s_axis_h2c_0_qid <= 11'd16);
   assign c2h_is_data_queue = (s_axis_c2h_tid >= 8'd9) && (s_axis_c2h_tid <= 8'd16);
   assign c2h_data_qid = s_axis_c2h_tid[2:0] - 1;
-  assign c2h_data_q_should_send_irq = c2h_pkt_cnt[c2h_data_qid] == 0;
+  assign cmpt_data_q_should_send_irq = c2h_pkt_cnt[c2h_data_qid] == 0;
 
   assign m_axis_h2c_tdest  = h2c_is_data_queue ? 11'h26 : s_axis_h2c_0_qid[7:0]; 
   assign m_axis_h2c_tdata  = s_axis_h2c_0_tdata;
@@ -189,8 +210,8 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ctrl_qid = {3'd0, s_axis_c2h_tid};
   assign m_axis_c2h_0_tdata  = s_axis_c2h_tdata;
   assign m_axis_c2h_0_tlast  = s_axis_c2h_tlast;
-  assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid;
-  assign s_axis_c2h_tready = m_axis_c2h_0_tready;
+  assign m_axis_c2h_0_tvalid = s_axis_c2h_tvalid & c2h_data_should_send;
+  assign s_axis_c2h_tready = m_axis_c2h_0_tready & c2h_data_should_send;
   assign m_axis_c2h_0_ecc           = 7'd0;
   assign m_axis_c2h_0_tcrc          = 32'd0;
   assign m_axis_c2h_0_ctrl_has_cmpt = 1'b1;
@@ -199,15 +220,28 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_0_ctrl_marker   = 1'b0;
   assign m_axis_c2h_0_ctrl_port_id  = 3'd0;
 
-  assign m_axis_c2h_cmpt_tdata = {480'b0, m_axis_c2h_0_ctrl_len, 16'b0};
+  assign c2h_data_should_send = ~(next_c2h_pkt_is_new & cmpt_fifo_full);
+
+  assign cmpt_fifo_wr_en = end_of_packet;
+  assign cmpt_fifo_din[15:0] = m_axis_c2h_0_ctrl_len;
+  assign cmpt_fifo_din[20:16] = m_axis_c2h_0_ctrl_qid[4:0];
+  assign cmpt_fifo_rd_en = m_axis_c2h_cmpt_tvalid & m_axis_c2h_cmpt_tready;
+  assign cmpt_len = cmpt_fifo_dout[15:0];
+  assign cmpt_qid = cmpt_fifo_dout[20:16];
+
+  assign cmpt_is_data_queue = (cmpt_qid >= 5'd9) && (cmpt_qid <= 5'd16);
+  assign cmpt_data_qid = cmpt_qid[2:0] - 1;
+
+  assign m_axis_c2h_cmpt_tdata = {480'b0, cmpt_len, 16'b0};
   assign m_axis_c2h_cmpt_size = 2'b0;
   assign m_axis_c2h_cmpt_dpar[0] = ^m_axis_c2h_cmpt_tdata[31:0];
   assign m_axis_c2h_cmpt_dpar[15:1] = 15'h7FFF;
-  assign m_axis_c2h_cmpt_ctrl_qid = m_axis_c2h_0_ctrl_qid;
+  assign m_axis_c2h_cmpt_ctrl_qid = {6'b0, cmpt_qid};
   assign m_axis_c2h_cmpt_ctrl_marker = 1'b0;
-  assign m_axis_c2h_cmpt_ctrl_user_trig = c2h_is_data_queue & c2h_data_q_should_send_irq;
+  assign m_axis_c2h_cmpt_ctrl_user_trig = cmpt_is_data_queue & cmpt_data_q_should_send_irq;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
+  assign m_axis_c2h_cmpt_tvalid = m_axis_c2h_cmpt_tready & ~cmpt_fifo_empty;
 
   assign c2h_pkt_cnt_regs[6:0] = c2h_pkt_cnt[0];
   assign c2h_pkt_cnt_regs[14:8] = c2h_pkt_cnt[1];
