@@ -1345,7 +1345,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 #==============================================
 
   set i 0
-  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 0}]} {
+  while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 2}]} {
     # H2C interface of QDMA
     connect_bd_net [get_bd_pins const_ar_req_tdest/dout] \
           [get_bd_pins tdest_cmp_$i/tdest] \
@@ -1831,7 +1831,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/aw_pkt_cnt] [get_bd_pins axi_gpio_0/gpio_io_i]
   connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/w_pkt_cnt] [get_bd_pins axi_gpio_0/gpio2_io_i]
 
-  connect_bd_net [get_bd_pins u_axis_tvalid_gating/ar_req_gating_regs] [get_bd_pins axi_gpio_1/gpio_io_i]
+  connect_bd_net [get_bd_pins counter_concat_1/dout] [get_bd_pins axi_gpio_1/gpio_io_i]
   connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/b_pkt_cnt] [get_bd_pins axi_gpio_1/gpio2_io_i]
 
   connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/byp_out_count_lsb] [get_bd_pins axi_gpio_byp/gpio_io_i]
@@ -2051,28 +2051,40 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
       [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tlast] \
       [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tlast]
 
-connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/s_axis_c2h_byp_in_tready] \
-      [get_bd_pins u_aw_to_bd_pktizer/m_axis_h2c_byp_st_tready] \
+connect_bd_net [get_bd_pins const_vcc/dout] \
+      [get_bd_pins tdest_cmp_6/target] \
+      [get_bd_pins tdest_cmp_7/target]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tid] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tid] \
+      [get_bd_pins tdest_cmp_6/tdest]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tready] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tready] \
       [get_bd_pins tdest_cmp_6/tready]
 
-connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/s_axis_c2h_byp_in_tvalid] \
-      [get_bd_pins u_aw_to_bd_pktizer/m_axis_h2c_byp_st_tvalid] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tvalid] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tvalid] \
       [get_bd_pins tdest_cmp_6/tvalid]
 
-connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/s_axis_c2h_byp_in_tlast] \
-      [get_bd_pins u_aw_to_bd_pktizer/m_axis_h2c_byp_st_tlast] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tlast] \
+      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tlast] \
       [get_bd_pins tdest_cmp_6/tlast]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tready] \
-      [get_bd_pins u_w_data_connector/m_axis_tready] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tid] \
+      [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tid] \
+      [get_bd_pins tdest_cmp_7/tdest]
+
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tready] \
+      [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tready] \
       [get_bd_pins tdest_cmp_7/tready]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tvalid] \
-      [get_bd_pins u_w_data_connector/m_axis_tvalid] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tvalid] \
+      [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tvalid] \
       [get_bd_pins tdest_cmp_7/tvalid]
 
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/S00_axis_tlast] \
-      [get_bd_pins u_w_data_connector/m_axis_tlast] \
+connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tlast] \
+      [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tlast] \
       [get_bd_pins tdest_cmp_7/tlast]
 
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tuser] \
@@ -2093,7 +2105,7 @@ connect_bd_net [get_bd_pins tdest_cmp_2/out] [get_bd_pins packet_counter_2/sig]
 connect_bd_net [get_bd_pins tdest_cmp_3/out] [get_bd_pins packet_counter_3/sig]
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_wr_en] [get_bd_pins packet_counter_4/sig]
 connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/wid_fifo_rd_en] [get_bd_pins packet_counter_5/sig]
-connect_bd_net [get_bd_pins u_xdma_rp_axi_bridge/len_fifo_rd_en] [get_bd_pins packet_counter_6/sig]
+connect_bd_net [get_bd_pins tdest_cmp_6/out] [get_bd_pins packet_counter_6/sig]
 connect_bd_net [get_bd_pins tdest_cmp_7/out] [get_bd_pins packet_counter_7/sig]
       # incr i 1
 # }
