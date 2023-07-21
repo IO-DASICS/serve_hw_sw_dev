@@ -1776,7 +1776,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_dpar]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_qid] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_qid]
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_qid] \
+        [get_bd_pins tdest_cmp_6/tdest]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_marker] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_marker]
@@ -1791,10 +1792,13 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tvalid] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tvalid]
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tvalid] \
+        [get_bd_pins tdest_cmp_6/tvalid] \
+        [get_bd_pins tdest_cmp_6/tlast]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tready] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tready]
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_tready] \
+        [get_bd_pins tdest_cmp_6/tready]
 
   connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_c2h_data/S01_AXIS] \
         [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS]
@@ -2054,22 +2058,6 @@ connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tlast] \
 connect_bd_net [get_bd_pins const_vcc/dout] \
       [get_bd_pins tdest_cmp_6/target] \
       [get_bd_pins tdest_cmp_7/target]
-
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tid] \
-      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tid] \
-      [get_bd_pins tdest_cmp_6/tdest]
-
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tready] \
-      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tready] \
-      [get_bd_pins tdest_cmp_6/tready]
-
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tvalid] \
-      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tvalid] \
-      [get_bd_pins tdest_cmp_6/tvalid]
-
-connect_bd_net [get_bd_pins axis_ic_qdma_c2h/M00_AXIS_tlast] \
-      [get_bd_pins axis_ic_qdma_c2h_data/S01_AXIS_tlast] \
-      [get_bd_pins tdest_cmp_6/tlast]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tid] \
       [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tid] \
