@@ -225,7 +225,7 @@ module qdma_ep_axis_wrapper(
   assign cmpt_fifo_wr_en = end_of_packet;
   assign cmpt_fifo_din[15:0] = m_axis_c2h_0_ctrl_len;
   assign cmpt_fifo_din[20:16] = m_axis_c2h_0_ctrl_qid[4:0];
-  assign cmpt_fifo_rd_en = m_axis_c2h_cmpt_tvalid & m_axis_c2h_cmpt_tready;
+  assign cmpt_fifo_rd_en = m_axis_c2h_cmpt_tready & ~cmpt_fifo_empty;
   assign cmpt_len = cmpt_fifo_dout[15:0];
   assign cmpt_qid = cmpt_fifo_dout[20:16];
 
@@ -241,7 +241,7 @@ module qdma_ep_axis_wrapper(
   assign m_axis_c2h_cmpt_ctrl_user_trig = cmpt_is_data_queue & cmpt_data_q_should_send_irq;
   assign m_axis_c2h_cmpt_ctrl_cmpt_type = 2'b11; // HAS_PLD
   assign m_axis_c2h_cmpt_ctrl_wait_pld_pkt_id = pkt_pld_id;
-  assign m_axis_c2h_cmpt_tvalid = m_axis_c2h_cmpt_tready & ~cmpt_fifo_empty;
+  assign m_axis_c2h_cmpt_tvalid = cmpt_fifo_rd_en;
 
   assign c2h_pkt_cnt_regs[6:0] = c2h_pkt_cnt[0];
   assign c2h_pkt_cnt_regs[14:8] = c2h_pkt_cnt[1];
