@@ -2124,7 +2124,7 @@ connect_bd_net [get_bd_pins tdest_cmp_2/out] [get_bd_pins packet_counter_2/sig]
 connect_bd_net [get_bd_pins tdest_cmp_3/out] [get_bd_pins packet_counter_3/sig]
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/cmpt_fifo_wr_en] [get_bd_pins packet_counter_4/sig]
 connect_bd_net [get_bd_pins u_qdma_ep_axis_wrapper/cmpt_fifo_rd_en] [get_bd_pins packet_counter_5/sig]
-connect_bd_net [get_bd_pins tdest_cmp_6/out] [get_bd_pins packet_counter_6/sig]
+connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_tready] [get_bd_pins packet_counter_6/sig]
 connect_bd_net [get_bd_pins tdest_cmp_7/out] [get_bd_pins packet_counter_7/sig]
       # incr i 1
 # }
