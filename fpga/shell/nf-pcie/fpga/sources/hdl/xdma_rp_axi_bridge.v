@@ -311,7 +311,7 @@ end
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
 		b_pkt_cnt <= 0;
-	end else if (s_axib_bvalid & s_axib_bready) begin
+	end else if (new_w_pkt) begin
 		b_pkt_cnt <= b_pkt_cnt + 1;
 	end
 end
