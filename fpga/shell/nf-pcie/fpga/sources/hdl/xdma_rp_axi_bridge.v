@@ -317,10 +317,10 @@ always @ (posedge s_axib_aclk) begin
 end
 
 assign s_axib_bid = wid_fifo_rd_data;
-assign s_axib_bvalid = wid_fifo_rd_en;
+assign s_axib_bvalid = ~wid_fifo_empty;
 assign s_axib_bresp = 2'b0;
 assign wid_fifo_wr_en = m_axis_w_tready & m_axis_w_tvalid & m_axis_w_tlast & ~wid_fifo_full;
 assign wid_fifo_wr_data = len_and_awid[19:16];
-assign wid_fifo_rd_en = s_axib_bready & ~wid_fifo_empty;
+assign wid_fifo_rd_en = s_axib_bready & s_axib_bvalid;
 
 endmodule
