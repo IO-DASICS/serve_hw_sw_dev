@@ -187,10 +187,7 @@ output reg [31:0]					b_pkt_cnt;
 wire    [127 : 0]                   s_axis_h2c_tdata_mask;
 wire    [  8 : 0]   				c2h_burst_len;
 
-reg									next_aw_pkt_is_new;
 reg									next_w_pkt_is_new;
-
-wire								new_aw_pkt;
 wire								new_w_pkt;
 
 wire								aw_pkt_should_send;
@@ -269,24 +266,15 @@ assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
 assign s_axib_wready   = m_axis_w_tready & w_pkt_should_send;
 
-assign aw_pkt_should_send = ~(next_aw_pkt_is_new & len_fifo_full);
+assign aw_pkt_should_send = ~len_fifo_full;
 assign w_pkt_should_send = ~(next_w_pkt_is_new & (len_fifo_empty | wid_fifo_full));
 
-assign new_aw_pkt = next_aw_pkt_is_new & s_axib_awready & m_axis_aw_req_tvalid;
 assign new_w_pkt = next_w_pkt_is_new & s_axib_wready & m_axis_w_tvalid;
 
 assign len_fifo_rd_en = new_w_pkt;
-assign len_fifo_wr_en = new_aw_pkt;
+assign len_fifo_wr_en = m_axis_w_tvalid & m_axis_w_tready;
 assign len_fifo_wr_data[15:0] = {3'b0, c2h_burst_len, 4'b0};
 assign len_fifo_wr_data[19:16] = s_axib_awid;
-
-always @ (posedge s_axib_aclk) begin
-	if (~s_axib_aresetn) begin
-		next_aw_pkt_is_new <= 1'b1;
-	end else if (s_axib_awready & m_axis_aw_req_tvalid) begin
-		next_aw_pkt_is_new <= m_axis_aw_req_tlast;
-	end
-end
 
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
