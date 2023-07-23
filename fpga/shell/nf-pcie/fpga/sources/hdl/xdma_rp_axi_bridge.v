@@ -272,7 +272,7 @@ assign w_pkt_should_send = ~(next_w_pkt_is_new & (len_fifo_empty | wid_fifo_full
 assign new_w_pkt = next_w_pkt_is_new & s_axib_wready & m_axis_w_tvalid;
 
 assign len_fifo_rd_en = new_w_pkt;
-assign len_fifo_wr_en = m_axis_w_tvalid & m_axis_w_tready;
+assign len_fifo_wr_en = m_axis_aw_req_tvalid & m_axis_aw_req_tready;
 assign len_fifo_wr_data[15:0] = {3'b0, c2h_burst_len, 4'b0};
 assign len_fifo_wr_data[19:16] = s_axib_awid;
 
