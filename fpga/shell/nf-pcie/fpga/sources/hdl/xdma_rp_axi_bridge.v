@@ -303,7 +303,7 @@ end
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin
 		w_pkt_cnt <= 0;
-	end else if (s_axib_wvalid & s_axib_wready & s_axib_wlast) begin
+	end else if (s_axib_wvalid & s_axib_wready) begin
 		w_pkt_cnt <= w_pkt_cnt + 1;
 	end
 end
