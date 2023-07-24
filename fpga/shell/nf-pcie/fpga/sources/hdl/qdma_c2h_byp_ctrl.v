@@ -112,8 +112,8 @@ module qdma_c2h_byp_ctrl (
     assign c2h_byp_in_st_0_pfch_tag = pfch_tag[in_data_qid];
     assign c2h_byp_in_st_0_func = 8'b0;
 
-    assign c2h_byp_in_st_0_valid = s_axis_c2h_byp_in_tvalid & c2h_byp_in_should_send;
-    assign s_axis_c2h_byp_in_tready = c2h_byp_in_st_0_ready & c2h_byp_in_should_send;
+    assign c2h_byp_in_st_0_valid = s_axis_c2h_byp_in_tvalid;
+    assign s_axis_c2h_byp_in_tready = c2h_byp_in_st_0_ready;
 
     assign c2h_byp_in_st_0_error = 1'b0;
 
