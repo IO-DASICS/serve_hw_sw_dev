@@ -29,8 +29,6 @@ module qdma_c2h_byp_ctrl (
     input [2:0]c2h_byp_out_0_fmt,
     input c2h_byp_out_0_valid,
     output c2h_byp_out_0_ready,
-    input c2h_byp_in_should_send,
-    output c2h_byp_in_sent,
 
     input [31:0] pfch_tag_lsb,
     input [31:0] pfch_tag_msb,
@@ -121,8 +119,6 @@ module qdma_c2h_byp_ctrl (
 
     assign cidx_regs[15:0] = {6'b0, used_cidx[0]};
     assign cidx_regs[31:16] = {6'b0, cidx[0]};
-
-    assign c2h_byp_in_sent = c2h_byp_in_st_0_valid & s_axis_c2h_byp_in_tready;
 
     assign pfch_tag[0] = pfch_tag_lsb[6:0];
     assign pfch_tag[1] = pfch_tag_lsb[13:8];

@@ -17,10 +17,7 @@ module w_data_connector (
 	output [63:0]   m_axis_tuser,
 	output [63:0]   m_axis_tkeep,
 	output          m_axis_tvalid,
-	input           m_axis_tready,
-
-    output          w_sent,
-    input           w_should_send
+	input           m_axis_tready
 );
 
     assign m_axis_tdata = s_axis_tdata;
@@ -31,7 +28,5 @@ module w_data_connector (
     assign m_axis_tkeep = s_axis_tkeep;
     assign m_axis_tvalid = s_axis_tvalid;
     assign s_axis_tready = m_axis_tready;
-
-    assign w_sent = m_axis_tvalid & s_axis_tready & m_axis_tlast;
 
 endmodule

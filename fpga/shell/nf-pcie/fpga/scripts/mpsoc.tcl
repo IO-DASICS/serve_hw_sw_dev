@@ -689,16 +689,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         return 1
   }
 
-  set block_name qdma_c2h_byp_gating
-  set block_cell_name u_qdma_c2h_byp_gating
-  if { [catch {set u_qdma_c2h_byp_gating [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-        catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  } elseif { $u_qdma_c2h_byp_gating eq "" } {
-        catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-        return 1
-  }
-
   set block_name w_data_connector
   set block_cell_name u_w_data_connector
   if { [catch {set u_w_data_connector [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
@@ -1013,7 +1003,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aclk] \
       [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aclk] \
       [get_bd_pins u_qdma_c2h_byp_ctrl/axi_aclk] \
-      [get_bd_pins u_qdma_c2h_byp_gating/axi_aclk] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/S*_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_ACLK] \
@@ -1176,7 +1165,6 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins u_qdma_ep_axis_wrapper/axi_aresetn] \
       [get_bd_pins u_qdma_h2c_byp_ctrl/axi_aresetn] \
       [get_bd_pins u_qdma_c2h_byp_ctrl/axi_aresetn] \
-      [get_bd_pins u_qdma_c2h_byp_gating/axi_aresetn] \
       [get_bd_pins axi_ic_pcie_rc_bar/S01_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/S*_AXIS_ARESETN] \
       [get_bd_pins axis_ic_qdma_h2c/M01_AXIS_ARESETN] \
@@ -1782,19 +1770,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/c2h_byp_in_st_0_ready] \
         [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_st_0_ready]
-
-  # C2H bypass gating
-  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_should_send] \
-        [get_bd_pins u_qdma_c2h_byp_gating/aw_req_should_send]
-  
-  connect_bd_net [get_bd_pins u_qdma_c2h_byp_ctrl/c2h_byp_in_sent] \
-        [get_bd_pins u_qdma_c2h_byp_gating/aw_req_sent]
-  
-  connect_bd_net [get_bd_pins u_w_data_connector/w_should_send] \
-        [get_bd_pins u_qdma_c2h_byp_gating/w_should_send]
-  
-  connect_bd_net [get_bd_pins u_w_data_connector/w_sent] \
-        [get_bd_pins u_qdma_c2h_byp_gating/w_sent]
   
   # CMPT interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_data] \
