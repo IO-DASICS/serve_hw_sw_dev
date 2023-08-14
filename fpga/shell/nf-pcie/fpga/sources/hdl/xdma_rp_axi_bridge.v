@@ -165,9 +165,9 @@ output 								m_axis_w_tvalid;
 input 								m_axis_w_tready;
 
 output								len_fifo_rd_en;
-input [19:0]						len_fifo_rd_data;
+input [24:0]						len_fifo_rd_data;
 output								len_fifo_wr_en;
-output  [19:0]						len_fifo_wr_data;
+output  [24:0]						len_fifo_wr_data;
 input								len_fifo_full;
 input								len_fifo_empty;
 
@@ -193,8 +193,8 @@ wire								new_w_pkt;
 wire								aw_pkt_should_send;
 wire								w_pkt_should_send;
 
-reg	 [19:0]							cur_w_len;
-wire [19:0]							len_and_awid;
+reg	 [24:0]							cur_w_len;
+wire [24:0]							len_and_awid;
 
 assign c2h_burst_len = {1'b0, s_axib_awlen} + 9'd1;
 
@@ -260,7 +260,7 @@ assign len_and_awid = new_w_pkt ? len_fifo_rd_data : cur_w_len;
 assign m_axis_w_tdata  = s_axib_wdata;
 assign m_axis_w_tlast  = s_axib_wlast;
 assign m_axis_w_tdest  = 8'h1F;
-assign m_axis_w_tid    = {3'b0, s_axib_awaddr[62:58]} + 11'd8;
+assign m_axis_w_tid    = {3'b0, len_and_awid[24:20]} + 11'd8;
 assign m_axis_w_tuser  = len_and_awid[15:0];
 assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;
@@ -275,6 +275,7 @@ assign len_fifo_rd_en = new_w_pkt;
 assign len_fifo_wr_en = m_axis_aw_req_tvalid & m_axis_aw_req_tready;
 assign len_fifo_wr_data[15:0] = {3'b0, c2h_burst_len, 4'b0};
 assign len_fifo_wr_data[19:16] = s_axib_awid;
+assign len_fifo_wr_data[24:20] = s_axib_awaddr[62:58];
 
 always @ (posedge s_axib_aclk) begin
 	if (~s_axib_aresetn) begin

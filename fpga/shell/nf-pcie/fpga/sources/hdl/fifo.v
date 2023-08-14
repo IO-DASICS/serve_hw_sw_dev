@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 module fifo
 #(  // Parameters
-	parameter   DATA_WIDTH          = 24,
+	parameter   DATA_WIDTH          = 25,
 	parameter   ADDR_WIDTH          = 6,
 	parameter   RAM_DEPTH           = (1 << ADDR_WIDTH),
 	parameter   TYPE                = "MLAB"
