@@ -1614,8 +1614,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_port_id] \
         [get_bd_pins u_credit_manager/tm_dsc_sts_0_port_id]
   
-  connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/S01_AXIS] \
-        [get_bd_intf_pins u_credit_manager/m_axis_crdt]
+#   connect_bd_intf_net [get_bd_intf_pins axis_ic_qdma_h2c/S01_AXIS] \
+#         [get_bd_intf_pins u_credit_manager/m_axis_crdt]
   
   # Desc credit input interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/dsc_crdt_in_0_valid] \
