@@ -65,7 +65,7 @@ module credit_manager (
 
     assign tm_qid = tm_dsc_sts_0_qid - 11'd9;
     assign crdt_qid = crdt_fifo_dout[16:14];
-    assign qid_is_c2h_data = (tm_dsc_sts_0_qid >= 11'd9) && (tm_dsc_sts_0_qid <= 11'd16);
+    assign qid_is_c2h_data = (tm_dsc_sts_0_qid[4:0] >= 5'd9) && (tm_dsc_sts_0_qid[4:0] <= 5'd16);
     assign should_record = qid_is_c2h_data & tm_dsc_sts_0_dir & tm_dsc_sts_0_byp & tm_dsc_sts_0_qen;
 
     assign tm_dsc_sts_0_rdy = should_record ? (~crdt_fifo_full & m_axis_crdt_tready) : 1'b1;

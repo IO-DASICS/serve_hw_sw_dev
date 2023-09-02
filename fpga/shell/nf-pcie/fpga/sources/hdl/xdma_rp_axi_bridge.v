@@ -230,7 +230,8 @@ assign s_axib_rid        = {1'b0, s_axis_h2c_tuser};
  * 66:64 3-bit AR burst size (4, indicating 128-bit)
  * 63: 0 64-bit AR address
  * 63:63 Always 1 for AXI routing
- * 62:58 5-bit QID (32 queues)
+ * 62:61 2-bit FN id
+ * 60:58 3-bit QID (32 queues)
  * 57:48 10-bit CID (1024 commands)
  * 47:0 48-bit physical addr
  */
@@ -260,7 +261,7 @@ assign len_and_awid = new_w_pkt ? len_fifo_rd_data : cur_w_len;
 assign m_axis_w_tdata  = s_axib_wdata;
 assign m_axis_w_tlast  = s_axib_wlast;
 assign m_axis_w_tdest  = 8'h1F;
-assign m_axis_w_tid    = {3'b0, len_and_awid[24:20]} + 11'd8;
+assign m_axis_w_tid    = {1'b0, len_and_awid[24:23], 2'b0, len_and_awid[22:20]} + 8'd8;
 assign m_axis_w_tuser  = len_and_awid[15:0];
 assign m_axis_w_tkeep  = s_axib_wstrb;
 assign m_axis_w_tvalid = s_axib_wvalid & w_pkt_should_send;

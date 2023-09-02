@@ -53,7 +53,8 @@ assign burst_len = {1'b0, ar_req_in[74:67]} + 9'd1;
  * 66:64 3-bit AR burst size (4, indicating 128-bit)
  * 63: 0 64-bit AR address
  * 63:63 Always 1 for AXI routing
- * 62:58 5-bit QID (32 queues)
+ * 62:61 2-bit FN ID (4 FNs)
+ * 60:58 3-bit QID (8 queues)
  * 57:48 10-bit CID (1024 commands)
  * 47:0 48-bit physical addr
  */
@@ -61,18 +62,21 @@ assign burst_len = {1'b0, ar_req_in[74:67]} + 9'd1;
 wire [ 63 : 0 ]     h2c_byp_in_st_addr;
 wire [ 15 : 0 ]     h2c_byp_in_st_len;
 wire [  2 : 0 ]     h2c_byp_in_st_port_id;
-wire [ 10 : 0 ]     h2c_byp_in_st_qid;
+wire [  1 : 0 ]     h2c_byp_in_st_fn_id;
+wire [  8 : 0 ]     h2c_byp_in_st_qid;
 
 assign h2c_byp_in_st_addr    = {16'd0, ar_req_in[47:0]};
 assign h2c_byp_in_st_len     = {3'd0, burst_len, 4'd0}; /*FIXME: assume each data beat is 128-bit*/
-assign h2c_byp_in_st_qid     = {6'd0,  ar_req_in[62:58]} + 11'd8; // Data QID range: [9, 16]
+assign h2c_byp_in_st_fn_id   = ar_req_in[62:61];
+assign h2c_byp_in_st_qid     = {6'd0,  ar_req_in[60:58]} + 9'd8; // Data QID range: [9, 16]
 assign h2c_byp_in_st_port_id = ar_req_in[77:75];
 
 assign m_axis_h2c_byp_st_tdata  = {2'b0,
-								   h2c_byp_in_st_len, 
-                                   h2c_byp_in_st_port_id, 
-                                   h2c_byp_in_st_qid,
-								   h2c_byp_in_st_addr};
+								   h2c_byp_in_st_len,          //93:78
+                                   h2c_byp_in_st_port_id,      //77:75
+								   h2c_byp_in_st_fn_id,        //74:73
+                                   h2c_byp_in_st_qid,          //72:64
+								   h2c_byp_in_st_addr};        //63:0
 assign m_axis_h2c_byp_st_tkeep  = 12'hFFF;
 assign m_axis_h2c_byp_st_tvalid = s_axis_ar_req_tvalid;
 assign m_axis_h2c_byp_st_tlast  = s_axis_ar_req_tlast;

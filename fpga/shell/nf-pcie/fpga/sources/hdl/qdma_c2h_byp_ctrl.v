@@ -105,10 +105,10 @@ module qdma_c2h_byp_ctrl (
     assign next_used_cidx = used_cidx[in_data_qid] + 1;
     assign has_avilable_bd = used_cidx[in_data_qid] != cidx[in_data_qid];
     assign c2h_byp_in_st_0_addr = {16'b0, s_axis_c2h_byp_in_tdata[47:0]};
-    assign c2h_byp_in_st_0_qid = s_axis_c2h_byp_in_tdata[74:64];
+    assign c2h_byp_in_st_0_qid = {2'b0, s_axis_c2h_byp_in_tdata[72:64]};
     assign c2h_byp_in_st_0_port_id = s_axis_c2h_byp_in_tdata[77:75];
     assign c2h_byp_in_st_0_pfch_tag = pfch_tag[in_data_qid];
-    assign c2h_byp_in_st_0_func = 8'b0;
+    assign c2h_byp_in_st_0_func = {6'b0, s_axis_c2h_byp_in_tdata[74:73]};
 
     assign c2h_byp_in_st_0_valid = s_axis_c2h_byp_in_tvalid;
     assign s_axis_c2h_byp_in_tready = c2h_byp_in_st_0_ready;

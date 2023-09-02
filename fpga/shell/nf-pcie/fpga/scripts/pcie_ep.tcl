@@ -6,8 +6,8 @@
 #========================================================
 
 namespace eval mpsoc_bd_val {
-	set design_name pcie_ep
-	set bd_prefix ${mpsoc_bd_val::design_name}_
+  set design_name pcie_ep
+  set bd_prefix ${mpsoc_bd_val::design_name}_
 }
 
 
@@ -117,35 +117,96 @@ proc create_root_design { parentCell } {
   # Create instance: AXI PCIe Endpoint
   set qdma_ep [ create_bd_cell -type ip -vlnv xilinx.com:ip:qdma:4.0 qdma_ep ]
   set_property -dict [ list CONFIG.mode_selection {Advanced} \
-        CONFIG.en_gt_selection {true} \
-        CONFIG.pcie_blk_locn {X1Y0} \
-	CONFIG.select_quad {GTH_Quad_227} \
-        CONFIG.dma_intf_sel_qdma {AXI_Stream_with_Completion} \
-        CONFIG.no_uram {true} \
-        CONFIG.pf0_bar0_64bit_qdma {false} \
-        CONFIG.pf0_bar1_enabled_qdma {true} \
-	CONFIG.pf0_bar1_64bit_qdma {false} \
-        CONFIG.pf0_pciebar2axibar_1 {0x0000000080000000} \
-	CONFIG.pf0_bar1_size_qdma {4} \
-        CONFIG.pf0_bar1_type_qdma {AXI_Lite_Master} \
-        CONFIG.pf0_bar1_scale_qdma {Megabytes} \
-        CONFIG.pf0_bar2_type_qdma {AXI_Bridge_Master} \
-        CONFIG.pf0_pciebar2axibar_2 {0x00000000A0000000} \
-        CONFIG.pf0_bar2_64bit_qdma {true} \
-	CONFIG.pf0_bar2_size_qdma {4} \
-        CONFIG.pf0_bar2_scale_qdma {Megabytes} \
-        CONFIG.pf0_base_class_menu_qdma {Processing_accelerators} \
-        CONFIG.pf0_class_code_base_qdma {12} \
-	CONFIG.en_axi_mm_qdma {false} \
-	CONFIG.en_bridge_slv {false} \
-	CONFIG.xdma_axilite_slave {false} \
-	CONFIG.axilite_master_en {true} \
-	CONFIG.axist_bypass_en {true} \
-	CONFIG.pcie_extended_tag {true} \
-	CONFIG.dsc_byp_mode {Descriptor_bypass_and_internal} \
-	CONFIG.cfg_mgmt_if {true} \
-	CONFIG.cfg_ext_if {false} \
-	CONFIG.testname {st} ] $qdma_ep
+    CONFIG.en_gt_selection {true} \
+    CONFIG.pcie_blk_locn {X1Y0} \
+    CONFIG.select_quad {GTH_Quad_227} \
+    CONFIG.dma_intf_sel_qdma {AXI_Stream_with_Completion} \
+    CONFIG.no_uram {true} \
+    CONFIG.tl_pf_enable_reg {4} \
+    CONFIG.pf0_bar0_64bit_qdma {false} \
+      CONFIG.pf0_bar1_enabled_qdma {true} \
+      CONFIG.pf0_bar1_64bit_qdma {false} \
+      CONFIG.pf0_pciebar2axibar_1 {0x0000000080000000} \
+      CONFIG.pf0_bar1_size_qdma {4} \
+      CONFIG.pf0_bar1_type_qdma {AXI_Lite_Master} \
+      CONFIG.pf0_bar1_scale_qdma {Megabytes} \
+      CONFIG.pf0_bar2_type_qdma {AXI_Bridge_Master} \
+      CONFIG.pf0_pciebar2axibar_2 {0x00000000A0000000} \
+      CONFIG.pf0_bar2_64bit_qdma {true} \
+      CONFIG.pf0_bar2_size_qdma {4} \
+      CONFIG.pf0_bar2_scale_qdma {Megabytes} \
+      CONFIG.pf0_base_class_menu_qdma {Processing_accelerators} \
+      CONFIG.pf0_class_code_base_qdma {12} \
+      CONFIG.barlite_mb_pf0 {1} \
+      CONFIG.pf0_bar2_prefetchable_qdma {true} \
+      CONFIG.PF0_SRIOV_FIRST_VF_OFFSET {4} \
+      CONFIG.pf0_ari_enabled {true} \
+    CONFIG.pf1_bar0_64bit_qdma {false} \
+      CONFIG.pf1_bar1_enabled_qdma {true} \
+      CONFIG.pf1_bar1_64bit_qdma {false} \
+      CONFIG.pf1_pciebar2axibar_1 {0x0000000080000000} \
+      CONFIG.pf1_bar1_size_qdma {4} \
+      CONFIG.pf1_bar1_type_qdma {AXI_Lite_Master} \
+      CONFIG.pf1_bar1_scale_qdma {Megabytes} \
+      CONFIG.pf1_bar2_type_qdma {AXI_Bridge_Master} \
+      CONFIG.pf1_pciebar2axibar_2 {0x00000000A0000000} \
+      CONFIG.pf1_bar2_64bit_qdma {true} \
+      CONFIG.pf1_bar2_size_qdma {4} \
+      CONFIG.pf1_bar2_scale_qdma {Megabytes} \
+      CONFIG.pf1_base_class_menu_qdma {Processing_accelerators} \
+      CONFIG.pf1_class_code_base_qdma {12} \
+      CONFIG.barlite_mb_pf1 {1} \
+      CONFIG.pf1_bar2_prefetchable_qdma {true} \
+      CONFIG.PF1_SRIOV_FIRST_VF_OFFSET {7} \
+    CONFIG.pf2_bar0_64bit_qdma {false} \
+      CONFIG.pf2_bar1_enabled_qdma {true} \
+      CONFIG.pf2_bar1_64bit_qdma {false} \
+      CONFIG.pf2_pciebar2axibar_1 {0x0000000080000000} \
+      CONFIG.pf2_bar1_size_qdma {4} \
+      CONFIG.pf2_bar1_type_qdma {AXI_Lite_Master} \
+      CONFIG.pf2_bar1_scale_qdma {Megabytes} \
+      CONFIG.pf2_bar2_type_qdma {AXI_Bridge_Master} \
+      CONFIG.pf2_pciebar2axibar_2 {0x00000000A0000000} \
+      CONFIG.pf2_bar2_64bit_qdma {true} \
+      CONFIG.pf2_bar2_size_qdma {4} \
+      CONFIG.pf2_bar2_scale_qdma {Megabytes} \
+      CONFIG.pf2_base_class_menu_qdma {Processing_accelerators} \
+      CONFIG.pf2_class_code_base_qdma {12} \
+      CONFIG.barlite_mb_pf2 {1} \
+      CONFIG.pf2_bar2_prefetchable_qdma {true} \
+      CONFIG.PF2_SRIOV_FIRST_VF_OFFSET {10} \
+    CONFIG.pf3_bar0_64bit_qdma {false} \
+      CONFIG.pf3_bar1_enabled_qdma {true} \
+      CONFIG.pf3_bar1_64bit_qdma {false} \
+      CONFIG.pf3_pciebar2axibar_1 {0x0000000080000000} \
+      CONFIG.pf3_bar1_size_qdma {4} \
+      CONFIG.pf3_bar1_type_qdma {AXI_Lite_Master} \
+      CONFIG.pf3_bar1_scale_qdma {Megabytes} \
+      CONFIG.pf3_bar2_type_qdma {AXI_Bridge_Master} \
+      CONFIG.pf3_pciebar2axibar_2 {0x00000000A0000000} \
+      CONFIG.pf3_bar2_64bit_qdma {true} \
+      CONFIG.pf3_bar2_size_qdma {4} \
+      CONFIG.pf3_bar2_scale_qdma {Megabytes} \
+      CONFIG.pf3_base_class_menu_qdma {Processing_accelerators} \
+      CONFIG.pf3_class_code_base_qdma {12} \
+      CONFIG.barlite_mb_pf3 {1} \
+      CONFIG.pf3_bar2_prefetchable_qdma {true} \
+      CONFIG.PF3_SRIOV_FIRST_VF_OFFSET {13} \
+    CONFIG.SRIOV_CAP_ENABLE {true} \
+    CONFIG.acs_ext_cap_enable {true} \
+    CONFIG.MAILBOX_ENABLE {true} \
+    CONFIG.flr_enable {true} \
+    CONFIG.SRIOV_FIRST_VF_OFFSET {4} \
+    CONFIG.en_axi_mm_qdma {false} \
+    CONFIG.en_bridge_slv {false} \
+    CONFIG.xdma_axilite_slave {false} \
+    CONFIG.axilite_master_en {true} \
+    CONFIG.axist_bypass_en {true} \
+    CONFIG.pcie_extended_tag {true} \
+    CONFIG.dsc_byp_mode {Descriptor_bypass_and_internal} \
+    CONFIG.cfg_mgmt_if {true} \
+    CONFIG.cfg_ext_if {false} \
+    CONFIG.testname {st} ] $qdma_ep
 
   set qdma_ep_soft_rst_n [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 qdma_ep_soft_rst_n ]
   set_property -dict [list CONFIG.CONST_WIDTH {1} \

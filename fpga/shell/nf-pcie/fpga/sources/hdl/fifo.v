@@ -10,11 +10,11 @@ module fifo
 	input  wire                         resetn,
 	input  wire                         wr_en,
 	input  wire                         rd_en,
-	input  wire [ DATA_WIDTH -1 : 0 ]   din,
-	output      [ DATA_WIDTH -1 : 0 ]   dout,
+	input  wire [ DATA_WIDTH - 1 : 0 ]  din,
+	output      [ DATA_WIDTH - 1 : 0 ]  dout,
 	output reg                          empty,
 	output reg                          full,
-	output reg  [ 31    : 0 ]           fifo_count
+	output reg  [             31 : 0 ]  fifo_count
 );
 
 // Port Declarations

@@ -293,6 +293,17 @@ proc create_root_design { parentCell } {
   set_property -dict [ list CONFIG.NUM_MI {2} \
 	CONFIG.NUM_SI {1} ] $axi_ic_pcie_rc_mmio
 
+  # create tid monitor
+  set block_name qid_monitor 
+  set block_cell_name u_qid_monitor
+  if { [catch {set u_qid_monitor [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  } elseif { $u_qid_monitor eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  }
+
   # 4 QE MCDMA engines w/ 4 AXI interrupt controllers
   set axi_ic_nvme_qe_dma_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_nvme_qe_dma_mmio ]
   set_property -dict [ list CONFIG.NUM_MI {8} \
@@ -366,7 +377,7 @@ proc create_root_design { parentCell } {
   # S04 port: XDMA aw_req input (tdest 0x1F, tid 0x21)
   # S05 port: XDMA ar_req input, when ar_bridge_en is true
   # M00 port: (QE) to QE MCDMA
-  # M01 port (tdest=0x26): (Data) to XDMA AXIB_R input, when r_bridge_en is false
+  # M01 port: (Data) to XDMA AXIB_R input, when r_bridge_en is false
   # When R bridge is enabled, data is also routed to QE MCDMA, thus only 1 M port
   # QID[1:0] is leveraged as the TDEST value of each transaction 
   #==================================================
@@ -384,9 +395,9 @@ proc create_root_design { parentCell } {
             CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} ] $axis_ic_qdma_h2c 
   } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x0000001F} \
-            CONFIG.M01_AXIS_BASETDEST {0x00000020} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000002F} \
+            CONFIG.M00_AXIS_HIGHTDEST {0x00000008} \
+            CONFIG.M01_AXIS_BASETDEST {0x00000009} \
+            CONFIG.M01_AXIS_HIGHTDEST {0x00000010} \
             CONFIG.M01_FIFO_MODE {1} \
             CONFIG.M01_FIFO_DEPTH {4096} ] $axis_ic_qdma_h2c 
   }
@@ -427,9 +438,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             CONFIG.M02_AXIS_HIGHTDEST {0x0000001F} ] $axis_ic_qdma_c2h 
 } else {
       set_property -dict [ list CONFIG.M00_AXIS_BASETDEST {0} \
-            CONFIG.M00_AXIS_HIGHTDEST {0x00000015} \
-            CONFIG.M01_AXIS_BASETDEST {0x0000001E} \
-            CONFIG.M01_AXIS_HIGHTDEST {0x0000001E} ] $axis_ic_qdma_c2h 
+            CONFIG.M00_AXIS_HIGHTDEST {0x000000FF} \
+            CONFIG.M01_AXIS_BASETDEST {0X00000100} \
+            CONFIG.M01_AXIS_HIGHTDEST {0X00000100} ] $axis_ic_qdma_c2h 
 }
 
   set axis_ic_qdma_c2h_data [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_qdma_c2h_data ]
@@ -448,6 +459,42 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         CONFIG.S00_FIFO_DEPTH {64} \
         CONFIG.S01_FIFO_MODE {1} \
         CONFIG.S01_FIFO_DEPTH {64} ] $axis_ic_qdma_c2h_data 
+
+  #==================================================
+  # SYSTEM ILA
+  #==================================================
+  set system_ila_0 [create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_0]
+  set_property -dict [ list CONFIG.C_DATA_DEPTH {4096} \
+        CONFIG.C_NUM_MONITOR_SLOTS {1} \
+        CONFIG.C_SLOT_0_INTF_TYPE {xilinx.com:interface:axis_rtl:1.0} ] $system_ila_0
+  connect_bd_intf_net [get_bd_intf_pins system_ila_0/SLOT_0_AXIS] -boundary_type upper [get_bd_intf_pins axis_ic_qdma_c2h/S00_AXIS]
+
+  set system_ila_1 [create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_1]
+  set_property -dict [ list CONFIG.C_DATA_DEPTH {4096} \
+        CONFIG.C_NUM_MONITOR_SLOTS {1} \
+        CONFIG.C_SLOT_0_INTF_TYPE {xilinx.com:interface:axis_rtl:1.0} ] $system_ila_1
+  connect_bd_intf_net [get_bd_intf_pins system_ila_1/SLOT_0_AXIS] -boundary_type upper [get_bd_intf_pins axis_ic_qdma_c2h/M00_AXIS]
+
+  set system_ila_2 [create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_2]
+  set_property -dict [ list CONFIG.C_DATA_DEPTH {4096} \
+        CONFIG.C_NUM_OF_PROBES {1} \
+        CONFIG.C_PROBE0_WIDTH {8} \
+        CONFIG.C_SLOT_0_INTF_TYPE {xilinx.com:interface:axis_rtl:1.0} \
+        CONFIG.C_MON_TYPE {MIX} \
+        CONFIG.C_PROBE_WIDTH_PROPAGATION {MANUAL} ] $system_ila_2
+  connect_bd_intf_net [get_bd_intf_pins system_ila_2/SLOT_0_AXIS] -boundary_type upper [get_bd_intf_pins axis_ic_qdma_c2h_data/M00_AXIS]
+
+  set system_ila_3 [create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_3]
+  set_property -dict [ list CONFIG.C_DATA_DEPTH {4096} \
+        CONFIG.C_NUM_OF_PROBES {3} \
+        CONFIG.C_PROBE0_WIDTH {11} \
+        CONFIG.C_PROBE1_WIDTH {128} \
+        CONFIG.C_PROBE2_WIDTH {512} \
+        CONFIG.C_SLOT_0_INTF_TYPE {xilinx.com:interface:axis_rtl:1.0} \
+        CONFIG.C_MON_TYPE {MIX} \
+        CONFIG.C_PROBE_WIDTH_PROPAGATION {MANUAL} ] $system_ila_3
+  connect_bd_intf_net [get_bd_intf_pins system_ila_3/SLOT_0_AXIS] -boundary_type upper [get_bd_intf_pins u_qdma_ep/m_axis_h2c_0]
+
 
   set axis_ic_h2c_req_in [ create_bd_cell -type ip -vlnv xilinx.com:ip:axis_interconnect:2.1 axis_ic_h2c_req_in ]
   set_property -dict [ list CONFIG.NUM_SI {1} \
@@ -935,7 +982,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net -net pl_clk1_out [get_bd_pins zynq_mpsoc/pl_clk1] \
       [get_bd_pins pcie_rp_0_sync_reset/slowest_sync_clk] \
       [get_bd_pins pcie_rp_1_sync_reset/slowest_sync_clk] \
-      [get_bd_pins pcie_rc_sync_reset/slowest_sync_clk]
+      [get_bd_pins pcie_rc_sync_reset/slowest_sync_clk] \
+      [get_bd_pins system_ila_0/clk]
 
   connect_bd_net -net pl_clk1_out \
       [get_bd_pins axi_ic_pcie_rc_dma/ACLK] \
@@ -995,7 +1043,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             [get_bd_pins axis_ic_h2c_req_in/S*_ACLK] \
             [get_bd_pins axis_ic_h2c_req_out/ACLK] \
             [get_bd_pins axis_ic_h2c_req_out/S*_ACLK] \
-            [get_bd_pins axis_ic_h2c_req_out/M*_ACLK]
+            [get_bd_pins axis_ic_h2c_req_out/M*_ACLK] \
+            [get_bd_pins system_ila_1/clk] \
+            [get_bd_pins system_ila_2/clk] \
+            [get_bd_pins system_ila_3/clk]
 }
 
   # PCIe EP BAR to PCIe RP BARs interfaces
@@ -1023,7 +1074,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins packet_counter_4/clk] \
       [get_bd_pins packet_counter_5/clk] \
       [get_bd_pins packet_counter_6/clk] \
-      [get_bd_pins packet_counter_7/clk]
+      [get_bd_pins packet_counter_7/clk] \
+      [get_bd_pins u_qid_monitor/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ACLK]
@@ -1109,7 +1161,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
-      [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN]
+      [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] \
+      [get_bd_pins system_ila_0/resetn]
 
   set i 0
   while {$i < [expr {${mpsoc_bd_val::axis_ic_channels} - 4}]} {
@@ -1131,7 +1184,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
             [get_bd_pins axis_ic_h2c_req_in/S*_ARESETN] \
             [get_bd_pins axis_ic_h2c_req_out/ARESETN] \
             [get_bd_pins axis_ic_h2c_req_out/S*_ARESETN] \
-            [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN]
+            [get_bd_pins axis_ic_h2c_req_out/M*_ARESETN] \
+            [get_bd_pins system_ila_1/resetn] \
+            [get_bd_pins system_ila_2/resetn] \
+            [get_bd_pins system_ila_3/resetn]
 }
 
 if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
@@ -1185,7 +1241,8 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins packet_counter_4/resetn] \
       [get_bd_pins packet_counter_5/resetn] \
       [get_bd_pins packet_counter_6/resetn] \
-      [get_bd_pins packet_counter_7/resetn]
+      [get_bd_pins packet_counter_7/resetn] \
+      [get_bd_pins u_qid_monitor/resetn]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ARESETN]
@@ -1356,8 +1413,13 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
 
+  connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
+        [get_bd_pins u_qid_monitor/qid] \
+        [get_bd_pins system_ila_3/probe0]
+
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_tdata] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tdata]
+        [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tdata] \
+        [get_bd_pins system_ila_3/probe2]
 
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_tlast] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tlast]
@@ -1573,6 +1635,10 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   connect_bd_net [get_bd_pins u_cmpt_fifo/full] \
         [get_bd_pins u_qdma_ep_axis_wrapper/cmpt_fifo_full]
+
+  #   tid monitor
+  connect_bd_net [get_bd_pins u_qid_monitor/qid_mon_group] \
+        [get_bd_pins system_ila_3/probe1]
   
   # Traffic manager out interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_valid] \
@@ -2067,7 +2133,8 @@ connect_bd_net [get_bd_pins const_vcc/dout] \
 
 connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tid] \
       [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tid] \
-      [get_bd_pins tdest_cmp_7/tdest]
+      [get_bd_pins tdest_cmp_7/tdest] \
+      [get_bd_pins system_ila_2/probe0]
 
 connect_bd_net [get_bd_pins axis_ic_qdma_c2h_data/M00_axis_tready] \
       [get_bd_pins u_qdma_ep_axis_wrapper/S_AXIS_C2H_tready] \
