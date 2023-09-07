@@ -1,4 +1,5 @@
 stages:
+  - hls_ip_gen
   - pcie_ep_gen
   - fpga_shell_syn
   - fpga_shell_gen
@@ -32,6 +33,21 @@ default:
       - runner_system_failure
       - stuck_or_timeout_failure
       - unknown_failure
+
+#=============================================================
+hls_ip_gen:
+  stage: hls_ip_gen
+  script:
+    - apt install -y faketime
+    - make -C fpga/shell/nf-pcie/vscode-op
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == "nf-pcie"
+  timeout: 1 hours
+  artifacts:
+    name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - fpga/shell/nf-pcie/vscode-op/exported_ips/*
 
 #=============================================================
 pcie_ep_gen:
