@@ -9,6 +9,9 @@
 [submodule "bootstrap/dt-gen"]
 	path = bootstrap/dt-gen
 	url = ../../ICT-SERVE-FARM/device-tree-xlnx.git
+[submodule "fpga/shell/nf-pcie/vscode-op"]
+	path = fpga/shell/nf-pcie/vscode-op
+	url = ../vscode-op.git
 [submodule "software/linux"]
 	path = software/linux
 	url = ../../ICT-SERVE-FARM/linux-xlnx.git
