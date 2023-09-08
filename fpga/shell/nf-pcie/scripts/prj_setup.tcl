@@ -1,6 +1,10 @@
 # add custom_cpu source HDL files
 add_files -norecurse -fileset sources_1 ${script_dir}/../shell/${board}/fpga/sources/hdl/
 
+# set ip_repo
+set_property ip_repo_paths ${script_dir}/../shell/${board}/vscode-op [current_fileset]
+update_ip_catalog -rebuild
+
 # setup block design
 set bd_design mpsoc
 source ${script_dir}/../shell/${board}/fpga/scripts/${bd_design}.tcl
