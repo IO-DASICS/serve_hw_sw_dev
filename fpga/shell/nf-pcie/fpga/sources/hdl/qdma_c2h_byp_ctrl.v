@@ -30,50 +30,43 @@ module qdma_c2h_byp_ctrl (
     input c2h_byp_out_0_valid,
     output c2h_byp_out_0_ready,
 
-    input [31:0] pfch_tag_lsb,
-    input [31:0] pfch_tag_msb,
+    input [31:0] pfch_tag_0_lsb,
+    input [31:0] pfch_tag_0_msb,
+    input [31:0] pfch_tag_1_lsb,
+    input [31:0] pfch_tag_1_msb,
+    input [31:0] pfch_tag_2_lsb,
+    input [31:0] pfch_tag_2_msb,
+    input [31:0] pfch_tag_3_lsb,
+    input [31:0] pfch_tag_3_msb,
 
-    output [31:0] cidx_regs,
-
-    output [31:0] byp_out_count_lsb,
-    output [31:0] byp_out_count_msb
+    output [31:0] cidx_regs
 );
     wire has_avilable_bd;
-    reg [6:0] cidx[7:0];
-    reg [6:0] used_cidx[7:0];
-    reg [15:0] byp_out_count[3:0];
-    wire [6:0] pfch_tag[7:0];
+    reg [6:0] cidx[31:0];
+    reg [6:0] used_cidx[31:0];
+    wire [6:0] pfch_tag[31:0];
     wire [6:0] next_used_cidx;
 
     wire [3:0] out_data_qid;
     wire [3:0] in_data_qid;
 
-    assign out_data_qid = c2h_byp_out_0_qid - 11'd9;
-    assign in_data_qid = c2h_byp_in_st_0_qid - 11'd9;
-
-    assign byp_out_count_msb[31:16] = byp_out_count[3];
-    assign byp_out_count_msb[15:0] = byp_out_count[2];
-    assign byp_out_count_lsb[31:16] = byp_out_count[1];
-    assign byp_out_count_lsb[15:0] = byp_out_count[0];
+    assign out_data_qid = c2h_byp_out_0_qid - ({3'b0, c2h_byp_out_0_func} << 5)
+                       + ({3'b0, c2h_byp_out_0_func} << 2) - 11'd9;
+    assign in_data_qid = c2h_byp_in_st_0_qid - ({3'b0, c2h_byp_in_st_0_func} << 5)
+                       + ({3'b0, c2h_byp_in_st_0_func} << 2) - 11'd9;
 
     always @ (posedge axi_aclk)
     begin
         if (~axi_aresetn)
         begin
-            byp_out_count[0] <= 15'b0; byp_out_count[1] <= 15'b0; byp_out_count[2] <= 15'b0; byp_out_count[3] <= 15'b0;
-        end
-        else if (c2h_byp_out_0_ready & c2h_byp_out_0_valid)
-        begin
-            byp_out_count[out_data_qid] <= byp_out_count[out_data_qid] + 1;
-        end
-    end
-
-    always @ (posedge axi_aclk)
-    begin
-        if (~axi_aresetn)
-        begin
-            cidx[0] <= 7'b0; cidx[1] <= 7'b0; cidx[2] <= 7'b0; cidx[3] <= 7'b0;
-            cidx[4] <= 7'b0; cidx[5] <= 7'b0; cidx[6] <= 7'b0; cidx[7] <= 7'b0;
+            cidx[ 0] <= 7'b0; cidx[ 1] <= 7'b0; cidx[ 2] <= 7'b0; cidx[ 3] <= 7'b0;
+            cidx[ 4] <= 7'b0; cidx[ 5] <= 7'b0; cidx[ 6] <= 7'b0; cidx[ 7] <= 7'b0;
+            cidx[ 8] <= 7'b0; cidx[ 9] <= 7'b0; cidx[10] <= 7'b0; cidx[11] <= 7'b0;
+            cidx[12] <= 7'b0; cidx[13] <= 7'b0; cidx[14] <= 7'b0; cidx[15] <= 7'b0;
+            cidx[16] <= 7'b0; cidx[17] <= 7'b0; cidx[18] <= 7'b0; cidx[19] <= 7'b0;
+            cidx[20] <= 7'b0; cidx[21] <= 7'b0; cidx[22] <= 7'b0; cidx[23] <= 7'b0;
+            cidx[24] <= 7'b0; cidx[25] <= 7'b0; cidx[26] <= 7'b0; cidx[27] <= 7'b0;
+            cidx[28] <= 7'b0; cidx[29] <= 7'b0; cidx[30] <= 7'b0; cidx[31] <= 7'b0;
         end
         else if (c2h_byp_out_0_ready & c2h_byp_out_0_valid)
         begin
@@ -85,8 +78,14 @@ module qdma_c2h_byp_ctrl (
     begin
         if (~axi_aresetn)
         begin
-            used_cidx[0] <= 7'b0; used_cidx[1] <= 7'b0; used_cidx[2] <= 7'b0; used_cidx[3] <= 7'b0;
-            used_cidx[4] <= 7'b0; used_cidx[5] <= 7'b0; used_cidx[6] <= 7'b0; used_cidx[7] <= 7'b0;
+            used_cidx[ 0] <= 7'b0; used_cidx[ 1] <= 7'b0; used_cidx[ 2] <= 7'b0; used_cidx[ 3] <= 7'b0;
+            used_cidx[ 4] <= 7'b0; used_cidx[ 5] <= 7'b0; used_cidx[ 6] <= 7'b0; used_cidx[ 7] <= 7'b0;
+            used_cidx[ 8] <= 7'b0; used_cidx[ 9] <= 7'b0; used_cidx[10] <= 7'b0; used_cidx[11] <= 7'b0;
+            used_cidx[12] <= 7'b0; used_cidx[13] <= 7'b0; used_cidx[14] <= 7'b0; used_cidx[15] <= 7'b0;
+            used_cidx[16] <= 7'b0; used_cidx[17] <= 7'b0; used_cidx[18] <= 7'b0; used_cidx[19] <= 7'b0;
+            used_cidx[20] <= 7'b0; used_cidx[21] <= 7'b0; used_cidx[22] <= 7'b0; used_cidx[23] <= 7'b0;
+            used_cidx[24] <= 7'b0; used_cidx[25] <= 7'b0; used_cidx[26] <= 7'b0; used_cidx[27] <= 7'b0;
+            used_cidx[28] <= 7'b0; used_cidx[29] <= 7'b0; used_cidx[30] <= 7'b0; used_cidx[31] <= 7'b0;
         end
         else if (c2h_byp_in_st_0_ready & c2h_byp_in_st_0_valid)
         begin
@@ -120,13 +119,40 @@ module qdma_c2h_byp_ctrl (
     assign cidx_regs[15:0] = {6'b0, used_cidx[0]};
     assign cidx_regs[31:16] = {6'b0, cidx[0]};
 
-    assign pfch_tag[0] = pfch_tag_lsb[6:0];
-    assign pfch_tag[1] = pfch_tag_lsb[13:8];
-    assign pfch_tag[2] = pfch_tag_lsb[22:16];
-    assign pfch_tag[3] = pfch_tag_lsb[30:24];
-    assign pfch_tag[4] = pfch_tag_msb[6:0];
-    assign pfch_tag[5] = pfch_tag_msb[13:8];
-    assign pfch_tag[6] = pfch_tag_msb[22:16];
-    assign pfch_tag[7] = pfch_tag_msb[30:24];
+    assign pfch_tag[ 0] = pfch_tag_0_lsb[6:0];
+    assign pfch_tag[ 1] = pfch_tag_0_lsb[13:8];
+    assign pfch_tag[ 2] = pfch_tag_0_lsb[22:16];
+    assign pfch_tag[ 3] = pfch_tag_0_lsb[30:24];
+    assign pfch_tag[ 4] = pfch_tag_0_msb[6:0];
+    assign pfch_tag[ 5] = pfch_tag_0_msb[13:8];
+    assign pfch_tag[ 6] = pfch_tag_0_msb[22:16];
+    assign pfch_tag[ 7] = pfch_tag_0_msb[30:24];
+
+    assign pfch_tag[ 8] = pfch_tag_1_lsb[6:0];
+    assign pfch_tag[ 9] = pfch_tag_1_lsb[13:8];
+    assign pfch_tag[10] = pfch_tag_1_lsb[22:16];
+    assign pfch_tag[11] = pfch_tag_1_lsb[30:24];
+    assign pfch_tag[12] = pfch_tag_1_msb[6:0];
+    assign pfch_tag[13] = pfch_tag_1_msb[13:8];
+    assign pfch_tag[14] = pfch_tag_1_msb[22:16];
+    assign pfch_tag[15] = pfch_tag_1_msb[30:24];
+
+    assign pfch_tag[16] = pfch_tag_2_lsb[6:0];
+    assign pfch_tag[17] = pfch_tag_2_lsb[13:8];
+    assign pfch_tag[18] = pfch_tag_2_lsb[22:16];
+    assign pfch_tag[19] = pfch_tag_2_lsb[30:24];
+    assign pfch_tag[20] = pfch_tag_2_msb[6:0];
+    assign pfch_tag[21] = pfch_tag_2_msb[13:8];
+    assign pfch_tag[22] = pfch_tag_2_msb[22:16];
+    assign pfch_tag[23] = pfch_tag_2_msb[30:24];
+
+    assign pfch_tag[24] = pfch_tag_3_lsb[6:0];
+    assign pfch_tag[25] = pfch_tag_3_lsb[13:8];
+    assign pfch_tag[26] = pfch_tag_3_lsb[22:16];
+    assign pfch_tag[27] = pfch_tag_3_lsb[30:24];
+    assign pfch_tag[28] = pfch_tag_3_msb[6:0];
+    assign pfch_tag[29] = pfch_tag_3_msb[13:8];
+    assign pfch_tag[30] = pfch_tag_3_msb[22:16];
+    assign pfch_tag[31] = pfch_tag_3_msb[30:24];
 
 endmodule
