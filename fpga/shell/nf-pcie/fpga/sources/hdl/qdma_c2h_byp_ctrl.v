@@ -47,13 +47,13 @@ module qdma_c2h_byp_ctrl (
     wire [6:0] pfch_tag[31:0];
     wire [6:0] next_used_cidx;
 
-    wire [3:0] out_data_qid;
-    wire [3:0] in_data_qid;
+    wire [5:0] out_data_qid;
+    wire [5:0] in_data_qid;
 
     assign out_data_qid = c2h_byp_out_0_qid - ({3'b0, c2h_byp_out_0_func} << 5)
-                       + ({3'b0, c2h_byp_out_0_func} << 2) - 11'd9;
+                       + ({3'b0, c2h_byp_out_0_func} << 3) - 11'd9;
     assign in_data_qid = c2h_byp_in_st_0_qid - ({3'b0, c2h_byp_in_st_0_func} << 5)
-                       + ({3'b0, c2h_byp_in_st_0_func} << 2) - 11'd9;
+                       + ({3'b0, c2h_byp_in_st_0_func} << 3) - 11'd9;
 
     always @ (posedge axi_aclk)
     begin

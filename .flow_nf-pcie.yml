@@ -42,7 +42,7 @@ hls_ip_gen:
     - make -C fpga/shell/nf-pcie/vscode-op
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 1 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
@@ -56,7 +56,7 @@ pcie_ep_gen:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_ACT=dcp_gen FPGA_VAL="$SHELL_TYPE pcie_ep" vivado_prj
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 1 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
@@ -74,7 +74,7 @@ fpga_shell_syn:
     - pcie_ep_gen
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 3 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
@@ -93,7 +93,7 @@ fpga_shell_gen:
     - fpga_shell_syn
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 10 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
@@ -114,7 +114,7 @@ boot_bin_gen:
     - fpga_shell_gen
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 2 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
@@ -130,7 +130,7 @@ linux_compile:
     - make FPGA_PRJ=shell FPGA_BD=$TARGET_BOARD FPGA_VAL="$SHELL_TYPE" phy_os.os 
   only:
     variables:
-      - $CI_COMMIT_BRANCH == "nf-pcie"
+      - $CI_COMMIT_BRANCH == "nf-pcie-lgf"
   timeout: 2 hours
   artifacts:
     name: "$CI_JOB_STAGE-$TARGET_BOARD-$BUILD_NAME-$CI_COMMIT_SHORT_SHA"
