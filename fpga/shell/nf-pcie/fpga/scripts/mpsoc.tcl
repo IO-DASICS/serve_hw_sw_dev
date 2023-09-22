@@ -295,11 +295,31 @@ proc create_root_design { parentCell } {
 
   # create tid monitor
   set block_name qid_monitor 
-  set block_cell_name u_qid_monitor
-  if { [catch {set u_qid_monitor [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+  set block_cell_name u_qid_monitor_h2c
+  if { [catch {set u_qid_monitor_h2c [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
      catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
-  } elseif { $u_qid_monitor eq "" } {
+  } elseif { $u_qid_monitor_h2c eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  }
+
+  set block_name qid_monitor 
+  set block_cell_name u_qid_monitor_c2h_cmpt
+  if { [catch {set u_qid_monitor_c2h_cmpt [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  } elseif { $u_qid_monitor_c2h_cmpt eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  }
+
+  set block_name qid_monitor 
+  set block_cell_name u_qid_monitor_c2h_ctrl
+  if { [catch {set u_qid_monitor_c2h_ctrl [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+  } elseif { $u_qid_monitor_c2h_ctrl eq "" } {
      catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
   }
@@ -489,10 +509,11 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   set system_ila_3 [create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_3]
   set_property -dict [ list CONFIG.C_DATA_DEPTH {4096} \
-        CONFIG.C_NUM_OF_PROBES {3} \
-        CONFIG.C_PROBE0_WIDTH {11} \
+        CONFIG.C_NUM_OF_PROBES {4} \
+        CONFIG.C_PROBE0_WIDTH {128} \
         CONFIG.C_PROBE1_WIDTH {128} \
         CONFIG.C_PROBE2_WIDTH {512} \
+        CONFIG.C_PROBE3_WIDTH {128} \
         CONFIG.C_SLOT_0_INTF_TYPE {xilinx.com:interface:axis_rtl:1.0} \
         CONFIG.C_MON_TYPE {MIX} \
         CONFIG.C_PROBE_WIDTH_PROPAGATION {MANUAL} ] $system_ila_3
@@ -1102,7 +1123,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins packet_counter_5/clk] \
       [get_bd_pins packet_counter_6/clk] \
       [get_bd_pins packet_counter_7/clk] \
-      [get_bd_pins u_qid_monitor/clk]
+      [get_bd_pins u_qid_monitor_h2c/clk] \
+      [get_bd_pins u_qid_monitor_c2h_cmpt/clk] \
+      [get_bd_pins u_qid_monitor_c2h_ctrl/clk]
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aclk] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ACLK]
@@ -1269,7 +1292,10 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins packet_counter_5/resetn] \
       [get_bd_pins packet_counter_6/resetn] \
       [get_bd_pins packet_counter_7/resetn] \
-      [get_bd_pins u_qid_monitor/resetn]
+      [get_bd_pins u_qid_monitor_h2c/resetn] \
+      [get_bd_pins u_qid_monitor_c2h_cmpt/resetn] \
+      [get_bd_pins u_qid_monitor_c2h_ctrl/resetn]
+
 
 if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       connect_bd_net [get_bd_pins u_qdma_ep/axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/M02_AXIS_ARESETN]
@@ -1441,8 +1467,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_qid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_qid] \
-        [get_bd_pins u_qid_monitor/qid] \
-        [get_bd_pins system_ila_3/probe0]
+        [get_bd_pins u_qid_monitor_h2c/qid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/m_axis_h2c_0_tdata] \
         [get_bd_pins u_qdma_ep_axis_wrapper/s_axis_h2c_0_tdata] \
@@ -1609,7 +1634,8 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   
   # C2H interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_ctrl_qid] \
-        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_qid]
+        [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_ctrl_qid] \
+        [get_bd_pins u_qid_monitor_c2h_ctrl/qid]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_0_tdata] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_0_tdata]
@@ -1664,8 +1690,14 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins u_qdma_ep_axis_wrapper/cmpt_fifo_full]
 
   #   tid monitor
-  connect_bd_net [get_bd_pins u_qid_monitor/qid_mon_group] \
+  connect_bd_net [get_bd_pins u_qid_monitor_h2c/qid_mon_group] \
         [get_bd_pins system_ila_3/probe1]
+
+  connect_bd_net [get_bd_pins u_qid_monitor_c2h_cmpt/qid_mon_group] \
+        [get_bd_pins system_ila_3/probe0]     
+
+  connect_bd_net [get_bd_pins u_qid_monitor_c2h_ctrl/qid_mon_group] \
+        [get_bd_pins system_ila_3/probe3]    
   
   # Traffic manager out interface of QDMA
   connect_bd_net [get_bd_pins u_qdma_ep/tm_dsc_sts_0_valid] \
@@ -1876,6 +1908,7 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_qid] \
         [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_c2h_cmpt_ctrl_qid] \
+        [get_bd_pins u_qid_monitor_c2h_cmpt/qid] \
         [get_bd_pins tdest_cmp_6/tdest]
 
   connect_bd_net [get_bd_pins u_qdma_ep/s_axis_c2h_cmpt_0_marker] \
