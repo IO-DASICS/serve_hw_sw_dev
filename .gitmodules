@@ -1,18 +1,12 @@
 [submodule "software/uboot"]
 	path = software/uboot
-	url = ../../ICT-SERVE-FARM/u-boot-xlnx.git
-	branch = xilinx-v2020.1-dev
+	url = ../u-boot-xlnx.git
 [submodule "software/atf"]
 	path = software/atf
-	url = ../../ICT-SERVE-FARM/arm-trusted-firmware.git
-	branch = xilinx-v2019.1-nf-dev
+	url = ../arm-trusted-firmware.git
 [submodule "bootstrap/dt-gen"]
 	path = bootstrap/dt-gen
-	url = ../../ICT-SERVE-FARM/device-tree-xlnx.git
-[submodule "fpga/shell/nf-pcie/vscode-op"]
-	path = fpga/shell/nf-pcie/vscode-op
-	url = ../vscode-op.git
+	url = ../device-tree-xlnx.git
 [submodule "software/linux"]
 	path = software/linux
-	url = ../../ICT-SERVE-FARM/linux-xlnx.git
-	branch = xilinx-v2020.1-dev
+	url = ../linux-xlnx.git
