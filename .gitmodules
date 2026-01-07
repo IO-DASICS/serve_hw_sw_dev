@@ -10,3 +10,7 @@
 [submodule "software/linux"]
 	path = software/linux
 	url = ../linux-xlnx.git
+[submodule "dbchecker"]
+	path = dbchecker
+	url = https://github.com/DASICS-ICT/dbchecker
+	branch = mpsoc
