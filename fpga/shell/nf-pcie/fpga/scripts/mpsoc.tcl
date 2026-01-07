@@ -263,21 +263,6 @@ proc create_root_design { parentCell } {
   set xlconcat_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_1 ]
   set_property -dict [list CONFIG.NUM_PORTS {1} CONFIG.IN0_WIDTH {23}] $xlconcat_1
 
-  # Create instance: AXI IC for AXI-MM interfaces of PCIe RC BAR and DMA
-  set axi_ic_pcie_rp_0_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_pcie_rp_0_dma ]
-  set_property -dict [ list CONFIG.NUM_MI {2} \
-	CONFIG.NUM_SI {1} \
-	CONFIG.M00_HAS_REGSLICE {1} \
-	CONFIG.M01_HAS_REGSLICE {1} \
-        CONFIG.STRATEGY {2} ] $axi_ic_pcie_rp_0_dma
-
-  set axi_ic_pcie_rp_1_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_pcie_rp_1_dma ]
-  set_property -dict [ list CONFIG.NUM_MI {2} \
-	CONFIG.NUM_SI {1} \
-	CONFIG.M00_HAS_REGSLICE {1} \
-	CONFIG.M01_HAS_REGSLICE {1} \
-        CONFIG.STRATEGY {2} ] $axi_ic_pcie_rp_1_dma
-
   set axi_ic_pcie_rc_dma [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_pcie_rc_dma ]
   set_property -dict [ list CONFIG.NUM_MI {1} \
 	CONFIG.NUM_SI {2} \
@@ -958,20 +943,15 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
 
   # PCIe RP #0 AXI clock (250MHz)
   connect_bd_net -net pcie_axi_clk [get_bd_pins xdma_rp_0/axi_aclk] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/ACLK] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/S*ACLK] \
       [get_bd_pins axi_ic_pcie_rc_bar/M00_ACLK] \
-      [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK]
-      # [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ACLK] \
+      [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK] \
+      [get_bd_pins axi_ic_pcie_rc_dma/S00_ACLK]
 
   # PCIe RP #1 AXI clock (250MHz)
   connect_bd_net -net pcie_axi_clk1 [get_bd_pins xdma_rp_1/axi_aclk] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/ACLK] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/S*ACLK] \
       [get_bd_pins axi_ic_pcie_rc_bar/M01_ACLK] \
       [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK] \
-      [get_bd_pins axi_ic_pcie_rc_mmio/M01_ACLK]
-      # [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
+      [get_bd_pins axi_ic_pcie_rc_dma/S01_ACLK]
 
   # DDR4 controller ui clock (200MHz) for AXI IC and AXI interface
 #   connect_bd_net [get_bd_pins ddr4_mig/c0_ddr4_ui_clk] \
@@ -1018,10 +998,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/S*_ACLK] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ACLK] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ACLK] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ACLK] \
-      [get_bd_pins axi_ic_pcie_rc_dma/S*_ACLK] \
       [get_bd_pins axis_ic_qdma_c2h/M01_AXIS_ACLK]
 
   set i 0
@@ -1063,7 +1039,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_c2h_data/S*_AXIS_ACLK] \
       [get_bd_pins u_axis_tvalid_gating/s_axib_aclk] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aclk] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ACLK] \
       [get_bd_pins axis_dwidth_converter_w/aclk] \
       [get_bd_pins axis_dwidth_converter_r/aclk] \
       [get_bd_pins u_len_fifo/clk] \
@@ -1105,8 +1080,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   # Reset for AXI interface of PCIe RP #0
   ## AXI interface reset
   connect_bd_net -net pcie_rp_0_axi_aresetn [get_bd_pins xdma_rp_0/axi_aresetn] \
-          [get_bd_pins axi_ic_pcie_rp_0_dma/ARESETN] \
-          [get_bd_pins axi_ic_pcie_rp_0_dma/S*ARESETN] \
           [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN]
 
   ## PHY ready signal
@@ -1117,8 +1090,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   # Reset for AXI interface of PCIe RP #1
   ## AXI interface reset
   connect_bd_net -net pcie_rp_1_axi_aresetn [get_bd_pins xdma_rp_1/axi_aresetn] \
-          [get_bd_pins axi_ic_pcie_rp_1_dma/ARESETN] \
-          [get_bd_pins axi_ic_pcie_rp_1_dma/S*ARESETN] \
           [get_bd_pins axi_ic_pcie_rc_bar/M01_ARESETN]
 
   ## PHY ready signal
@@ -1157,9 +1128,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         [get_bd_pins axi_mcdma_intr/s_axi_aresetn] \
         [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ARESETN] \
         [get_bd_pins axis_ic_qdma_c2h/S*_ARESETN] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/M00_ARESETN] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/M00_ARESETN] \
-      [get_bd_pins axi_ic_pcie_rp_1_dma/M01_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] \
       [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] \
       [get_bd_pins system_ila_0/resetn]
@@ -1230,7 +1198,6 @@ if { ${mpsoc_bd_val::r_bridge_en} == "1" } {
       [get_bd_pins axis_ic_qdma_c2h_data/S*_AXIS_ARESETN] \
       [get_bd_pins u_axis_tvalid_gating/s_axib_aresetn] \
       [get_bd_pins u_xdma_rp_axi_bridge/s_axib_aresetn] \
-      [get_bd_pins axi_ic_pcie_rp_0_dma/M01_ARESETN] \
       [get_bd_pins axis_dwidth_converter_w/aresetn] \
       [get_bd_pins axis_dwidth_converter_r/aresetn] \
       [get_bd_pins u_len_fifo/resetn] \
@@ -1297,18 +1264,9 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
         CONFIG.CONST_VAL {0x2} ] $const_axprot
 
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_0/M_AXI_B] \
-        [get_bd_intf_pins axi_ic_pcie_rp_0_dma/S00_AXI]
-
-  connect_bd_intf_net [get_bd_intf_pins axi_ic_pcie_rp_0_dma/M00_AXI] \
 	[get_bd_intf_pins axi_ic_pcie_rc_dma/S00_AXI]
 
-  connect_bd_intf_net [get_bd_intf_pins axi_ic_pcie_rp_0_dma/M01_AXI] \
-	[get_bd_intf_pins u_xdma_rp_axi_bridge/S_AXIB]
-
   connect_bd_intf_net [get_bd_intf_pins xdma_rp_1/M_AXI_B] \
-        [get_bd_intf_pins axi_ic_pcie_rp_1_dma/S00_AXI]
-
-  connect_bd_intf_net [get_bd_intf_pins axi_ic_pcie_rp_1_dma/M00_AXI] \
 	[get_bd_intf_pins axi_ic_pcie_rc_dma/S01_AXI]
 
   connect_bd_net -net const_axcache_dout [get_bd_pins axi_ic_pcie_rc_dma/S*_AXI_arcache] \
@@ -2016,8 +1974,6 @@ if { ${mpsoc_bd_val::ar_bridge_en} == "1" } {
   # AXI PCIe RP #0 M_AXI (DMA)
   create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_0
   create_bd_addr_seg -range 0x400000000 -offset 0x800000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] HP0_DDR_HIGH_0
-
-  create_bd_addr_seg -range 0x8000000000000000 -offset 0x8000000000000000 [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs u_xdma_rp_axi_bridge/s_axib/reg0] XDMA_RP_AXI_BRIDGE_0
 
   # AXI PCIe RP #1 M_AXI (DMA)
   create_bd_addr_seg -range 0x80000000 -offset 0x0 [get_bd_addr_spaces xdma_rp_1/M_AXI_B] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] HP0_DDR_LOW_1
