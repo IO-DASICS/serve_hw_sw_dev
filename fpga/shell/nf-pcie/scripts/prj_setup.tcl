@@ -1,6 +1,8 @@
 # add custom_cpu source HDL files
 add_files -norecurse -fileset sources_1 ${script_dir}/../shell/${board}/fpga/sources/hdl/
 
+add_files -fileset sources_1 ${script_dir}/../../dbchecker/build/
+
 # set ip_repo
 set_property ip_repo_paths ${script_dir}/../shell/${board}/vscode-op [current_fileset]
 update_ip_catalog -rebuild
