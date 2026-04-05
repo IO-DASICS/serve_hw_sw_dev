@@ -24,19 +24,15 @@
                 pcie_rc: axi-pcie@80000000 {
 			compatible = "xlnx,xdma-host-3.00";
 			device_type = "pci";
-			reg = <0x0 0x80000000 0x0 0x800000>, /*Root port 0*/
-			    <0x0 0x80800000 0x0 0x800000>; /*Root port 1*/
-			reg-names = "rp0", "rp1";
+			reg = <0x0 0x80000000 0x0 0x800000>; /* Root port 0 only (xdma_rp_0) */
+			reg-names = "rp0";
 			#address-cells = <3>;
 			#size-cells = <2>;
-			ranges = <0x02000000 0x0 0xA0000000 0x0 0xA0000000 0x0 0x200000>;
+			ranges = <0x02000000 0x0 0xA0000000 0x0 0xA0000000 0x0 0x01000000>;
 			#interrupt-cells = <1>;
 			interrupts = <0 89 4>,  /*Root port 0 INTx*/
 				   <0 90 4>,  /*Root port 0 MSI0*/
-				   <0 91 4>,  /*Root port 0 MSI1*/
-				   <0 92 4>,  /*Root port 1 INTx*/
-				   <0 93 4>,  /*Root port 1 MSI0*/
-				   <0 94 4>;  /*Root port 1 MSI1*/
+				   <0 91 4>;  /*Root port 0 MSI1*/
 			interrupt-parent = <&gic>;
 
 			pcie_rp0: pcie@0,0 {
@@ -52,25 +48,6 @@
 					<0 0 0 3 &pcie_intc0 3>,
 					<0 0 0 4 &pcie_intc0 4>;
 				pcie_intc0: interrupt-controller {
-					interrupt-controller;
-					#address-cells = <0>;
-					#interrupt-cells = <1>;
-				};
-			};
-
-			pcie_rp1: pcie@1,0 {
-				device_type = "pci";
-				reg = <0x0800 0 0 0 0>;
-				#address-cells = <3>;
-				#size-cells = <2>;
-				ranges;
-				#interrupt-cells = <1>;
-				interrupt-map-mask = <0 0 0 7>;
-				interrupt-map = <0 0 0 1 &pcie_intc1 1>,
-					<0 0 0 2 &pcie_intc1 2>,
-					<0 0 0 3 &pcie_intc1 3>,
-					<0 0 0 4 &pcie_intc1 4>;
-				pcie_intc1: interrupt-controller {
 					interrupt-controller;
 					#address-cells = <0>;
 					#interrupt-cells = <1>;
