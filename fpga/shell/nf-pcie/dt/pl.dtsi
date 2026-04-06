@@ -55,6 +55,45 @@
 			};
 		};
 
+		/* PL AXI CDMA: regs @0x80800000; DMA path via dbchecker to HPC0 (see mpsoc.tcl).
+		 * Interrupt: concat_intr In4 -> pl_ps_irq0[4]; GIC SPI assumed 93 if [0:2]=89-91 (verify on SoC TRM).
+		 * VFIO: vfio-platform 无 of_match，必须先写 driver_override 再 bind，否则会报
+		 * “write error: No such device”（未匹配时 bind 会失败）。
+		 *   modprobe vfio-platform reset_required=0
+		 *   DEV=$(ls /sys/bus/platform/devices/ | grep -E '80800000|\.dma' | head -1)  # 以板上 ls 为准
+		 *   echo vfio-platform > /sys/bus/platform/devices/$DEV/driver_override
+		 *   echo $DEV > /sys/bus/platform/drivers/vfio-platform/bind
+		 * 顺序不能反；解绑：echo $DEV > .../vfio-platform/unbind && echo > .../devices/$DEV/driver_override
+		 * dbchecker 同理（设备名多为 *81000000* 或 *dbchecker*）。
+		 * IOMMU: 若启动 DTB 里 smmu 仍为 disabled，iommus 会被忽略，设备无 iommu group，
+		 * VFIO 会报 No IOMMU group / bind ENODEV。上板务必确认：
+		 *   xxd /sys/firmware/devicetree/base/smmu@fd800000/status   # 应为 6f6b6179 = "okay"
+		 *   ls -l /sys/bus/platform/devices/*80800000* /iommu_group
+		 * dmesg 请搜 arm-smmu（驱动前缀），不是 smmu；成功 probe 也可能几乎无 info 级日志。
+		 * CDMA data path reaches PS through dbchecker/m_axi_io_rx -> HPC0_FPD.
+		 * Measured arm-smmu fault reported GFSYNR1=0x230 on this path. */
+		axi_cdma_rc: dma@80800000 {
+			/* 仅 vfio-platform：勿再带 xlnx,axi-cdma，否则内核会优先绑定 Xilinx CDMA 驱动 */
+			compatible = "vfio-platform";
+			reg = <0x0 0x80800000 0x0 0x10000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0 93 4>;
+			clock-names = "s_axi_lite_aclk", "m_axi_aclk";
+			clocks = <&zynqmp_clk 72>, <&zynqmp_clk 72>;
+			dma-coherent;
+			iommus = <&smmu 0x230>;
+		};
+
+		/* dbchecker_wrapper has two masters into HPC0_FPD:
+		 * m_axi_io_rx is measured as SID 0x230.
+		 * Keep the dbchecker node aligned with the active measured path. */
+		dbchecker_wrapper: dbchecker@81000000 {
+			compatible = "vfio-platform";
+			reg = <0x0 0x81000000 0x0 0x00800000>;
+			dma-coherent;
+			iommus = <&smmu 0x230>;
+		};
+
 		axi_mcdma_intc: interrupt-controller@B1002000 {
 			#interrupt-cells = <2>;
 			clock-names = "s_axi_aclk";
@@ -113,4 +152,9 @@
 			};
 		};
 	};
+};
+
+/* Enable ARM SMMU (MMU-500 @ fd800000); zynqmp.dtsi leaves status = "disabled" by default. */
+&smmu {
+	status = "okay";
 };

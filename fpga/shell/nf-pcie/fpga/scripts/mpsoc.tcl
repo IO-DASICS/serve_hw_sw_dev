@@ -131,6 +131,7 @@ set bCheckIPsPassed 1
 set bCheckIPs 1
 if { $bCheckIPs == 1 } {
    set list_check_ips "\ 
+xilinx.com:ip:axi_cdma:4.1\
 xilinx.com:ip:axi_intc:4.1\
 xilinx.com:ip:xlconcat:2.1\
 xilinx.com:ip:axi_mcdma:1.1\
@@ -345,14 +346,15 @@ proc create_root_design { parentCell } {
   set_property -dict [ list \
    CONFIG.M00_HAS_REGSLICE {1} \
    CONFIG.NUM_MI {1} \
-   CONFIG.NUM_SI {1} \
+   CONFIG.NUM_SI {2} \
+   CONFIG.S01_HAS_REGSLICE {1} \
    CONFIG.STRATEGY {2} \
  ] $axi_ic_pcie_rc_dma
 
   # Create instance: axi_ic_pcie_rc_mmio, and set properties
   set axi_ic_pcie_rc_mmio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_pcie_rc_mmio ]
   set_property -dict [ list \
-   CONFIG.NUM_MI {3} \
+   CONFIG.NUM_MI {4} \
    CONFIG.NUM_SI {1} \
  ] $axi_ic_pcie_rc_mmio
 
@@ -532,7 +534,7 @@ proc create_root_design { parentCell } {
   # Create instance: concat_intr, and set properties
   set concat_intr [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 concat_intr ]
   set_property -dict [ list \
-   CONFIG.NUM_PORTS {4} \
+   CONFIG.NUM_PORTS {5} \
  ] $concat_intr
 
   # Create instance: const_axcache, and set properties
@@ -880,6 +882,16 @@ proc create_root_design { parentCell } {
    CONFIG.plltype {QPLL1} \
    CONFIG.select_quad {GTH_Quad_228} \
  ] $xdma_rp_0
+
+  # AXI CDMA (simple DMA to DDR via dbchecker, same path as XDMA M_AXI_B)
+  set axi_cdma_rc [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_cdma:4.1 axi_cdma_rc ]
+  set_property -dict [ list \
+   CONFIG.C_ADDR_WIDTH {64} \
+   CONFIG.C_INCLUDE_DRE {0} \
+   CONFIG.C_INCLUDE_SG {0} \
+   CONFIG.C_M_AXI_DATA_WIDTH {128} \
+   CONFIG.C_M_AXI_MAX_BURST_LEN {16} \
+ ] $axi_cdma_rc
 
   # Create instance: zynq_mpsoc, and set properties
   set zynq_mpsoc [ create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e:3.3 zynq_mpsoc ]
@@ -1247,6 +1259,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_ic_pcie_rc_dma_M00_AXI] [get
   connect_bd_intf_net -intf_net axi_ic_pcie_rc_mmio_M00_AXI [get_bd_intf_pins axi_ic_pcie_rc_mmio/M00_AXI] [get_bd_intf_pins xdma_rp_0/S_AXI_LITE]
   connect_bd_intf_net -intf_net axi_ic_pcie_rc_mmio_M01_AXI [get_bd_intf_pins axi_ic_pcie_rc_mmio/M01_AXI] [get_bd_intf_pins u_dbchecker_wrapper/s_axil_ctrl]
   connect_bd_intf_net -intf_net axi_ic_pcie_rc_mmio_M02_AXI [get_bd_intf_pins axi_ic_pcie_rc_mmio/M02_AXI] [get_bd_intf_pins u_mmio_delayer/s_axil]
+  connect_bd_intf_net -intf_net axi_ic_pcie_rc_mmio_M03_AXI [get_bd_intf_pins axi_ic_pcie_rc_mmio/M03_AXI] [get_bd_intf_pins axi_cdma_rc/S_AXI_LITE]
   connect_bd_intf_net -intf_net axi_nvme_qe_dma_0_M_AXI_MM2S [get_bd_intf_pins axi_ic_nvme_qe_dma/S02_AXI] [get_bd_intf_pins axi_nvme_qe_dma_0/M_AXI_MM2S]
   connect_bd_intf_net -intf_net axi_nvme_qe_dma_0_M_AXI_S2MM [get_bd_intf_pins axi_ic_nvme_qe_dma/S01_AXI] [get_bd_intf_pins axi_nvme_qe_dma_0/M_AXI_S2MM]
   connect_bd_intf_net -intf_net axi_nvme_qe_dma_0_M_AXI_SG [get_bd_intf_pins axi_ic_nvme_qe_dma/S00_AXI] [get_bd_intf_pins axi_nvme_qe_dma_0/M_AXI_SG]
@@ -1275,6 +1288,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   connect_bd_intf_net -intf_net u_qdma_ep_axis_wrapper_m_axis_h2c [get_bd_intf_pins axis_ic_qdma_h2c/S00_AXIS] [get_bd_intf_pins u_qdma_ep_axis_wrapper/m_axis_h2c]
   connect_bd_intf_net -intf_net u_w_data_connector_m_axis [get_bd_intf_pins axis_ic_qdma_c2h_data/S00_AXIS] [get_bd_intf_pins u_w_data_connector/m_axis]
   connect_bd_intf_net -intf_net xdma_rp_0_M_AXI_B [get_bd_intf_pins axi_ic_pcie_rc_dma/S00_AXI] [get_bd_intf_pins xdma_rp_0/M_AXI_B]
+  connect_bd_intf_net -intf_net axi_cdma_rc_M_AXI [get_bd_intf_pins axi_ic_pcie_rc_dma/S01_AXI] [get_bd_intf_pins axi_cdma_rc/M_AXI]
   connect_bd_intf_net -intf_net zynq_mpsoc_M_AXI_HPM0_FPD [get_bd_intf_pins axi_ic_pcie_rc_bar/S00_AXI] [get_bd_intf_pins zynq_mpsoc/M_AXI_HPM0_FPD]
   connect_bd_intf_net -intf_net zynq_mpsoc_M_AXI_HPM0_LPD [get_bd_intf_pins axi_ic_pcie_rc_mmio/S00_AXI] [get_bd_intf_pins zynq_mpsoc/M_AXI_HPM0_LPD]
   connect_bd_intf_net -intf_net zynq_mpsoc_M_AXI_HPM1_FPD [get_bd_intf_pins axi_ic_mcdma_mmio/S00_AXI] [get_bd_intf_pins zynq_mpsoc/M_AXI_HPM1_FPD]
@@ -1317,10 +1331,10 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   connect_bd_net -net axis_ic_qdma_h2c_M00_AXIS_tdest [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_tdest] [get_bd_pins qid_slice_to_tdest/Din]
   connect_bd_net -net axis_ic_qdma_h2c_S00_AXIS_tready [get_bd_pins axis_ic_qdma_h2c/S00_AXIS_tready] [get_bd_pins u_axis_tvalid_gating/s_axis_h2c_tready] [get_bd_pins u_qdma_ep_axis_wrapper/m_axis_h2c_tready]
   connect_bd_net -net concat_intr_dout [get_bd_pins concat_intr/dout] [get_bd_pins zynq_mpsoc/pl_ps_irq0]
-  connect_bd_net -net const_axcache_dout [get_bd_pins axi_ic_mcdma/S00_AXI_arcache] [get_bd_pins axi_ic_mcdma/S00_AXI_awcache] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_arcache] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_awcache] [get_bd_pins const_axcache/dout]
-  connect_bd_net -net const_axprot_dout [get_bd_pins axi_ic_mcdma/S00_AXI_arprot] [get_bd_pins axi_ic_mcdma/S00_AXI_awprot] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_arprot] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_awprot] [get_bd_pins const_axprot/dout]
+  connect_bd_net -net const_axcache_dout [get_bd_pins axi_ic_mcdma/S00_AXI_arcache] [get_bd_pins axi_ic_mcdma/S00_AXI_awcache] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_arcache] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_awcache] [get_bd_pins axi_ic_pcie_rc_dma/S01_AXI_arcache] [get_bd_pins axi_ic_pcie_rc_dma/S01_AXI_awcache] [get_bd_pins const_axcache/dout]
+  connect_bd_net -net const_axprot_dout [get_bd_pins axi_ic_mcdma/S00_AXI_arprot] [get_bd_pins axi_ic_mcdma/S00_AXI_awprot] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_arprot] [get_bd_pins axi_ic_pcie_rc_dma/S00_AXI_awprot] [get_bd_pins axi_ic_pcie_rc_dma/S01_AXI_arprot] [get_bd_pins axi_ic_pcie_rc_dma/S01_AXI_awprot] [get_bd_pins const_axprot/dout]
   connect_bd_net -net const_vcc_dout [get_bd_pins const_vcc/dout] [get_bd_pins pcie_rp_0_sync_reset/dcm_locked]
-  connect_bd_net -net pcie_axi_clk [get_bd_pins axi_ic_pcie_rc_bar/M00_ACLK] [get_bd_pins axi_ic_pcie_rc_dma/S00_ACLK] [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK] [get_bd_pins xdma_rp_0/axi_aclk]
+  connect_bd_net -net pcie_axi_clk [get_bd_pins axi_cdma_rc/m_axi_aclk] [get_bd_pins axi_cdma_rc/s_axi_lite_aclk] [get_bd_pins axi_ic_pcie_rc_bar/M00_ACLK] [get_bd_pins axi_ic_pcie_rc_dma/S00_ACLK] [get_bd_pins axi_ic_pcie_rc_dma/S01_ACLK] [get_bd_pins axi_ic_pcie_rc_mmio/M00_ACLK] [get_bd_pins axi_ic_pcie_rc_mmio/M03_ACLK] [get_bd_pins xdma_rp_0/axi_aclk]
   connect_bd_net -net pcie_ep_perstn_1 [get_bd_ports pcie_ep_perstn] [get_bd_pins u_qdma_ep/sys_rst_n]
   connect_bd_net -net pcie_ep_rxn_1 [get_bd_ports pcie_ep_rxn] [get_bd_pins u_qdma_ep/pcie_ep_rxn]
   connect_bd_net -net pcie_ep_rxp_1 [get_bd_ports pcie_ep_rxp] [get_bd_pins u_qdma_ep/pcie_ep_rxp]
@@ -1328,11 +1342,11 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   connect_bd_net -net pcie_ep_sys_clk_gt [get_bd_pins pcie_ep_ref_clk_buf/IBUF_OUT] [get_bd_pins u_qdma_ep/sys_clk_gt]
   connect_bd_net -net pcie_rc_ref_clk_0 [get_bd_pins pcie_rc_ref_clk_buf_0/IBUF_DS_ODIV2] [get_bd_pins xdma_rp_0/sys_clk]
   connect_bd_net -net pcie_rc_sync_reset_interconnect_aresetn [get_bd_pins axi_ic_dbchecker/ARESETN] [get_bd_pins axi_ic_mcdma/ARESETN] [get_bd_pins axi_ic_mcdma_mmio/ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/ARESETN] [get_bd_pins axi_ic_pcie_rc_bar/ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/ARESETN] [get_bd_pins axis_ic_qdma_c2h/ARESETN] [get_bd_pins axis_ic_qdma_h2c/ARESETN] [get_bd_pins pcie_rc_sync_reset/interconnect_aresetn]
-  connect_bd_net -net pcie_rc_sync_reset_peripheral_aresetn [get_bd_pins axi_ic_dbchecker/M00_ARESETN] [get_bd_pins axi_ic_dbchecker/S00_ARESETN] [get_bd_pins axi_ic_dbchecker/S01_ARESETN] [get_bd_pins axi_ic_mcdma/M00_ARESETN] [get_bd_pins axi_ic_mcdma/S00_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M04_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M05_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/S00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/M00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S01_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S02_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S03_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S04_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S05_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S06_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S07_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M01_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M02_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M04_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M05_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M06_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M07_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_bar/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/M00_ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/M02_ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/S00_ARESETN] [get_bd_pins axi_mcdma_intr/s_axi_aresetn] [get_bd_pins axi_nvme_qe_dma_0/axi_resetn] [get_bd_pins axi_nvme_qe_dma_intc_0/s_axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_ARESETN] [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ARESETN] [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] [get_bd_pins system_ila_0/resetn] [get_bd_pins u_mmio_delayer/aresetn]
+  connect_bd_net -net pcie_rc_sync_reset_peripheral_aresetn [get_bd_pins axi_ic_dbchecker/M00_ARESETN] [get_bd_pins axi_ic_dbchecker/S00_ARESETN] [get_bd_pins axi_ic_dbchecker/S01_ARESETN] [get_bd_pins axi_ic_mcdma/M00_ARESETN] [get_bd_pins axi_ic_mcdma/S00_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M00_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M01_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M02_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M03_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M04_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/M05_ARESETN] [get_bd_pins axi_ic_mcdma_mmio/S00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/M00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S01_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S02_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S03_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S04_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S05_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S06_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma/S07_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M00_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M01_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M02_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M03_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M04_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M05_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M06_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/M07_ARESETN] [get_bd_pins axi_ic_nvme_qe_dma_mmio/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_bar/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/M00_ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/S00_ARESETN] [get_bd_pins axi_ic_pcie_rc_dma/S01_ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/M02_ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/S00_ARESETN] [get_bd_pins axi_mcdma_intr/s_axi_aresetn] [get_bd_pins axi_nvme_qe_dma_0/axi_resetn] [get_bd_pins axi_nvme_qe_dma_intc_0/s_axi_aresetn] [get_bd_pins axis_ic_qdma_c2h/S00_AXIS_ARESETN] [get_bd_pins axis_ic_qdma_h2c/M00_AXIS_ARESETN] [get_bd_pins pcie_rc_sync_reset/peripheral_aresetn] [get_bd_pins system_ila_0/resetn] [get_bd_pins u_mmio_delayer/aresetn]
   connect_bd_net -net pcie_rc_sync_reset_peripheral_reset [get_bd_pins axi_ic_pcie_rc_mmio/M01_ARESETN] [get_bd_pins pcie_rc_sync_reset/peripheral_reset] [get_bd_pins u_dbchecker_wrapper/reset]
   connect_bd_net -net pcie_rc_sys_clk_0 [get_bd_pins pcie_rc_ref_clk_buf_0/IBUF_OUT] [get_bd_pins xdma_rp_0/sys_clk_gt]
-  connect_bd_net -net pcie_rp_0_axi_aresetn [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] [get_bd_pins xdma_rp_0/axi_aresetn]
-  connect_bd_net -net pcie_rp_0_axi_ctl_aresetn [get_bd_pins axi_ic_pcie_rc_mmio/M00_ARESETN] [get_bd_pins pcie_rp_0_sync_reset/ext_reset_in] [get_bd_pins xdma_rp_0/axi_ctl_aresetn]
+  connect_bd_net -net pcie_rp_0_axi_aresetn [get_bd_pins axi_cdma_rc/m_axi_aresetn] [get_bd_pins axi_ic_pcie_rc_bar/M00_ARESETN] [get_bd_pins xdma_rp_0/axi_aresetn]
+  connect_bd_net -net pcie_rp_0_axi_ctl_aresetn [get_bd_pins axi_cdma_rc/s_axi_lite_aresetn] [get_bd_pins axi_ic_pcie_rc_mmio/M00_ARESETN] [get_bd_pins axi_ic_pcie_rc_mmio/M03_ARESETN] [get_bd_pins pcie_rp_0_sync_reset/ext_reset_in] [get_bd_pins xdma_rp_0/axi_ctl_aresetn]
   connect_bd_net -net pcie_rp_0_sync_reset_peripheral_aresetn [get_bd_ports pcie_rc_perstn_0] [get_bd_pins pcie_rc_sync_reset/dcm_locked] [get_bd_pins pcie_rp_0_sync_reset/peripheral_aresetn]
   connect_bd_net -net pcie_rp_rxn_0_1 [get_bd_ports pcie_rp_rxn_0] [get_bd_pins xdma_rp_0/pci_exp_rxn]
   connect_bd_net -net pcie_rp_rxp_0_1 [get_bd_ports pcie_rp_rxp_0] [get_bd_pins xdma_rp_0/pci_exp_rxp]
@@ -1502,6 +1516,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   connect_bd_net -net xdma_rp_0_interrupt_out [get_bd_pins concat_intr/In0] [get_bd_pins xdma_rp_0/interrupt_out]
   connect_bd_net -net xdma_rp_0_interrupt_out_msi_vec0to31 [get_bd_pins concat_intr/In1] [get_bd_pins xdma_rp_0/interrupt_out_msi_vec0to31]
   connect_bd_net -net xdma_rp_0_interrupt_out_msi_vec32to63 [get_bd_pins concat_intr/In2] [get_bd_pins xdma_rp_0/interrupt_out_msi_vec32to63]
+  connect_bd_net -net axi_cdma_rc_cdma_introut [get_bd_pins axi_cdma_rc/cdma_introut] [get_bd_pins concat_intr/In4]
   connect_bd_net -net xdma_rp_0_pci_exp_txn [get_bd_ports pcie_rp_txn_0] [get_bd_pins xdma_rp_0/pci_exp_txn]
   connect_bd_net -net xdma_rp_0_pci_exp_txp [get_bd_ports pcie_rp_txp_0] [get_bd_pins xdma_rp_0/pci_exp_txp]
   connect_bd_net -net zynq_mpsoc_maxigp0_bready [get_bd_pins u_mmio_delayer/s_axi_fpd_bready] [get_bd_pins zynq_mpsoc/maxigp0_bready]
@@ -1514,11 +1529,14 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces axi_nvme_qe_dma_0/Data_SG] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces axi_nvme_qe_dma_0/Data_MM2S] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces axi_nvme_qe_dma_0/Data_S2MM] [get_bd_addr_segs zynq_mpsoc/SAXIGP1/HPC1_DDR_LOW] -force
-  assign_bd_address -offset 0x000800000000 -range 0x000400000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_dbte] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] -force
-  assign_bd_address -offset 0x000800000000 -range 0x000400000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_io_rx] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_HIGH] -force
-  assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_dbte] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] -force
-  assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_io_rx] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] -force
+  # Let axi_ic_dbchecker forward arbitrary 48-bit system addresses to HPC0.
+  # Using HPC0_DDR_LOW here is only a routing anchor for the AXI interconnect,
+  # not an address rewrite to the low DDR window: AW/ARADDR still pass through
+  # unchanged. Software/SMMU must ensure the issued system address is valid.
+  assign_bd_address -offset 0x000000000000 -range 0x0001000000000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_dbte] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] -force
+  assign_bd_address -offset 0x000000000000 -range 0x0001000000000000 -target_address_space [get_bd_addr_spaces u_dbchecker_wrapper/m_axi_io_rx] [get_bd_addr_segs zynq_mpsoc/SAXIGP0/HPC0_DDR_LOW] -force
   assign_bd_address -offset 0x00000000 -range 0x00010000000000000000 -target_address_space [get_bd_addr_spaces xdma_rp_0/M_AXI_B] [get_bd_addr_segs u_dbchecker_wrapper/s_axi_io_rx/reg0] -force
+  assign_bd_address -offset 0x00000000 -range 0x00010000000000000000 -target_address_space [get_bd_addr_spaces axi_cdma_rc/Data] [get_bd_addr_segs u_dbchecker_wrapper/s_axi_io_rx/reg0] -force
   assign_bd_address -offset 0xB1001000 -range 0x00001000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_mcdma_intr/S_AXI/Reg] -force
   assign_bd_address -offset 0xB0000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_nvme_qe_dma_0/S_AXI_LITE/Reg] -force
   assign_bd_address -offset 0xB1000000 -range 0x00001000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_nvme_qe_dma_intc_0/S_AXI/Reg] -force
@@ -1526,6 +1544,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets u_dbchecker_wrapper_m_axi_io_rx]
   assign_bd_address -offset 0x81800000 -range 0x00001000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs u_mmio_delayer/s_axil/reg0] -force
   assign_bd_address -offset 0xA0000000 -range 0x01000000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs xdma_rp_0/S_AXI_B/BAR0] -force
   assign_bd_address -offset 0x80000000 -range 0x00800000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs xdma_rp_0/S_AXI_LITE/CTL0] -force
+  assign_bd_address -offset 0x80800000 -range 0x00010000 -target_address_space [get_bd_addr_spaces zynq_mpsoc/Data] [get_bd_addr_segs axi_cdma_rc/S_AXI_LITE/Reg] -force
 
 
   # Restore current instance
