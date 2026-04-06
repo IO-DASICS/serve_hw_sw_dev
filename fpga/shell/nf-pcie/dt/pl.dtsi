@@ -29,6 +29,19 @@
 			#address-cells = <3>;
 			#size-cells = <2>;
 			ranges = <0x02000000 0x0 0xA0000000 0x0 0xA0000000 0x0 0x01000000>;
+			/*
+			 * PCIe EP DMA path in this design:
+			 *   EP -> xdma_rp_0/M_AXI_B -> dbchecker -> S_AXI_HPC0_FPD -> SMMU
+			 *
+			 * For this path, ILA observes AXI ID = 0x20 on axi_ic_dbchecker M00.
+			 * On ZynqMP HPC0_FPD path, SID follows: SID = 0x200 + AXI_ID.
+			 * Therefore PCIe EP traffic uses SID 0x220.
+			 *
+			 * xdma-host on this path does not expose per-requester StreamIDs to
+			 * the SMMU, so map all Requester IDs to the same SID by masking RID.
+			 */
+			iommu-map-mask = <0x0>;
+			iommu-map = <0x0 &smmu 0x220 0x1>;
 			#interrupt-cells = <1>;
 			interrupts = <0 89 4>,  /*Root port 0 INTx*/
 				   <0 90 4>,  /*Root port 0 MSI0*/
@@ -56,24 +69,27 @@
 		};
 
 		/* PL AXI CDMA: regs @0x80800000; DMA path via dbchecker to HPC0 (see mpsoc.tcl).
-		 * Interrupt: concat_intr In4 -> pl_ps_irq0[4]; GIC SPI assumed 93 if [0:2]=89-91 (verify on SoC TRM).
-		 * VFIO: vfio-platform 无 of_match，必须先写 driver_override 再 bind，否则会报
-		 * “write error: No such device”（未匹配时 bind 会失败）。
+		 * Interrupt: concat_intr In4 -> pl_ps_irq0[4]; GIC SPI assumed 93 if [0:2]=89-91 (verify in the SoC TRM).
+		 * VFIO: vfio-platform has no of_match table, so driver_override must be
+		 * written before bind; otherwise bind fails with "write error: No such device".
 		 *   modprobe vfio-platform reset_required=0
-		 *   DEV=$(ls /sys/bus/platform/devices/ | grep -E '80800000|\.dma' | head -1)  # 以板上 ls 为准
+		 *   DEV=$(ls /sys/bus/platform/devices/ | grep -E '80800000|\.dma' | head -1)  # use the actual board-side name
 		 *   echo vfio-platform > /sys/bus/platform/devices/$DEV/driver_override
 		 *   echo $DEV > /sys/bus/platform/drivers/vfio-platform/bind
-		 * 顺序不能反；解绑：echo $DEV > .../vfio-platform/unbind && echo > .../devices/$DEV/driver_override
-		 * dbchecker 同理（设备名多为 *81000000* 或 *dbchecker*）。
-		 * IOMMU: 若启动 DTB 里 smmu 仍为 disabled，iommus 会被忽略，设备无 iommu group，
-		 * VFIO 会报 No IOMMU group / bind ENODEV。上板务必确认：
-		 *   xxd /sys/firmware/devicetree/base/smmu@fd800000/status   # 应为 6f6b6179 = "okay"
+		 * The order matters. To unbind:
+		 *   echo $DEV > .../vfio-platform/unbind && echo > .../devices/$DEV/driver_override
+		 * The same applies to dbchecker (device name is often *81000000* or *dbchecker*).
+		 * IOMMU: if smmu is still disabled in the boot DTB, iommus will be ignored
+		 * and the device will have no iommu_group, causing VFIO bind to fail with
+		 * "No IOMMU group" / ENODEV. Verify on the board:
+		 *   xxd /sys/firmware/devicetree/base/smmu@fd800000/status   # should be 6f6b6179 = "okay"
 		 *   ls -l /sys/bus/platform/devices/*80800000* /iommu_group
-		 * dmesg 请搜 arm-smmu（驱动前缀），不是 smmu；成功 probe 也可能几乎无 info 级日志。
+		 * Search dmesg for arm-smmu (the driver prefix), not smmu. A successful
+		 * probe may still produce little or no info-level logging.
 		 * CDMA data path reaches PS through dbchecker/m_axi_io_rx -> HPC0_FPD.
 		 * Measured arm-smmu fault reported GFSYNR1=0x230 on this path. */
 		axi_cdma_rc: dma@80800000 {
-			/* 仅 vfio-platform：勿再带 xlnx,axi-cdma，否则内核会优先绑定 Xilinx CDMA 驱动 */
+			/* Use only vfio-platform here; do not add xlnx,axi-cdma or the kernel will bind the Xilinx CDMA driver first. */
 			compatible = "vfio-platform";
 			reg = <0x0 0x80800000 0x0 0x10000>;
 			interrupt-parent = <&gic>;
@@ -84,14 +100,22 @@
 			iommus = <&smmu 0x230>;
 		};
 
-		/* dbchecker_wrapper has two masters into HPC0_FPD:
-		 * m_axi_io_rx is measured as SID 0x230.
-		 * Keep the dbchecker node aligned with the active measured path. */
+		/*
+		 * dbchecker_wrapper has two AXI master paths into HPC0_FPD:
+		 *   - m_axi_dbte: dbchecker's own DBTE fetch path
+		 *   - m_axi_io_rx: aggregated downstream traffic from PCIe/CDMA
+		 *
+		 * Only m_axi_dbte is owned by dbchecker itself. It uses AXI ID 0x00
+		 * on axi_ic_dbchecker/M00, therefore SID = 0x200 on HPC0_FPD.
+		 *
+		 * PCIe/CDMA traffic on m_axi_io_rx keeps the upstream initiator SID
+		 * and must be modeled on the real masters instead of the dbchecker node.
+		 */
 		dbchecker_wrapper: dbchecker@81000000 {
 			compatible = "vfio-platform";
 			reg = <0x0 0x81000000 0x0 0x00800000>;
 			dma-coherent;
-			iommus = <&smmu 0x230>;
+			iommus = <&smmu 0x200>;
 		};
 
 		axi_mcdma_intc: interrupt-controller@B1002000 {
