@@ -41,7 +41,7 @@
 			 * the SMMU, so map all Requester IDs to the same SID by masking RID.
 			 */
 			iommu-map-mask = <0x0>;
-			iommu-map = <0x0 &smmu 0x220 0x1>;
+			iommu-map = <0x0 &smmu 0x200 0x1>;
 			#interrupt-cells = <1>;
 			interrupts = <0 89 4>,  /*Root port 0 INTx*/
 				   <0 90 4>,  /*Root port 0 MSI0*/
@@ -97,7 +97,7 @@
 			clock-names = "s_axi_lite_aclk", "m_axi_aclk";
 			clocks = <&zynqmp_clk 72>, <&zynqmp_clk 72>;
 			dma-coherent;
-			iommus = <&smmu 0x230>;
+			iommus = <&smmu 0x210>;
 		};
 
 		/*
@@ -115,7 +115,7 @@
 			compatible = "vfio-platform";
 			reg = <0x0 0x81000000 0x0 0x00800000>;
 			dma-coherent;
-			iommus = <&smmu 0x200>;
+			iommus = <&smmu 0x240>;
 		};
 
 		axi_mcdma_intc: interrupt-controller@B1002000 {
