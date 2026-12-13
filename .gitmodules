@@ -13,4 +13,3 @@
 [submodule "dbchecker"]
 	path = dbchecker
 	url = https://github.com/DASICS-ICT/dbchecker
-	branch = mpsoc
